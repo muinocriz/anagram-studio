@@ -1,0 +1,2933 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>异位词拆字工坊 · Anagram Studio</title>
+
+  <!-- Google Fonts: IBM Plex Sans SC & IBM Plex Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"IBM Plex Sans SC"', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['"IBM Plex Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            paper: '#FAF9F5',
+            surface: '#FFFFFF',
+            warmborder: '#E6E1D6',
+            cardbg: '#F7F5EE',
+            ink: '#1C1B18',
+            forest: '#1F6E43',
+            brick: '#B44332',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF9F5;
+      color: #1C1B18;
+      font-feature-settings: "tnum" 1;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D8D2C5;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #B5AE9E;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+    .animate-pulse-dot {
+      animation: pulseDot 1.2s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col selection:bg-ink selection:text-white">
+
+  <!-- 顶部导航与词库状态栏 -->
+  <header class="sticky top-0 z-30 bg-surface/95 backdrop-blur border-b border-warmborder">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- 品牌标识 -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-ink text-white font-mono font-bold text-xs flex items-center justify-center shrink-0 tracking-tighter">
+          A/Z
+        </div>
+        <div class="flex items-baseline gap-2 min-w-0">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-ink truncate">异位词拆字工坊</h1>
+          <span class="hidden md:inline font-mono text-[11px] uppercase tracking-widest text-stone-400">ANAGRAM STUDIO</span>
+        </div>
+      </div>
+
+      <!-- 词库状态与控制区 -->
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <!-- 词库状态指示 + 进度 -->
+        <div class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-warmborder bg-paper text-xs text-stone-700 font-mono">
+          <span id="dict-status-dot" class="w-2 h-2 rounded-full bg-amber-500 animate-pulse-dot shrink-0"></span>
+          <span id="dict-status-text" class="truncate max-w-[220px] sm:max-w-none">初始化词库...</span>
+        </div>
+
+        <!-- 词库规模档位切换 -->
+        <select
+          id="corpus-tier-select"
+          title="切换影视字幕主词库规模"
+          class="px-2.5 py-1.5 rounded-lg border border-warmborder bg-surface hover:border-stone-400 focus:border-ink focus:outline-none text-xs font-medium text-ink cursor-pointer transition"
+        >
+          <option value="30000">3 万词（精选常用）</option>
+          <option value="40000" selected>4 万词（平衡推荐）</option>
+          <option value="50000">5 万词（全量影视）</option>
+        </select>
+
+        <!-- 导入本地词库 -->
+        <button
+          id="open-import-modal-btn"
+          type="button"
+          class="px-2.5 py-1.5 rounded-lg border border-warmborder bg-surface hover:border-ink text-xs font-medium text-ink transition cursor-pointer"
+        >
+          导入本地词库
+        </button>
+
+        <!-- 跳转收藏 -->
+        <button
+          id="header-fav-btn"
+          type="button"
+          class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-warmborder bg-surface hover:border-ink text-xs font-medium text-ink transition cursor-pointer"
+        >
+          <span class="text-amber-600">★</span>
+          <span>收藏</span>
+          <span id="header-fav-count" class="font-mono px-1.5 rounded bg-paper border border-warmborder text-stone-700 text-[11px]">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 词库加载进度条 -->
+    <div id="dict-progress-wrap" class="hidden w-full h-1 bg-paper overflow-hidden">
+      <div id="dict-progress-bar" class="h-full bg-forest transition-all duration-300" style="width: 15%"></div>
+    </div>
+  </header>
+
+  <!-- 主工作区 -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- 左侧主区 (7/12 ~ 8/12) -->
+      <div class="lg:col-span-7 xl:col-span-8 space-y-5">
+
+        <!-- 01 · 原文与修饰词扩展 -->
+        <section class="bg-surface border border-warmborder rounded-xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-base font-bold text-ink tracking-tight">01 · 原文与修饰词扩展</h2>
+            <div class="flex flex-wrap items-center gap-1.5 text-xs">
+              <span class="text-stone-400">快捷示例:</span>
+              <button type="button" data-preset="perfect murder" class="preset-btn px-2 py-0.5 rounded border border-warmborder hover:border-ink bg-paper font-mono text-stone-700 transition cursor-pointer">perfect murder</button>
+              <button type="button" data-preset="perfect crime" class="preset-btn px-2 py-0.5 rounded border border-warmborder hover:border-ink bg-paper font-mono text-stone-700 transition cursor-pointer">perfect crime</button>
+              <button type="button" data-preset="the perfect murder" class="preset-btn px-2 py-0.5 rounded border border-warmborder hover:border-ink bg-paper font-mono text-stone-700 transition cursor-pointer">the perfect murder</button>
+              <button type="button" data-preset="one perfect crime" class="preset-btn px-2 py-0.5 rounded border border-warmborder hover:border-ink bg-paper font-mono text-stone-700 transition cursor-pointer">one perfect crime</button>
+            </div>
+          </div>
+
+          <!-- 原文输入框 -->
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <div class="relative flex-1">
+              <input
+                id="source-input"
+                type="text"
+                value="perfect murder"
+                placeholder="输入英文原文短语，例如 perfect murder"
+                autocomplete="off"
+                spellcheck="false"
+                class="w-full px-3.5 py-2 pr-20 rounded-lg border border-warmborder bg-paper/70 focus:bg-surface focus:border-ink focus:outline-none font-mono text-sm sm:text-base font-semibold text-ink transition"
+              />
+              <span id="base-letter-count" class="absolute right-3 top-1/2 -translate-y-1/2 font-mono text-xs text-stone-400">13 字母</span>
+            </div>
+            <button
+              id="batch-scan-btn"
+              type="button"
+              class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg border border-amber-600/40 bg-amber-50 hover:bg-amber-100/80 text-amber-900 text-xs font-medium transition cursor-pointer shrink-0"
+            >
+              <span>批量扫描修饰词</span>
+            </button>
+          </div>
+
+          <!-- 修饰词芯片 -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-xs text-stone-500 mr-1">修饰词扩展:</span>
+            <div id="modifier-pills" class="flex flex-wrap items-center gap-1.5"></div>
+            <input
+              id="custom-modifier-input"
+              type="text"
+              placeholder="自定义..."
+              autocomplete="off"
+              spellcheck="false"
+              class="w-24 px-2.5 py-1 rounded-md border border-warmborder bg-paper/50 focus:bg-surface focus:border-ink focus:outline-none font-mono text-xs text-ink transition"
+            />
+          </div>
+
+          <!-- 批量扫描修饰词结果面板 -->
+          <div id="batch-scanner-panel" class="hidden border border-warmborder rounded-lg bg-paper overflow-hidden">
+            <div class="px-3.5 py-2 bg-surface border-b border-warmborder flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-semibold text-ink">修饰词完整组合可行性扫描</span>
+                <span id="batch-scan-status" class="text-[11px] font-mono text-stone-500">准备就绪</span>
+              </div>
+              <button id="close-batch-scan-btn" type="button" class="text-xs text-stone-400 hover:text-ink px-2 py-0.5 rounded cursor-pointer">收起 ✕</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-warmborder bg-paper text-stone-500 font-mono text-[11px]">
+                    <th class="py-2 px-3 font-medium">修饰词</th>
+                    <th class="py-2 px-3 font-medium">完整原文</th>
+                    <th class="py-2 px-3 font-medium">锁定词</th>
+                    <th class="py-2 px-3 font-medium">完整解</th>
+                    <th class="py-2 px-3 font-medium">自然度推荐预览</th>
+                    <th class="py-2 px-3 font-medium text-right">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="batch-scan-tbody" class="divide-y divide-warmborder bg-surface"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 02 · 字母池与必含词锁定 -->
+        <section class="bg-surface border border-warmborder rounded-xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <h2 class="text-base font-bold text-ink tracking-tight">02 · 字母池与必含词锁定</h2>
+              <span id="active-phrase-display" class="font-mono text-xs font-medium text-stone-600 bg-paper px-2 py-0.5 rounded border border-warmborder truncate">perfect murder</span>
+            </div>
+            <span id="remaining-counter-badge" class="font-mono text-xs font-semibold px-2.5 py-1 rounded-md bg-ink text-white">剩余 13 个字母</span>
+          </div>
+
+          <!-- 达成完整异位词横幅 -->
+          <div id="complete-banner" class="hidden p-3.5 rounded-lg border border-forest/40 bg-emerald-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="text-sm font-bold text-forest">✓ 完整异位词组合达成！全部字母已刚好用完</div>
+              <div id="complete-phrase-preview" class="font-mono text-xs text-stone-700 mt-0.5"></div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button id="complete-copy-btn" type="button" class="px-3 py-1.5 rounded-md border border-forest/30 bg-surface hover:bg-emerald-50 text-forest text-xs font-medium transition cursor-pointer">复制短语</button>
+              <button id="complete-fav-btn" type="button" class="px-3 py-1.5 rounded-md bg-forest hover:opacity-90 text-white text-xs font-medium transition cursor-pointer">★ 收藏此组合</button>
+            </div>
+          </div>
+
+          <!-- 字母池瓦片 -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-stone-500">原文所有字母（高亮为剩余可用，灰显划线为已用）</span>
+              <span id="remaining-letters-string" class="font-mono text-stone-600 tracking-wider"></span>
+            </div>
+            <div id="letter-pool-tiles" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <!-- 已选单词条 -->
+          <div class="pt-3 border-t border-warmborder/70 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-medium text-stone-600">已选单词条 <span class="text-stone-400 font-normal">（点击 ‹ › 调整语序，点击 × 移除）</span></span>
+              <div class="flex items-center gap-1.5">
+                <button id="undo-word-btn" type="button" disabled class="px-2.5 py-1 rounded-md border border-warmborder bg-surface hover:bg-paper disabled:opacity-40 disabled:cursor-not-allowed text-xs text-stone-700 transition cursor-pointer">撤销</button>
+                <button id="clear-manual-btn" type="button" disabled class="px-2.5 py-1 rounded-md border border-warmborder bg-surface hover:bg-paper disabled:opacity-40 disabled:cursor-not-allowed text-xs text-stone-700 transition cursor-pointer">清空已选</button>
+                <button id="save-draft-btn" type="button" disabled class="px-2.5 py-1 rounded-md border border-warmborder bg-surface hover:border-amber-600 hover:text-amber-800 disabled:opacity-40 disabled:cursor-not-allowed text-xs text-stone-700 transition cursor-pointer">收藏草稿</button>
+              </div>
+            </div>
+            <div id="current-phrase-chips" class="min-h-[46px] p-2.5 rounded-lg border border-dashed border-warmborder bg-paper/70 flex flex-wrap items-center gap-2"></div>
+          </div>
+
+          <!-- 锁定单词 -->
+          <div class="pt-3 border-t border-warmborder/70 space-y-2.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-medium text-stone-600">锁定必含单词:</span>
+              <div class="flex items-center">
+                <input
+                  id="lock-word-input"
+                  type="text"
+                  placeholder="输入必含词，如 creed"
+                  autocomplete="off"
+                  spellcheck="false"
+                  class="w-44 sm:w-52 px-3 py-1.5 rounded-l-md border border-warmborder bg-paper/50 focus:bg-surface focus:border-ink focus:outline-none font-mono text-xs text-ink transition"
+                />
+                <button id="add-lock-btn" type="button" class="px-3 py-1.5 rounded-r-md border border-l-0 border-ink bg-ink hover:opacity-90 text-white text-xs font-medium transition cursor-pointer">锁定</button>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                <button type="button" data-quick-lock="creed" class="quick-lock-btn px-2 py-1 rounded-md border border-dashed border-warmborder hover:border-amber-600 hover:text-amber-800 font-mono text-stone-600 transition cursor-pointer">+ creed</button>
+                <button type="button" data-quick-lock="prefect" class="quick-lock-btn px-2 py-1 rounded-md border border-dashed border-warmborder hover:border-amber-600 hover:text-amber-800 font-mono text-stone-600 transition cursor-pointer">+ prefect</button>
+                <button type="button" data-quick-lock="secret" class="quick-lock-btn px-2 py-1 rounded-md border border-dashed border-warmborder hover:border-amber-600 hover:text-amber-800 font-mono text-stone-600 transition cursor-pointer">+ secret</button>
+              </div>
+            </div>
+
+            <div id="locked-chips-container" class="flex flex-wrap items-center gap-2 empty:hidden"></div>
+
+            <div id="lock-warning-box" class="hidden px-3 py-2 rounded-lg border border-brick/30 bg-red-50/70 text-brick text-xs font-medium">
+              <span id="lock-warning-text"></span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 03 · 候选单词（3列响应式卡片网格，无悬浮窗） -->
+        <section class="bg-surface border border-warmborder rounded-xl p-4 sm:p-5 space-y-4">
+          <div class="flex items-baseline justify-between gap-2">
+            <h2 class="text-lg font-bold text-ink tracking-tight">03 · 候选单词</h2>
+            <span id="candidate-stats-label" class="text-xs font-mono text-stone-500">0 个 · 显示 0 个</span>
+          </div>
+
+          <!-- 顶部工具栏 -->
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <input
+                id="candidate-search"
+                type="text"
+                placeholder="筛选英文单词或中文释义"
+                autocomplete="off"
+                spellcheck="false"
+                class="flex-1 min-w-[200px] px-3.5 py-2 rounded-lg border border-warmborder bg-surface focus:border-ink focus:outline-none text-sm text-ink placeholder:text-stone-400 transition"
+              />
+
+              <select
+                id="sort-select"
+                class="px-3 py-2 rounded-lg border border-warmborder bg-surface focus:border-ink focus:outline-none text-sm text-ink cursor-pointer"
+              >
+                <option value="common" selected>常用度优先</option>
+                <option value="length">长度优先</option>
+                <option value="alpha">字母顺序</option>
+              </select>
+
+              <div class="flex items-center gap-1.5 text-sm text-stone-600">
+                <span>最短</span>
+                <select
+                  id="min-len-select"
+                  class="px-2.5 py-2 rounded-lg border border-warmborder bg-surface focus:border-ink focus:outline-none font-mono text-sm text-ink cursor-pointer"
+                >
+                  <option value="2">2</option>
+                  <option value="3" selected>3</option>
+                  <option value="4">4</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-stone-700">
+              <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                <input id="filter-hide-deadend" type="checkbox" class="w-4 h-4 rounded border-warmborder accent-ink cursor-pointer" />
+                <span>隐藏当前词库死路</span>
+              </label>
+
+              <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                <input id="filter-exact-only" type="checkbox" class="w-4 h-4 rounded border-warmborder accent-ink cursor-pointer" />
+                <span>仅完整单词</span>
+              </label>
+
+              <button
+                id="datamuse-btn"
+                type="button"
+                class="px-3 py-1.5 rounded-lg border border-warmborder bg-paper hover:border-ink text-xs font-medium text-ink transition cursor-pointer"
+              >
+                Datamuse 补充查询
+              </button>
+
+              <span id="deadend-progress-text" class="ml-auto text-xs font-mono text-stone-400"></span>
+            </div>
+
+            <!-- 状态说明行 -->
+            <div class="space-y-1 pt-0.5">
+              <div id="source-pool-summary" class="text-xs font-mono text-stone-600">词库加载中 · —</div>
+              <p class="text-xs text-stone-500 leading-relaxed">
+                点击词卡添加；绿色“可完成”表示仍存在完整拆字，红色表示当前词库和最短长度条件下无解。词频为影视语料计数，不是 Scrabble 分数。
+              </p>
+            </div>
+          </div>
+
+          <!-- 候选单词分组卡片网格 -->
+          <div id="candidates-container" class="pt-1 space-y-5 min-h-[260px]"></div>
+
+          <!-- 分页加载更多 -->
+          <div id="load-more-wrap" class="hidden pt-2 text-center">
+            <button id="load-more-btn" type="button" class="px-4 py-2 rounded-lg border border-warmborder bg-paper hover:border-ink text-xs font-medium text-ink transition cursor-pointer">
+              加载更多候选词
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <!-- 右侧固定栏 (5/12 ~ 4/12) -->
+      <aside class="lg:col-span-5 xl:col-span-4 space-y-5 lg:sticky lg:top-[72px]">
+
+        <!-- 卡片 A：单词中文翻译（固定在「自动完整组合」正上方） -->
+        <section class="bg-surface border border-warmborder rounded-xl overflow-hidden">
+          <div class="px-4 py-3 border-b border-warmborder bg-paper/70 flex items-center justify-between gap-2">
+            <h3 class="text-sm font-bold text-ink">单词中文翻译</h3>
+            <span class="text-[11px] font-mono text-stone-400">仅中文释义</span>
+          </div>
+
+          <div class="p-4 space-y-3.5">
+            <div id="inspector-content">
+              <div class="py-4 text-center text-xs text-stone-400">
+                点击左侧任意词卡上的「释义 / 锁定」按钮，即可在此查看中文释义、影视语料词频并一键锁定。
+              </div>
+            </div>
+
+            <!-- 当前短语整句中文翻译 -->
+            <div class="pt-3 border-t border-warmborder/70 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-medium text-stone-600">当前短语整句中文翻译</span>
+                <button
+                  id="translate-phrase-btn"
+                  type="button"
+                  class="px-2.5 py-1 rounded-md border border-warmborder bg-surface hover:border-ink text-xs font-medium text-ink transition cursor-pointer"
+                >
+                  翻译当前短语
+                </button>
+              </div>
+              <div id="phrase-translation-box" class="hidden p-2.5 rounded-lg bg-paper border border-warmborder text-xs space-y-1">
+                <div id="phrase-translation-en" class="font-mono text-stone-500"></div>
+                <div id="phrase-translation-zh" class="text-ink font-medium text-sm"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 卡片 B：自动完整组合 -->
+        <section class="bg-surface border border-warmborder rounded-xl overflow-hidden">
+          <div class="px-4 py-3 border-b border-warmborder bg-paper/70 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <h3 class="text-sm font-bold text-ink">自动完整组合</h3>
+              <span id="solver-count-pill" class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-paper border border-warmborder text-stone-700">0</span>
+            </div>
+            <div class="flex items-center gap-1.5 text-xs">
+              <span class="text-stone-500">最多</span>
+              <select id="solver-max-words" class="px-1.5 py-0.5 rounded border border-warmborder bg-surface font-mono text-xs text-ink cursor-pointer">
+                <option value="2">2 词</option>
+                <option value="3" selected>3 词</option>
+                <option value="4">4 词</option>
+              </select>
+              <button id="rerun-solver-btn" type="button" class="px-2 py-0.5 rounded border border-warmborder bg-surface hover:border-ink text-stone-700 transition cursor-pointer">重搜</button>
+            </div>
+          </div>
+
+          <div id="solver-results-list" class="divide-y divide-warmborder/60 max-h-[380px] overflow-y-auto"></div>
+        </section>
+
+        <!-- 卡片 C：组合收藏 -->
+        <section id="favorites-section" class="bg-surface border border-warmborder rounded-xl overflow-hidden">
+          <div class="px-4 py-3 border-b border-warmborder bg-paper/70 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <h3 class="text-sm font-bold text-ink">组合收藏</h3>
+              <span id="fav-count-pill" class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-paper border border-warmborder text-stone-700">0</span>
+            </div>
+            <div class="flex items-center gap-1.5 text-xs">
+              <button id="export-md-btn" type="button" class="px-2 py-0.5 rounded border border-warmborder bg-surface hover:border-ink text-stone-700 transition cursor-pointer">导出 MD</button>
+              <button id="clear-favs-btn" type="button" class="px-2 py-0.5 rounded text-stone-400 hover:text-brick transition cursor-pointer">清空</button>
+            </div>
+          </div>
+
+          <div id="favorites-list" class="divide-y divide-warmborder/60 max-h-[340px] overflow-y-auto"></div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <!-- 导入本地词库弹窗 -->
+  <div id="import-modal" class="hidden fixed inset-0 z-50 bg-ink/40 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-surface border border-warmborder rounded-xl max-w-lg w-full overflow-hidden shadow-xl">
+      <div class="px-5 py-3.5 border-b border-warmborder bg-paper flex items-center justify-between">
+        <h3 class="text-sm font-bold text-ink">导入本地词库（持久化至 IndexedDB）</h3>
+        <button id="close-import-modal-btn" type="button" class="text-stone-400 hover:text-ink text-sm cursor-pointer">✕</button>
+      </div>
+      <div class="p-5 space-y-4 text-xs text-stone-600">
+        <div class="space-y-1.5 leading-relaxed">
+          <p class="font-medium text-ink">支持以下三种本地文件格式：</p>
+          <ul class="list-disc pl-4 space-y-1">
+            <li><span class="font-mono text-ink">.txt</span>：OpenSubtitles 格式（如 <code class="font-mono bg-paper px-1 rounded">word count</code>）或每行一个单词。</li>
+            <li><span class="font-mono text-ink">.csv</span>：支持开源 <strong>ECDICT</strong> 格式（自动识别 <code class="font-mono bg-paper px-1 rounded">word</code>、<code class="font-mono bg-paper px-1 rounded">frq</code>、<code class="font-mono bg-paper px-1 rounded">translation</code> 列，同时导入中文释义）。</li>
+            <li><span class="font-mono text-ink">.json</span>：支持数组（如 <code class="font-mono bg-paper px-1 rounded">[{"word":"creed","freq":1200,"zh":"信条"}]</code>）或键值对象（<code class="font-mono bg-paper px-1 rounded">{"creed":"信条"}</code>）。</li>
+          </ul>
+        </div>
+
+        <label class="block border-2 border-dashed border-warmborder hover:border-ink rounded-xl p-6 text-center bg-paper/50 cursor-pointer transition">
+          <input id="corpus-file-input" type="file" accept=".txt,.csv,.json" class="hidden" />
+          <div class="text-sm font-semibold text-ink">点击选择本地词库文件</div>
+          <div id="import-file-status" class="text-xs text-stone-400 mt-1">解析后将直接写入浏览器 IndexedDB，离线秒开</div>
+        </label>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-warmborder">
+          <button id="reset-default-corpus-btn" type="button" class="px-3 py-1.5 rounded-lg border border-brick/40 text-brick hover:bg-red-50 text-xs font-medium transition cursor-pointer">
+            重置为默认影视词库
+          </button>
+          <button id="cancel-import-modal-btn" type="button" class="px-3.5 py-1.5 rounded-lg border border-warmborder bg-surface hover:border-ink text-ink text-xs font-medium transition cursor-pointer">
+            关闭
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部轻量 Toast -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. 内置 600+ 离线兜底词库（含文学/悬疑高频词与精准中文简义）
+      // =========================================================================
+      const BUILTIN_ZH_DICT = {
+        // 推理/悬疑/文学核心词
+        perfect: '完美的', murder: '谋杀', crime: '犯罪', creed: '信条 / 教义',
+        crept: '悄然爬行', omen: '预兆', prefect: '级长 / 长官', femur: '股骨',
+        foment: '煽动 / 酝酿', mercer: '默瑟（姓氏）', temper: '脾气 / 淬炼', sacrifice: '牺牲 / 献祭',
+        perfume: '香水', perfumed: '洒满香水的', capture: '捕获 / 抓捕', freed: '被释放的',
+        rupert: '鲁珀特（人名）', center: '中心', piece: '碎片 / 块', fierce: '凶猛的 / 骇人的',
+        theft: '盗窃', trumpet: '号角', purist: '纯粹主义者', purism: '纯粹主义',
+        frame: '构筑 / 嫁祸', truce: '休战', truth: '真相', cipher: '密码',
+        secret: '秘密', prefecture: '县 / 辖区', perfected: '完善的', perfecter: '完善者',
+        preferred: '首选的', perfumer: '调香师', permuted: '置换的', tempered: '回火的 / 缓和的',
+        temperer: '调和者', referred: '提及的', recurred: '再次发生', deterred: '威慑的',
+        deterrer: '威慑者', deferrer: '延期者', murderer: '凶手', murderee: '被谋杀者',
+        force: '力量 / 强迫', under: '在……之下', epic: '史诗般的', rich: '富有的',
+        meet: '会见', purer: '更纯粹的', after: '在……之后', true: '真实的',
+        pen: '钢笔', from: '来自', serf: '农奴', triumph: '凯旋',
+        red: '红色', rum: '朗姆酒', cart: '推车', fetch: '取来 / 请来',
+        crumpet: '松饼', deer: '鹿', tree: '树', free: '自由 / 解救',
+        pure: '纯粹的', cure: '治愈', crude: '粗糙的', erect: '竖立',
+        erupt: '爆发', refer: '提及', defer: '推迟', deter: '威慑',
+        defect: '缺陷', meter: '米 / 仪表', metre: '米', theme: '主题',
+        there: '那里', three: '三', teeth: '牙齿', tempt: '诱惑',
+        thump: '重击', utter: '说出 / 完全的', merge: '合并', merit: '优点',
+        prime: '首要的', price: '价格', pride: '骄傲', print: '打印',
+        point: '点', prove: '证明', power: '力量', tower: '塔',
+        water: '水', winter: '冬天', writer: '作家', letter: '信 / 字母',
+        better: '更好', matter: '事情', master: '大师', time: '时间',
+        item: '项目 / 物品', emit: '发出 / 排放', mice: '老鼠（复数）', cite: '引用',
+        met: '遇见了', ice: '冰', etc: '等等', rude: '粗鲁的',
+        carter: '卡特（姓氏）', ferret: '雪貂 / 搜寻', ferreted: '搜寻出', redeem: '赎回 / 挽救',
+        redeemer: '救赎者', reduce: '减少', reducer: '减速器 / 还原剂', refuge: '避难所',
+        refute: '反驳', repute: '声誉', recite: '背诵', decree: '法令 / 判决',
+        demur: '提出异议', depth: '深度', deuce: '平局 / 厄运', ether: '以太 / 乙醚',
+        etude: '练习曲', fume: '烟雾 / 发怒', fumed: '冒烟 / 暴怒', mute: '沉默的 / 静音',
+        muter: '更沉默的', perch: '栖息', peter: '彼得（人名）', prude: '假正经的人',
+        puree: '果泥', recur: '复发 / 重现', relic: '遗物 / 圣物', remit: '汇款 / 宽恕',
+        retch: '干呕', rupee: '卢比', thrum: '轻弹 / 嗡嗡声', trump: '王牌 / 胜过',
+        turf: '草皮 / 地盘', curd: '凝乳', curt: '简短无礼的', cute: '可爱的',
+        deem: '认为', deep: '深的', deft: '灵巧的', drum: '鼓',
+        duct: '管道', duet: '二重奏', dump: '倾倒', dupe: '欺骗 / 傻瓜',
+        feed: '喂养', feet: '脚（复数）', feud: '世仇', fret: '烦躁',
+        heed: '注意 / 留心', heft: '重量 / 举起', hemp: '大麻', herd: '兽群',
+        here: '这里', hump: '驼峰', hurt: '伤害', meed: '报酬',
+        mere: '仅仅的', much: '许多', mure: '监禁', peer: '凝视 / 同辈',
+        perm: '烫发', pert: '俏皮的', reed: '芦苇', reef: '暗礁',
+        reft: '被剥夺的', rump: '臀部', ruth: '怜悯', tech: '技术',
+        teem: '充满', term: '术语 / 学期', thee: '你（古语）', them: '他们',
+        thru: '通过', thud: '砰的一声', tuft: '一簇', creep: '爬行 / 怪人',
+        creeper: '爬行者', crepe: '薄饼', crump: '重击声', cured: '治愈的',
+        cuter: '更可爱的', duper: '骗子', dutch: '荷兰的', educe: '引出',
+        emcee: '主持人', freer: '更自由的', muted: '静音的', ruder: '更粗鲁的',
+        treed: '陷入困境', truer: '更真实的', creek: '小溪', crest: '顶峰 / 徽章',
+        cried: '哭喊', crisp: '脆的 / 利落的', crumb: '面包屑', crust: '外壳',
+        crypt: '地窖 / 墓室', cedar: '雪松', cider: '苹果酒', comet: '彗星',
+        court: '法庭 / 宫廷', craft: '工艺 / 诡计', crate: '木箱', craze: '狂热',
+        cream: '奶油', credit: '信用', crew: '团队', crib: '婴儿床',
+        crone: '老妇', crop: '庄稼', crow: '乌鸦', cruel: '残忍的',
+        cruet: '调味瓶', crush: '压碎', crux: '症结', curb: '抑制',
+        curl: '卷曲', curse: '诅咒', curve: '曲线', debit: '借记',
+        debut: '首次亮相', decay: '腐烂', decor: '装饰', decoy: '诱饵',
+        deed: '行为 / 契约', defy: '违抗', deity: '神明', delay: '延迟',
+        delta: '三角洲', delve: '深挖', demon: '恶魔', dense: '密集的',
+        depot: '仓库', devil: '魔鬼', diary: '日记', dice: '骰子',
+        dictum: '格言', diet: '饮食', digit: '数字', diner: '餐馆',
+        dirge: '挽歌', dirt: '泥土', dirty: '肮脏的', ditch: '沟渠',
+        diver: '潜水员', dizzy: '头晕的', dodge: '躲避', dogma: '教条',
+        donor: '捐赠者', doom: '厄运', door: '门', dose: '剂量',
+        doubt: '怀疑', dough: '面团', dour: '阴沉的', dove: '鸽子',
+        down: '向下', doze: '打盹', draft: '草稿', drag: '拖拽',
+        drain: '排水', drama: '戏剧', drape: '垂挂', draw: '画 / 拉',
+        drawn: '画好的', dread: '恐惧', dream: '梦想', dress: '连衣裙',
+        dried: '干的', drift: '漂流', drill: '钻头', drink: '喝',
+        drive: '驾驶', drone: '嗡嗡声 / 无人机', droop: '下垂', drop: '掉落',
+        drove: '驾驶过', drown: '溺水', drug: '药物', druid: '德鲁伊',
+        drunk: '醉酒的', duck: '鸭子', dull: '枯燥的', dumb: '愚蠢的',
+        dune: '沙丘', dusk: '黄昏', dust: '灰尘', duty: '责任',
+        dwarf: '矮人', dwell: '居住', dying: '垂死的',
+
+        // 基础高频词（2~6 字母）
+        a: '一个', i: '我', am: '是', an: '一个', as: '作为', at: '在',
+        be: '是', by: '通过', do: '做', go: '去', he: '他', hi: '嗨',
+        if: '如果', in: '在……里', is: '是', it: '它', me: '我', my: '我的',
+        no: '不', of: '……的', oh: '哦', ok: '好的', on: '在……上', or: '或者',
+        so: '所以', to: '到', up: '向上', us: '我们', we: '我们', mr: '先生',
+        dr: '博士 / 医生', the: '这 / 那', and: '和', for: '为了', are: '是', but: '但是',
+        not: '不', you: '你', all: '全部', can: '能够', had: '有过', her: '她的',
+        was: '曾经是', one: '一', our: '我们的', out: '出去', day: '天', get: '得到',
+        has: '有', him: '他', his: '他的', how: '如何', man: '男人', new: '新的',
+        now: '现在', old: '老的', see: '看见', two: '二', way: '道路', who: '谁',
+        boy: '男孩', did: '做过', its: '它的', let: '让', put: '放', say: '说',
+        she: '她', too: '也', use: '使用', act: '行动', add: '添加', age: '年龄',
+        ago: '以前', aid: '援助', aim: '目标', air: '空气', ale: '麦芽酒', ant: '蚂蚁',
+        any: '任何', ape: '猿', apt: '恰当的', arc: '弧', ark: '方舟', arm: '手臂',
+        art: '艺术', ash: '灰烬', ask: '问', ate: '吃过', awe: '敬畏', axe: '斧头',
+        bad: '坏的', bag: '包', ban: '禁止', bar: '酒吧', bat: '蝙蝠', bay: '海湾',
+        bed: '床', bee: '蜜蜂', beg: '乞求', bet: '打赌', bid: '出价', big: '大的',
+        bin: '箱子', bit: '一点', bow: '弓', box: '盒子', bud: '花蕾', bug: '虫子',
+        bus: '公交车', buy: '买', cab: '出租车', cap: '帽子', car: '汽车', cat: '猫',
+        con: '欺骗', cop: '警察', cow: '奶牛', cry: '哭', cue: '线索', cup: '杯子',
+        cut: '切', dad: '爸爸', dam: '水坝', den: '兽穴', dew: '露水', die: '死',
+        dig: '挖', dim: '昏暗的', dip: '蘸', doc: '医生', dog: '狗', dot: '点',
+        dry: '干的', due: '到期的', dug: '挖过', duo: '二人组', dye: '染料', ear: '耳朵',
+        eat: '吃', ebb: '退潮', egg: '蛋', ego: '自我', elf: '精灵', end: '结束',
+        era: '时代', err: '犯错', eve: '前夕', eye: '眼睛', fan: '风扇 / 粉丝', far: '远的',
+        fat: '胖的', fed: '喂养过', fee: '费用', few: '很少', fig: '无花果', fin: '鱼鳍',
+        fit: '适合', fix: '修理', flu: '流感', fly: '飞', foe: '敌人', fog: '雾',
+        fox: '狐狸', fry: '油炸', fun: '乐趣', fur: '毛皮', gap: '缺口', gas: '气体',
+        gem: '宝石', gin: '杜松子酒', god: '神', got: '得到过', gum: '口香糖', gun: '枪',
+        gut: '勇气', guy: '家伙', gym: '健身房', hag: '女巫', ham: '火腿', hat: '帽子',
+        hay: '干草', hem: '边缘', hen: '母鸡', hex: '诅咒', hey: '嘿', hid: '藏过',
+        hip: '臀部', hit: '击打', hog: '猪', hop: '跳', hot: '热的', hub: '中心',
+        hue: '色调', hug: '拥抱', hum: '哼唱', hut: '小屋', icy: '冰冷的', ill: '生病的',
+        imp: '小恶魔', ink: '墨水', inn: '客栈', ion: '离子', ire: '愤怒', ivy: '常春藤',
+        jam: '果酱', jar: '罐子', jaw: '下巴', jet: '喷气机', job: '工作', jog: '慢跑',
+        joy: '喜悦', jug: '水壶', key: '钥匙', kid: '孩子', kin: '亲属', kit: '工具箱',
+        lab: '实验室', lad: '少年', lag: '落后', lap: '膝盖', law: '法律', lay: '放置',
+        led: '领导过', leg: '腿', lid: '盖子', lie: '说谎 / 躺', lip: '嘴唇', lit: '点亮的',
+        log: '日志', lot: '许多', low: '低的', mad: '疯狂的', map: '地图', mar: '损毁',
+        mat: '垫子', max: '最大', may: '可能', men: '男人们', mid: '中间的', mix: '混合',
+        mob: '暴民', mom: '妈妈', mop: '拖把', mud: '泥巴', mug: '杯子', mum: '沉默的',
+        nab: '逮捕', nap: '小睡', net: '网', nil: '零', nip: '轻咬', nod: '点头',
+        nor: '也不', nun: '修女', nut: '坚果', oak: '橡树', oar: '船桨', oat: '燕麦',
+        odd: '奇怪的', ode: '颂歌', off: '关闭', oil: '油', opt: '选择', orb: '球体',
+        ore: '矿石', owe: '欠', owl: '猫头鹰', own: '拥有', pad: '垫子', pal: '伙伴',
+        pan: '平底锅', par: '标准', pat: '轻拍', paw: '爪子', pay: '支付', pea: '豌豆',
+        peg: '木钉', pep: '活力', per: '每', pet: '宠物', pie: '派', pig: '猪',
+        pin: '大头针', pit: '坑', pod: '豆荚', pop: '爆裂', pot: '锅', pro: '专业人士',
+        pry: '窥探', pub: '酒馆', pun: '双关语', pup: '小狗', rag: '破布', ram: '撞击',
+        ran: '跑过', rap: '敲击', rat: '老鼠', raw: '生的', ray: '光线', ref: '裁判',
+        rep: '代表', rex: '国王', rib: '肋骨', rid: '摆脱', rig: '操纵', rim: '边缘',
+        rip: '撕裂', rob: '抢劫', rod: '杆', rot: '腐烂', row: '排', rub: '摩擦',
+        rue: '后悔', rug: '地毯', run: '跑', rut: '车辙', rye: '黑麦', sad: '悲伤的',
+        sap: '树液', sat: '坐过', saw: '锯 / 看见', sea: '海', sec: '秒', set: '设置',
+        sew: '缝纫', shy: '害羞的', sin: '罪恶', sip: '小口喝', sir: '先生', sit: '坐',
+        six: '六', ski: '滑雪', sky: '天空', sly: '狡猾的', sob: '抽泣', sod: '草皮',
+        son: '儿子', sow: '播种', soy: '大豆', spa: '水疗', spy: '间谍', sub: '替代',
+        sue: '起诉', sum: '总和', sun: '太阳', tab: '标签', tag: '标记', tan: '棕褐色',
+        tap: '轻敲', tar: '焦油', tax: '税', tea: '茶', ten: '十', tie: '领带 / 系',
+        tin: '锡', tip: '提示', toe: '脚趾', tom: '汤姆', ton: '吨', top: '顶部',
+        tow: '拖曳', toy: '玩具', try: '尝试', tub: '浴缸', tug: '猛拉', urn: '骨灰瓮',
+        van: '货车', vat: '大桶', vet: '审查', vex: '使烦恼', via: '通过', vie: '竞争',
+        vow: '誓言', wag: '摇摆', wan: '苍白的', war: '战争', wax: '蜡', web: '网',
+        wed: '结婚', wet: '湿的', why: '为什么', wig: '假发', win: '赢', wit: '机智',
+        woe: '悲哀', won: '赢得', woo: '追求', wow: '哇', wry: '讽刺的', yes: '是',
+        yet: '然而', zen: '禅', zip: '拉链', zoo: '动物园',
+
+        // 常见 4~7 字母高频词
+        able: '能够的', acid: '酸', also: '也', area: '区域', army: '军队', away: '离开',
+        baby: '婴儿', back: '背面 / 返回', ball: '球', band: '乐队', bank: '银行', base: '基础',
+        bath: '洗澡', bear: '熊 / 承受', beat: '打败', been: '曾经', beer: '啤酒', bell: '钟',
+        belt: '腰带', bend: '弯曲', best: '最好的', bill: '账单', bird: '鸟', bite: '咬',
+        blow: '吹', blue: '蓝色', boat: '船', body: '身体', boil: '沸腾', bold: '大胆的',
+        bolt: '螺栓', bomb: '炸弹', bond: '纽带', bone: '骨头', book: '书', boom: '轰鸣',
+        boot: '靴子', bore: '钻孔 / 无聊', born: '出生的', boss: '老板', both: '两者', bowl: '碗',
+        burn: '燃烧', bury: '埋葬', bush: '灌木', busy: '忙碌的', cafe: '咖啡馆', cage: '笼子',
+        cake: '蛋糕', call: '呼叫', calm: '冷静的', came: '来过', camp: '营地', card: '卡片',
+        care: '关心', case: '案件', cash: '现金', cast: '投掷', cave: '洞穴', cell: '牢房 / 细胞',
+        chat: '聊天', chef: '厨师', chin: '下巴', chip: '碎片', chop: '砍', city: '城市',
+        clan: '氏族', clap: '鼓掌', claw: '爪子', clay: '粘土', clip: '夹子', club: '俱乐部',
+        clue: '线索', coal: '煤', coat: '外套', code: '密码', coil: '线圈', coin: '硬币',
+        cold: '冷的', come: '来', cone: '圆锥', cook: '烹饪', cool: '凉爽的', cope: '应对',
+        copy: '复制', cord: '绳索', core: '核心', cork: '软木塞', corn: '玉米', cost: '成本',
+        cozy: '舒适的', crab: '螃蟹', cube: '立方体', cult: '教派', dame: '女士', damp: '潮湿的',
+        dare: '敢', dark: '黑暗的', dart: '飞镖', dash: '冲刺', data: '数据', date: '日期',
+        dawn: '黎明', dead: '死的', deaf: '聋的', deal: '交易', dean: '院长', dear: '亲爱的',
+        debt: '债务', deck: '甲板', desk: '书桌', dial: '拨号', dime: '硬币', dine: '进餐',
+        dire: '可怕的', disc: '圆盘', dish: '盘子', disk: '磁盘', dive: '潜水', dock: '码头',
+        doll: '玩偶', dome: '穹顶', done: '完成', dual: '双重的', duel: '决斗', duke: '公爵',
+        each: '每个', earl: '伯爵', earn: '赚取', ease: '轻松', east: '东方', easy: '容易的',
+        echo: '回声', edge: '边缘', edit: '编辑', else: '其他', envy: '嫉妒', even: '甚至',
+        ever: '曾经', evil: '邪恶的', exam: '考试', exit: '出口', face: '脸', fact: '事实',
+        fade: '褪色', fail: '失败', fair: '公平的', fake: '假的', fall: '落下', fame: '名声',
+        fang: '尖牙', fare: '车费', farm: '农场', fast: '快的', fate: '命运', fear: '恐惧',
+        feat: '壮举', feel: '感觉', fell: '跌倒', felt: '感觉过', file: '文件', fill: '填满',
+        film: '电影', find: '寻找', fine: '好的', fire: '火', firm: '坚定的', fish: '鱼',
+        fist: '拳头', five: '五', flag: '旗帜', flat: '平的', flaw: '缺陷', fled: '逃跑过',
+        flee: '逃离', flew: '飞过', flip: '翻转', flow: '流动', flux: '变化', foam: '泡沫',
+        foil: '挫败', fold: '折叠', folk: '民间', fond: '喜爱的', font: '字体', food: '食物',
+        fool: '傻瓜', foot: '脚', fork: '叉子', form: '形式', fort: '堡垒', foul: '污秽的',
+        four: '四', frog: '青蛙', fuel: '燃料', full: '满的', fund: '基金', fury: '狂怒',
+        fuse: '融合', gain: '获得', gale: '大风', game: '游戏', gang: '帮派', gate: '大门',
+        gave: '给过', gaze: '凝视', gear: '齿轮', gene: '基因', germ: '细菌', gift: '礼物',
+        girl: '女孩', gist: '要点', give: '给', glad: '高兴的', glee: '欢喜', glow: '发光',
+        glue: '胶水', goal: '目标', goat: '山羊', gold: '黄金', golf: '高尔夫', gone: '离去的',
+        good: '好的', gore: '血块', gown: '礼服', grab: '抓住', gray: '灰色', grew: '成长过',
+        grey: '灰色', grid: '网格', grim: '冷酷的', grin: '露齿笑', grip: '紧握', grit: '毅力',
+        grow: '成长', gulf: '海湾', guru: '大师', gust: '阵风', hack: '砍', hail: '冰雹',
+        hair: '头发', half: '一半', hall: '大厅', halo: '光环', halt: '停止', hand: '手',
+        hang: '悬挂', hard: '困难的', hare: '野兔', harm: '伤害', harp: '竖琴', hate: '恨',
+        haul: '拖拉', have: '拥有', hawk: '鹰', haze: '薄雾', head: '头', heal: '治愈',
+        heap: '堆', hear: '听见', heat: '热', heel: '脚跟', heir: '继承人', held: '握住过',
+        hell: '地狱', helm: '舵', help: '帮助', herb: '草药', hero: '英雄', hide: '隐藏',
+        high: '高的', hike: '徒步', hill: '小山', hint: '暗示', hire: '雇佣', hive: '蜂巢',
+        hoax: '骗局', hold: '握住', hole: '洞', holy: '神圣的', home: '家', hone: '磨炼',
+        hood: '兜帽', hook: '钩子', hope: '希望', horn: '号角', host: '主人', hour: '小时',
+        howl: '嚎叫', huge: '巨大的', hull: '船体', hunt: '狩猎', hurl: '猛投', hush: '安静',
+        hymn: '赞美诗', icon: '图标', idea: '想法', idle: '空闲的', idol: '偶像', inch: '英寸',
+        info: '信息', into: '进入', iris: '虹膜', iron: '铁', isle: '小岛', itch: '痒',
+        jade: '玉', jail: '监狱', jazz: '爵士乐', jest: '笑话', join: '加入', joke: '笑话',
+        jolt: '震动', jump: '跳', jury: '陪审团', just: '仅仅', keen: '敏锐的', keep: '保持',
+        kept: '保持过', kick: '踢', kill: '杀死', kind: '善良的', king: '国王', kiss: '吻',
+        kite: '风筝', knee: '膝盖', knew: '知道过', knit: '编织', knot: '结', know: '知道',
+        lace: '蕾丝', lack: '缺乏', lady: '女士', laid: '放置过', lair: '巢穴', lake: '湖',
+        lamb: '羔羊', lame: '跛的', lamp: '灯', land: '土地', lane: '小巷', lash: '鞭打',
+        last: '最后的', late: '迟的', lava: '熔岩', lawn: '草坪', lazy: '懒惰的', lead: '领导 / 铅',
+        leaf: '叶子', leak: '泄漏', lean: '倾斜', leap: '跳跃', left: '左边', lend: '借出',
+        lens: '透镜', lent: '借出过', less: '更少', lest: '以免', liar: '说谎者', lick: '舔',
+        lied: '说谎过', life: '生命', lift: '举起', like: '喜欢', lily: '百合', limb: '肢体',
+        lime: '青柠', limp: '跛行', line: '线', link: '链接', lion: '狮子', list: '列表',
+        live: '生活', load: '负载', loaf: '面包', loan: '贷款', lock: '锁', loft: '阁楼',
+        logo: '标志', lone: '孤独的', long: '长的', look: '看', loom: '隐约出现', loop: '循环',
+        loot: '战利品', lord: '领主', lore: '传说', lose: '失去', loss: '损失', lost: '迷失的',
+        loud: '大声的', love: '爱', luck: '运气', lull: '平静', lump: '块', luna: '月亮',
+        lung: '肺', lure: '诱惑', lurk: '潜伏', lush: '茂盛的', lust: '欲望', lute: '鲁特琴',
+        made: '制造过', maid: '女仆', mail: '邮件', main: '主要的', make: '制作', male: '男性',
+        mall: '商场', many: '许多', mare: '母马', mark: '标记', mars: '火星', mask: '面具',
+        mass: '质量 / 弥撒', mast: '桅杆', mate: '伙伴', math: '数学', maze: '迷宫', meal: '一餐',
+        mean: '意思', meat: '肉', meek: '温顺的', melt: '融化', memo: '备忘录', mend: '修补',
+        menu: '菜单', mesh: '网格', mess: '混乱', mild: '温和的', mile: '英里', milk: '牛奶',
+        mill: '磨坊', mime: '哑剧', mind: '思想', mine: '矿山 / 我的', mint: '薄荷', miss: '错过',
+        mist: '薄雾', moan: '呻吟', moat: '护城河', mock: '嘲笑', mode: '模式', mold: '模具',
+        mole: '卧底 / 鼹鼠', monk: '僧侣', mood: '情绪', moon: '月亮', moor: '荒原', moot: '有争议的',
+        more: '更多', morn: '早晨', moss: '苔藓', most: '大多数', moth: '飞蛾', move: '移动',
+        mule: '骡子', mull: '思考', murk: '黑暗', muse: '沉思', must: '必须', myth: '神话',
+        nail: '钉子', name: '名字', nave: '教堂中殿', navy: '海军', near: '近的', neat: '整洁的',
+        neck: '脖子', need: '需要', neon: '霓虹', nest: '巢', news: '新闻', next: '下一个',
+        nice: '美好的', nick: '刻痕', nine: '九', node: '节点', noir: '黑色电影', none: '没有',
+        nook: '角落', noon: '正午', norm: '规范', nose: '鼻子', note: '笔记', noun: '名词',
+        nova: '新星', nude: '裸体的', null: '无效的', numb: '麻木的', oath: '誓言', obey: '服从',
+        odds: '几率', odor: '气味', ogre: '食人魔', oily: '油腻的', okay: '好的', omit: '省略',
+        once: '一次', only: '仅仅', onto: '到……上', onus: '责任', opal: '蛋白石', open: '打开',
+        opus: '作品', oral: '口头的', ours: '我们的', oust: '驱逐', oval: '椭圆', oven: '烤箱',
+        over: '结束 / 超过', pace: '步伐', pack: '包裹', pact: '契约', page: '页', paid: '支付过',
+        pail: '桶', pain: '疼痛', pair: '一对', pale: '苍白的', pall: '阴霾', palm: '手掌',
+        pane: '窗玻璃', pang: '剧痛', pant: '喘气', park: '公园', part: '部分', pass: '通过',
+        past: '过去', path: '路径', pave: '铺路', pawn: '卒 / 典当', peak: '山峰', peal: '钟声',
+        pear: '梨', peek: '偷看', peel: '剥皮', peep: '偷窥', pelt: '毛皮', perk: '津贴',
+        pest: '害虫', pick: '挑选', pier: '码头', pike: '长矛', pile: '堆', pill: '药丸',
+        pine: '松树', pink: '粉色', pint: '品脱', pipe: '管子', pith: '精髓', pity: '怜悯',
+        plan: '计划', play: '玩', plea: '恳求', plot: '阴谋 / 情节', plow: '犁', ploy: '策略',
+        plug: '插头', plum: '李子', plus: '加', poem: '诗', poet: '诗人', poke: '戳',
+        pole: '极点', poll: '投票', polo: '马球', pomp: '排场', pond: '池塘', pony: '小马',
+        pool: '水池', poor: '贫穷的', pope: '教皇', pore: '钻研', pork: '猪肉', port: '港口',
+        pose: '姿势', posh: '豪华的', post: '岗位', pour: '倒', pray: '祈祷', prep: '准备',
+        prey: '猎物', prod: '戳', prof: '教授', prom: '舞会', prop: '道具', prow: '船头',
+        puck: '冰球', puff: '一口气', pull: '拉', pulp: '纸浆', pump: '泵', punk: '朋克',
+        puny: '微小的', push: '推', pyre: '火葬堆', quay: '码头', quip: '妙语', quit: '退出',
+        quiz: '测验', race: '竞赛', rack: '架子', raft: '木筏', rage: '愤怒', raid: '突袭',
+        rail: '铁轨', rain: '雨', rake: '耙子', ramp: '斜坡', rang: '响过', rank: '等级',
+        rant: '咆哮', rapt: '全神贯注的', rare: '稀有的', rash: '草率的', rate: '比率', rave: '狂赞',
+        raze: '夷平', read: '阅读', real: '真实的', reap: '收割', rear: '后部', redo: '重做',
+        reek: '恶臭', reel: '卷轴', rein: '缰绳', rely: '依赖', rend: '撕裂', rent: '租金',
+        rest: '休息', rice: '米饭', ride: '骑', rife: '普遍的', rift: '裂缝', rile: '激怒',
+        rime: '白霜', rind: '外皮', ring: '戒指', rink: '溜冰场', riot: '暴动', ripe: '成熟的',
+        rise: '上升', risk: '风险', rite: '仪式', road: '道路', roam: '漫游', roar: '咆哮',
+        robe: '长袍', rock: '岩石', rode: '骑过', role: '角色', roll: '滚动', roof: '屋顶',
+        rook: '白嘴鸦', room: '房间', root: '根', rope: '绳子', rose: '玫瑰', rosy: '玫瑰色的',
+        rote: '死记硬背', rout: '溃败', rove: '流浪', ruby: '红宝石', ruin: '毁灭', rule: '规则',
+        rung: '梯级', ruse: '诡计', rush: '冲', rust: '铁锈', sack: '麻袋', safe: '安全的',
+        saga: '传奇', sage: '圣人', said: '说过', sail: '航行', sake: '缘故', sale: '销售',
+        salt: '盐', same: '相同的', sand: '沙子', sane: '清醒的', sang: '唱过', sank: '沉没过',
+        sash: '腰带', save: '拯救', scam: '骗局', scan: '扫描', scar: '伤疤', seal: '印章 / 海豹',
+        seam: '接缝', sear: '烧焦', seat: '座位', sect: '教派', seed: '种子', seek: '寻找',
+        seem: '似乎', seen: '见过', seep: '渗出', seer: '先知', self: '自己', sell: '卖',
+        semi: '半', send: '发送', sent: '发送过', sewn: '缝过的', sham: '伪装', shed: '流下 / 棚子',
+        ship: '船', shoe: '鞋', shop: '商店', shot: '射击', show: '展示', shun: '避开',
+        shut: '关闭', sick: '生病的', side: '侧面', sift: '筛', sigh: '叹息', sign: '标志',
+        silk: '丝绸', sill: '窗台', silo: '筒仓', silt: '淤泥', sing: '唱', sink: '下沉',
+        sire: '父亲', site: '地点', size: '尺寸', skew: '歪斜', skid: '打滑', skim: '撇去',
+        skin: '皮肤', skip: '跳过', skit: '小品', slab: '厚板', slam: '猛关', slap: '掌掴',
+        slay: '杀害', sled: '雪橇', slew: '杀害过', slid: '滑过', slim: '苗条的', slip: '滑倒',
+        slit: '裂缝', slot: '槽', slow: '慢的', slug: '子弹', slum: '贫民窟', slur: '诽谤',
+        smog: '雾霾', snag: '障碍', snap: '抓拍 / 折断', snip: '剪断', snob: '势利小人', snow: '雪',
+        snub: '冷落', snug: '舒适的', soak: '浸泡', soap: '肥皂', soar: '翱翔', sock: '袜子',
+        soda: '苏打', sofa: '沙发', soft: '软的', soil: '土壤', sold: '卖过', sole: '唯一的',
+        solo: '独奏', some: '一些', song: '歌曲', soon: '很快', soot: '煤烟', sore: '酸痛的',
+        sort: '排序 / 种类', soul: '灵魂', soup: '汤', sour: '酸的', span: '跨度', spar: '争论',
+        sped: '加速过', spew: '喷出', spin: '旋转', spit: '吐', spot: '地点 / 斑点', spry: '敏捷的',
+        spun: '纺过', spur: '激励', stab: '刺', stag: '雄鹿', star: '星星', stat: '统计',
+        stay: '停留', stem: '茎', step: '步骤', stew: '炖菜', stir: '搅拌', stop: '停止',
+        stow: '装载', stub: '存根', stud: '螺柱', stun: '击晕', such: '如此的', suck: '吸',
+        suit: '西装 / 适合', sulk: '生闷气', sung: '唱过', sunk: '沉没过', sure: '确信的', surf: '冲浪',
+        swam: '游过', swan: '天鹅', swap: '交换', sway: '摇摆', swim: '游泳', sync: '同步',
+        tack: '大头钉', tact: '机智', tail: '尾巴', take: '拿', tale: '故事', talk: '交谈',
+        tall: '高的', tame: '驯服的', tank: '坦克', tape: '胶带', tart: '酸的', task: '任务',
+        taut: '绷紧的', taxi: '出租车', team: '团队', tear: '眼泪 / 撕裂', teen: '青少年', tell: '告诉',
+        temp: '临时工', tend: '照料', tent: '帐篷', test: '测试', text: '文本', than: '比',
+        that: '那个', thaw: '融化', then: '然后', they: '他们', thin: '薄的', this: '这个',
+        thou: '你（古语）', thug: '暴徒', thus: '因此', tick: '滴答', tide: '潮汐', tidy: '整洁的',
+        tied: '系着的', tier: '层级', tile: '瓷砖', till: '直到', tilt: '倾斜', tint: '色调',
+        tiny: '微小的', tire: '轮胎 / 疲倦', toad: '蟾蜍', toil: '苦干', told: '告诉过', toll: '钟声 / 通行费',
+        tomb: '坟墓', tome: '巨著', tone: '语调', took: '拿过', tool: '工具', tore: '撕过',
+        torn: '撕破的', tort: '侵权行为', toss: '抛', tote: '手提袋', tour: '旅行', tout: '吹捧',
+        town: '城镇', tram: '电车', trap: '陷阱', tray: '托盘', trek: '徒步', trim: '修剪',
+        trio: '三人组', trip: '旅行', trod: '踩过', trot: '小跑', tube: '管子', tuck: '塞进',
+        tuna: '金枪鱼', tune: '曲调', turn: '转动', tusk: '象牙', twig: '细枝', twin: '双胞胎',
+        type: '类型', typo: '打字错误', ugly: '丑陋的', undo: '撤销', unit: '单位', unto: '向',
+        upon: '在……之上', urge: '敦促', used: '使用过的', user: '用户', vain: '徒劳的', vale: '山谷',
+        vane: '风向标', vary: '变化', vase: '花瓶', vast: '广阔的', veer: '转向', veil: '面纱',
+        vein: '静脉', vend: '出售', vent: '发泄', verb: '动词', very: '非常', vest: '背心',
+        veto: '否决', vial: '小瓶', vibe: '氛围', vice: '恶习', view: '观点', vile: '卑鄙的',
+        vine: '藤蔓', visa: '签证', void: '虚空', volt: '伏特', vote: '投票', wade: '涉水',
+        waft: '飘荡', wage: '工资', wail: '哀号', wait: '等待', wake: '醒来', walk: '走',
+        wall: '墙', wand: '魔杖', wane: '衰退', want: '想要', ward: '守卫 / 病房', ware: '器皿',
+        warm: '温暖的', warn: '警告', warp: '扭曲', wary: '谨慎的', wash: '洗', wasp: '黄蜂',
+        watt: '瓦特', wave: '波浪', weak: '虚弱的', wear: '穿戴', weed: '杂草', week: '星期',
+        weep: '哭泣', weld: '焊接', well: '好 / 井', went: '去过', wept: '哭过', were: '曾经是',
+        west: '西方', what: '什么', when: '何时', whet: '磨快', whim: '一时兴起', whip: '鞭子',
+        whom: '谁（宾格）', wick: '灯芯', wide: '宽的', wife: '妻子', wild: '野生的', wile: '诡计',
+        will: '意志', wilt: '枯萎', wily: '狡猾的', wind: '风', wine: '葡萄酒', wing: '翅膀',
+        wink: '眨眼', wipe: '擦拭', wire: '电线', wise: '明智的', wish: '希望', wisp: '一缕',
+        with: '和', woke: '醒过', wolf: '狼', womb: '子宫', wood: '木头', wool: '羊毛',
+        word: '单词', wore: '穿过', work: '工作', worm: '蠕虫', worn: '磨损的', wrap: '包裹',
+        wren: '鹪鹩', writ: '令状', yank: '猛拉', yard: '院子', yarn: '纱线', yawn: '打哈欠',
+        year: '年', yell: '大喊', yelp: '尖叫', yoga: '瑜伽', yoke: '束缚', yolk: '蛋黄',
+        yore: '昔日', your: '你的', zeal: '热情', zero: '零', zest: '热情', zinc: '锌',
+        zone: '区域', zoom: '缩放',
+
+        // 常见 5+ 字母补充
+        about: '关于', above: '在……之上', actor: '演员', acute: '敏锐的', admit: '承认',
+        adopt: '采用', adult: '成人', again: '再次', agent: '特工 / 代理人', agree: '同意',
+        ahead: '在前面', alarm: '警报', album: '专辑', alert: '警觉的', alien: '外星人 / 陌生的',
+        alive: '活着的', allow: '允许', alone: '独自的', along: '沿着', alter: '改变',
+        among: '在……之中', angel: '天使', anger: '愤怒', angle: '角度', angry: '生气的',
+        apart: '分开', apple: '苹果', apply: '应用', arena: '竞技场', argue: '争论',
+        arise: '出现', aside: '在旁边', asset: '资产', audio: '音频', audit: '审计',
+        avoid: '避免', award: '奖项', aware: '意识到的', basic: '基本的', basis: '依据',
+        beach: '海滩', begin: '开始', being: '存在', below: '在下面', bench: '长凳',
+        birth: '出生', black: '黑色', blade: '刀刃', blame: '责备', blind: '盲的',
+        block: '阻挡 / 街区', blood: '血液', board: '木板', boost: '提升', bound: '边界',
+        brain: '大脑', brand: '品牌', bread: '面包', break: '打破', breed: '品种',
+        brief: '简短的', bring: '带来', broad: '宽阔的', broke: '打破过', brown: '棕色',
+        build: '建造', built: '建成的', buyer: '买家', cable: '电缆', carry: '携带',
+        catch: '抓住', cause: '原因', chain: '链条', chair: '椅子', chart: '图表',
+        chase: '追逐', cheap: '便宜的', check: '检查', chest: '箱子 / 胸部', chief: '首席的',
+        child: '孩子', civil: '公民的', claim: '声称', class: '阶层 / 班级', clean: '干净的',
+        clear: '清晰的', click: '点击', clock: '时钟', close: '关闭 / 接近', coach: '教练',
+        coast: '海岸', could: '能够', count: '计数', cover: '覆盖', crash: '撞毁',
+        cross: '十字 / 穿过', crowd: '人群', crown: '皇冠', cycle: '周期', daily: '每日的',
+        dance: '舞蹈', death: '死亡', eager: '渴望的', early: '早的', earth: '地球',
+        eight: '八', elite: '精英', empty: '空的', enemy: '敌人', enjoy: '享受',
+        enter: '进入', entry: '入口', equal: '平等的', error: '错误', event: '事件',
+        every: '每个', exact: '精确的', exist: '存在', extra: '额外的', faith: '信仰',
+        false: '虚假的', fault: '过错', fiber: '纤维', field: '领域', fifth: '第五',
+        fifty: '五十', fight: '战斗', final: '最终的', first: '第一', fixed: '固定的',
+        flash: '闪光', fleet: '舰队', floor: '地板', fluid: '流体', focus: '焦点',
+        forth: '向前', forty: '四十', forum: '论坛', found: '发现', frank: '坦率的',
+        fraud: '欺诈', fresh: '新鲜的', front: '前面', fruit: '水果', fully: '完全地',
+        funny: '有趣的', giant: '巨人', given: '给定的', glass: '玻璃', globe: '地球仪',
+        grace: '优雅', grade: '等级', grand: '宏伟的', grant: '授予', grass: '草',
+        great: '伟大的', green: '绿色', gross: '粗俗的 / 总计', group: '群体', grown: '成熟的',
+        guard: '守卫', guess: '猜测', guest: '客人', guide: '指南', happy: '快乐的',
+        heart: '心脏', heavy: '沉重的', hence: '因此', horse: '马', hotel: '酒店',
+        house: '房子', human: '人类', ideal: '理想的', image: '图像', index: '索引',
+        inner: '内部的', input: '输入', issue: '问题', joint: '联合的', judge: '法官',
+        known: '已知的', label: '标签', large: '大的', laser: '激光', later: '后来',
+        laugh: '大笑', layer: '层', learn: '学习', lease: '租约', least: '最少',
+        leave: '离开', legal: '合法的', level: '水平', light: '光 / 轻的', limit: '限制',
+        local: '当地的', logic: '逻辑', loose: '松散的', lower: '更低', lucky: '幸运的',
+        lunch: '午餐', lying: '说谎 / 躺着', magic: '魔法', major: '主要的', maker: '制造者',
+        march: '行军 / 三月', match: '匹配', maybe: '也许', mayor: '市长', meant: '意味着',
+        media: '媒体', metal: '金属', might: '力量 / 可能', minor: '次要的', minus: '减去',
+        mixed: '混合的', model: '模型', money: '金钱', month: '月份', moral: '道德的',
+        motor: '马达', mount: '山峰', mouse: '老鼠', mouth: '嘴', movie: '电影',
+        music: '音乐', never: '从不', night: '夜晚', noise: '噪音', north: '北方',
+        noted: '著名的', novel: '小说', nurse: '护士', occur: '发生', ocean: '海洋',
+        offer: '提供', often: '经常', order: '秩序 / 命令', other: '其他', ought: '应该',
+        paint: '绘画', panel: '面板', paper: '纸', party: '派对 / 政党', peace: '和平',
+        phase: '阶段', phone: '电话', photo: '照片', pilot: '飞行员', pitch: '投掷',
+        place: '地方', plain: '朴素的', plane: '飞机', plant: '植物', plate: '盘子',
+        pound: '磅', press: '按压', prior: '先前的', prize: '奖品', proof: '证据',
+        proud: '自豪的', queen: '女王', quick: '快的', quiet: '安静的', quite: '相当',
+        radio: '收音机', raise: '举起', range: '范围', rapid: '迅速的', ratio: '比率',
+        reach: '到达', react: '反应', ready: '准备好的', right: '正确 / 右边', rival: '对手',
+        river: '河流', roman: '罗马的', rough: '粗糙的', round: '圆的', route: '路线',
+        royal: '皇家的', rural: '乡村的', scale: '规模', scene: '场景', scope: '范围',
+        score: '分数', sense: '感觉', serve: '服务', seven: '七', shall: '将要',
+        shape: '形状', share: '分享', sharp: '锋利的', sheet: '纸张', shelf: '架子',
+        shell: '壳', shift: '转移', shirt: '衬衫', shock: '震惊', shoot: '射击',
+        short: '短的', shown: '展示的', sight: '景象', since: '自从', sixth: '第六',
+        sixty: '六十', skill: '技能', sleep: '睡眠', slide: '滑动', small: '小的',
+        smart: '聪明的', smile: '微笑', smith: '铁匠', smoke: '烟', solid: '固体的',
+        solve: '解决', sorry: '抱歉', sound: '声音', south: '南方', space: '空间',
+        spare: '备用的', speak: '说话', speed: '速度', spend: '花费', spent: '花掉的',
+        split: '分裂', spoke: '说过', sport: '运动', staff: '员工', stage: '舞台',
+        stake: '赌注', stand: '站立', start: '开始', state: '状态 / 国家', steam: '蒸汽',
+        steel: '钢铁', stick: '棍子', still: '仍然', stock: '库存', stone: '石头',
+        stood: '站过', store: '商店', storm: '风暴', story: '故事', strip: '条带',
+        stuck: '卡住的', study: '学习', stuff: '东西', style: '风格', sugar: '糖',
+        suite: '套房', super: '超级的', sweet: '甜的', table: '桌子', taken: '拿走的',
+        taste: '味道', teach: '教', thank: '感谢', their: '他们的', these: '这些',
+        thick: '厚的', thing: '事情', think: '思考', third: '第三', those: '那些',
+        threw: '扔过', throw: '扔', tight: '紧的', tired: '疲倦的', title: '标题',
+        today: '今天', topic: '话题', total: '总计', touch: '触摸', tough: '艰难的',
+        track: '轨道', trade: '贸易', train: '训练 / 火车', treat: '对待', trend: '趋势',
+        trial: '审判', tried: '试过', truck: '卡车', truly: '真正地', trust: '信任',
+        twice: '两次', undue: '过度的', union: '联盟', unity: '团结', until: '直到',
+        upper: '上面的', upset: '沮丧的', urban: '城市的', usage: '用法', usual: '通常的',
+        valid: '有效的', value: '价值', video: '视频', virus: '病毒', visit: '访问',
+        vital: '至关重要的', voice: '声音', waste: '浪费', watch: '观看', wheel: '轮子',
+        where: '哪里', which: '哪一个', while: '当……时', white: '白色', whole: '整个的',
+        whose: '谁的', woman: '女人', women: '女人们', world: '世界', worry: '担心',
+        worse: '更糟', worst: '最糟', worth: '值得', would: '将会', wound: '伤口',
+        write: '写', wrong: '错误的', wrote: '写过', yield: '屈服 / 产出', young: '年轻的',
+        youth: '青春'
+      };
+
+      const VALID_ONE_LETTER = new Set(['a', 'i']);
+      const VALID_TWO_LETTER = new Set([
+        'am', 'an', 'as', 'at', 'be', 'by', 'do', 'go', 'he', 'hi', 'if', 'in', 'is', 'it',
+        'me', 'my', 'no', 'of', 'oh', 'ok', 'on', 'or', 'ox', 'so', 'to', 'up', 'us', 'we',
+        'mr', 'dr', 'ms', 'st'
+      ]);
+
+      const MODIFIER_PRESETS = [
+        { label: '无修饰', value: '' },
+        { label: 'a', value: 'a' },
+        { label: 'the', value: 'the' },
+        { label: 'one', value: 'one' },
+        { label: 'my', value: 'my' },
+        { label: 'his', value: 'his' },
+        { label: 'her', value: 'her' },
+        { label: 'is a', value: 'is a' },
+        { label: 'to a', value: 'to a' }
+      ];
+
+      const IDB_NAME = 'AnagramStudioDB_v1';
+      const IDB_STORE = 'corpus_store';
+      const IDB_KEY_DEFAULT = 'opensubtitles_en_50k';
+      const IDB_KEY_CUSTOM = 'custom_user_corpus';
+      const ZH_CACHE_KEY = 'anagram_studio_zh_cache_v3';
+      const FAV_STORAGE_KEY = 'anagram_studio_favorites_v3';
+
+      // =========================================================================
+      // 2. IndexedDB 封装（支持 5 万词离线秒开）
+      // =========================================================================
+      function openCorpusDB() {
+        return new Promise((resolve, reject) => {
+          if (!window.indexedDB) return reject(new Error('IndexedDB unavailable'));
+          const req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = e => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(IDB_STORE)) {
+              db.createObjectStore(IDB_STORE);
+            }
+          };
+          req.onsuccess = e => resolve(e.target.result);
+          req.onerror = e => reject(e.target.error);
+        });
+      }
+
+      async function idbGet(key) {
+        try {
+          const db = await openCorpusDB();
+          return await new Promise((resolve, reject) => {
+            const tx = db.transaction(IDB_STORE, 'readonly');
+            const req = tx.objectStore(IDB_STORE).get(key);
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => reject(req.error);
+          });
+        } catch (_) {
+          return null;
+        }
+      }
+
+      async function idbSet(key, val) {
+        try {
+          const db = await openCorpusDB();
+          return await new Promise((resolve, reject) => {
+            const tx = db.transaction(IDB_STORE, 'readwrite');
+            const req = tx.objectStore(IDB_STORE).put(val, key);
+            req.onsuccess = () => resolve(true);
+            req.onerror = () => reject(req.error);
+          });
+        } catch (_) {
+          return false;
+        }
+      }
+
+      async function idbDelete(key) {
+        try {
+          const db = await openCorpusDB();
+          return await new Promise((resolve, reject) => {
+            const tx = db.transaction(IDB_STORE, 'readwrite');
+            const req = tx.objectStore(IDB_STORE).delete(key);
+            req.onsuccess = () => resolve(true);
+            req.onerror = () => reject(req.error);
+          });
+        } catch (_) {
+          return false;
+        }
+      }
+
+      // =========================================================================
+      // 3. 全局状态
+      // =========================================================================
+      const state = {
+        basePhrase: 'perfect murder',
+        modifier: '',
+        lockedWords: [],
+        manualWords: [],
+        sortBy: 'common',     // 'common' | 'length' | 'alpha'
+        minLen: 3,
+        hideDeadEnd: false,
+        exactOnly: false,
+        searchFilter: '',
+        solverMaxWords: 3,
+        corpusTier: 40000,    // 30000 | 40000 | 50000
+        displayLimit: 90,
+
+        // 词库核心数据
+        rawCorpusEntries: [], // [{ w, f }] 完整 50k 原始清洗数据
+        corpusSourceLabel: '内置离线词库',
+        isCustomCorpus: false,
+        dictMap: new Map(),   // word -> CompactWordEntry
+        dictList: [],         // CompactWordEntry[] 按 freq 降序
+        importedZhMap: {},    // 本地导入词库附带的中文释义
+        zhCache: {},          // localStorage 中文翻译缓存
+        datamuseWords: new Set(),
+
+        // 当前剩余字母池与候选结果
+        currentRemainingCounts: new Uint8Array(26),
+        currentRemainingMask: 0,
+        currentRemainingLen: 0,
+        lockValid: true,
+        lockMissingDetail: [],
+        currentCandidates: [],
+        deadEndStatus: new Map(),
+        solverResults: [],
+        favorites: [],
+        inspectedWord: null,
+
+        // 异步控制与限流翻译队列
+        deadEndToken: 0,
+        batchScanToken: 0,
+        translateQueue: [],
+        translateInFlight: new Set(),
+        translateRunning: false,
+      };
+
+      // =========================================================================
+      // 4. 26 位掩码 + 频次紧凑数据结构与高效匹配算法
+      // =========================================================================
+      function cleanAlpha(str) {
+        return (str || '').toLowerCase().replace(/[^a-z]/g, '');
+      }
+
+      function analyzeString(str) {
+        const counts = new Uint8Array(26);
+        let mask = 0;
+        let len = 0;
+        for (let i = 0; i < str.length; i++) {
+          const code = str.charCodeAt(i) - 97;
+          if (code >= 0 && code < 26) {
+            counts[code]++;
+            mask |= (1 << code);
+            len++;
+          }
+        }
+        return { counts, mask, len };
+      }
+
+      function fitsInPoolFast(entry, poolCounts, poolMask) {
+        if ((entry.mask & ~poolMask) !== 0) return false;
+        const wc = entry.counts;
+        for (let i = 0; i < 26; i++) {
+          if (wc[i] > poolCounts[i]) return false;
+        }
+        return true;
+      }
+
+      function subtractCountsFast(poolCounts, subCounts) {
+        const res = new Uint8Array(26);
+        let mask = 0;
+        let len = 0;
+        for (let i = 0; i < 26; i++) {
+          const diff = poolCounts[i] - subCounts[i];
+          if (diff > 0) {
+            res[i] = diff;
+            mask |= (1 << i);
+            len += diff;
+          }
+        }
+        return { counts: res, mask, len };
+      }
+
+      function countsToSortedString(counts) {
+        let out = '';
+        for (let i = 0; i < 26; i++) {
+          if (counts[i] > 0) out += String.fromCharCode(97 + i).repeat(counts[i]);
+        }
+        return out;
+      }
+
+      function isCleanWord(w) {
+        if (!w) return false;
+        const len = w.length;
+        if (len === 1) return VALID_ONE_LETTER.has(w);
+        if (len === 2) return VALID_TWO_LETTER.has(w);
+        if (len > 22) return false;
+        // 过滤明显乱码（如连续 3 个以上相同字母或纯辅音超长串）
+        if (/(.)\1\1/.test(w)) return false;
+        if (len >= 5 && !/[aeiouy]/.test(w)) return false;
+        return /^[a-z]+$/.test(w);
+      }
+
+      function createWordEntry(word, freq, fromApi = false) {
+        const { counts, mask, len } = analyzeString(word);
+        return { word, freq, len, mask, counts, fromApi };
+      }
+
+      // 根据当前 corpusTier 重建活跃词典（5万词 < 25ms）
+      function rebuildActiveDictionary() {
+        const map = new Map();
+        const limit = state.isCustomCorpus ? state.rawCorpusEntries.length : state.corpusTier;
+        const raw = state.rawCorpusEntries;
+        const count = Math.min(raw.length, limit);
+
+        for (let i = 0; i < count; i++) {
+          const item = raw[i];
+          const w = item.w;
+          if (!map.has(w)) {
+            map.set(w, createWordEntry(w, item.f, false));
+          }
+        }
+
+        // 合并内置 600+ 文学/悬疑/高频词，确保核心词永远存在
+        const builtinKeys = Object.keys(BUILTIN_ZH_DICT);
+        for (let i = 0; i < builtinKeys.length; i++) {
+          const w = builtinKeys[i];
+          if (!map.has(w)) {
+            const fallbackFreq = Math.max(50, 1200 - i);
+            map.set(w, createWordEntry(w, fallbackFreq, false));
+          }
+        }
+
+        // 保留已通过 Datamuse 补充的词
+        state.datamuseWords.forEach(w => {
+          if (!map.has(w)) {
+            map.set(w, createWordEntry(w, 10, true));
+          }
+        });
+
+        state.dictMap = map;
+        state.dictList = Array.from(map.values()).sort((a, b) => b.freq - a.freq);
+        updateCorpusStatusUI();
+      }
+
+      // =========================================================================
+      // 5. 3万～5万词 OpenSubtitles 影视字幕主词库加载与清洗
+      // =========================================================================
+      function setProgress(percent, visible = true) {
+        const wrap = document.getElementById('dict-progress-wrap');
+        const bar = document.getElementById('dict-progress-bar');
+        if (visible) {
+          wrap.classList.remove('hidden');
+          bar.style.width = `${Math.min(100, Math.max(5, percent))}%`;
+        } else {
+          wrap.classList.add('hidden');
+        }
+      }
+
+      function updateCorpusStatusUI(customText = null, mode = 'ready') {
+        const dot = document.getElementById('dict-status-dot');
+        const textEl = document.getElementById('dict-status-text');
+        if (customText) {
+          textEl.textContent = customText;
+        } else {
+          textEl.textContent = `${state.corpusSourceLabel} · ${state.dictList.length.toLocaleString()} 词`;
+        }
+        dot.className = 'w-2 h-2 rounded-full shrink-0';
+        if (mode === 'ready') dot.classList.add('bg-forest');
+        else if (mode === 'loading') dot.classList.add('bg-amber-500', 'animate-pulse-dot');
+        else dot.classList.add('bg-stone-400');
+      }
+
+      function parseFrequencyText(text) {
+        const lines = text.split(/\r?\n/);
+        const entries = [];
+        const seen = new Set();
+        let lineRank = 1;
+
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i].trim();
+          if (!line) continue;
+          const parts = line.split(/\s+/);
+          const w = parts[0].toLowerCase();
+          if (!isCleanWord(w) || seen.has(w)) continue;
+          seen.add(w);
+          let freq = parts.length >= 2 ? parseInt(parts[1], 10) : Math.max(1, 60000 - lineRank);
+          if (isNaN(freq) || freq <= 0) freq = Math.max(1, 60000 - lineRank);
+          entries.push({ w, f: freq });
+          lineRank++;
+        }
+        entries.sort((a, b) => b.f - a.f);
+        return entries;
+      }
+
+      async function initCorpusPipeline() {
+        // 先加载内置兜底词库，保证 0ms 可用
+        rebuildActiveDictionary();
+        updateCorpusStatusUI(`内置词库 · ${state.dictList.length} 词（检查缓存...）`, 'loading');
+
+        // 1. 优先检查用户自定义导入的词库
+        const customCached = await idbGet(IDB_KEY_CUSTOM);
+        if (customCached && Array.isArray(customCached.entries) && customCached.entries.length > 0) {
+          state.rawCorpusEntries = customCached.entries;
+          state.importedZhMap = customCached.zhMap || {};
+          state.isCustomCorpus = true;
+          state.corpusSourceLabel = `自定义词库（已缓存）`;
+          rebuildActiveDictionary();
+          recomputeAll();
+          return;
+        }
+
+        // 2. 检查 IndexedDB 中已缓存的 OpenSubtitles 50k 词库
+        const defaultCached = await idbGet(IDB_KEY_DEFAULT);
+        if (defaultCached && Array.isArray(defaultCached.entries) && defaultCached.entries.length > 10000) {
+          state.rawCorpusEntries = defaultCached.entries;
+          state.isCustomCorpus = false;
+          state.corpusSourceLabel = '影视字幕主词库（已缓存）';
+          rebuildActiveDictionary();
+          recomputeAll();
+          return;
+        }
+
+        // 3. 从开源 CDN 异步拉取 OpenSubtitles en_50k.txt
+        await fetchOpenSubtitlesCorpus();
+      }
+
+      async function fetchOpenSubtitlesCorpus() {
+        const urls = [
+          'https://cdn.jsdelivr.net/gh/hermitdave/FrequencyWords@master/content/2018/en/en_50k.txt',
+          'https://raw.githubusercontent.com/hermitdave/FrequencyWords/master/content/2018/en/en_50k.txt'
+        ];
+
+        setProgress(20, true);
+        updateCorpusStatusUI('正在拉取 5 万词影视字幕语料...', 'loading');
+
+        for (let uIdx = 0; uIdx < urls.length; uIdx++) {
+          try {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 12000);
+            const res = await fetch(urls[uIdx], { signal: controller.signal });
+            clearTimeout(timer);
+            if (!res.ok) continue;
+
+            setProgress(65, true);
+            const text = await res.text();
+            setProgress(85, true);
+
+            const entries = parseFrequencyText(text);
+            if (entries.length < 5000) continue;
+
+            state.rawCorpusEntries = entries;
+            state.isCustomCorpus = false;
+            state.corpusSourceLabel = '影视字幕主词库（已缓存）';
+
+            // 写入 IndexedDB 持久化
+            await idbSet(IDB_KEY_DEFAULT, { entries, savedAt: Date.now() });
+
+            setProgress(100, true);
+            rebuildActiveDictionary();
+            recomputeAll();
+            showToast(`已加载 ${entries.length.toLocaleString()} 词影视字幕语料并缓存离线`);
+            setTimeout(() => setProgress(0, false), 450);
+            return;
+          } catch (_) {
+            // 尝试下一个备用源
+          }
+        }
+
+        setProgress(0, false);
+        state.corpusSourceLabel = '内置离线词库（网络受限）';
+        updateCorpusStatusUI(null, 'offline');
+        showToast('影视词库拉取超时，当前使用内置离线词库（可手动导入本地词库）');
+      }
+
+      // =========================================================================
+      // 6. 本地词库导入解析器（.txt / .csv(ECDICT) / .json）
+      // =========================================================================
+      function parseCsvLine(line) {
+        const result = [];
+        let cur = '';
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') {
+            if (inQuotes && line[i + 1] === '"') {
+              cur += '"';
+              i++;
+            } else {
+              inQuotes = !inQuotes;
+            }
+          } else if (ch === ',' && !inQuotes) {
+            result.push(cur);
+            cur = '';
+          } else {
+            cur += ch;
+          }
+        }
+        result.push(cur);
+        return result;
+      }
+
+      async function handleLocalCorpusFile(file) {
+        const statusEl = document.getElementById('import-file-status');
+        statusEl.textContent = `正在解析 ${file.name}...`;
+
+        try {
+          const text = await file.text();
+          const name = file.name.toLowerCase();
+          let entries = [];
+          const zhMap = {};
+
+          if (name.endsWith('.json')) {
+            const parsed = JSON.parse(text);
+            if (Array.isArray(parsed)) {
+              parsed.forEach((item, idx) => {
+                if (typeof item === 'string') {
+                  const w = item.trim().toLowerCase();
+                  if (isCleanWord(w)) entries.push({ w, f: Math.max(1, parsed.length - idx) });
+                } else if (item && item.word) {
+                  const w = String(item.word).trim().toLowerCase();
+                  if (isCleanWord(w)) {
+                    const f = parseInt(item.freq || item.frq || item.count, 10) || Math.max(1, parsed.length - idx);
+                    entries.push({ w, f });
+                    const zh = item.zh || item.translation || item.meaning;
+                    if (zh) zhMap[w] = String(zh).replace(/\\n/g, ' / ').slice(0, 24);
+                  }
+                }
+              });
+            } else if (parsed && typeof parsed === 'object') {
+              const keys = Object.keys(parsed);
+              keys.forEach((k, idx) => {
+                const w = k.trim().toLowerCase();
+                if (isCleanWord(w)) {
+                  const val = parsed[k];
+                  entries.push({ w, f: Math.max(1, keys.length - idx) });
+                  if (typeof val === 'string' && val.trim()) zhMap[w] = val.trim().slice(0, 24);
+                }
+              });
+            }
+          } else if (name.endsWith('.csv')) {
+            const lines = text.split(/\r?\n/);
+            if (lines.length > 1) {
+              const header = parseCsvLine(lines[0]).map(h => h.trim().toLowerCase());
+              const wordIdx = Math.max(0, header.indexOf('word'));
+              const frqIdx = header.indexOf('frq') >= 0 ? header.indexOf('frq') : header.indexOf('freq');
+              const zhIdx = header.indexOf('translation') >= 0 ? header.indexOf('translation') : header.indexOf('zh');
+              const seen = new Set();
+
+              for (let i = 1; i < lines.length; i++) {
+                if (!lines[i].trim()) continue;
+                const cols = parseCsvLine(lines[i]);
+                const w = (cols[wordIdx] || '').trim().toLowerCase();
+                if (!isCleanWord(w) || seen.has(w)) continue;
+                seen.add(w);
+                // ECDICT 的 frq 是排名（越小越常用，0 表示无排名）
+                let f = 10;
+                if (frqIdx >= 0 && cols[frqIdx]) {
+                  const rawFrq = parseInt(cols[frqIdx], 10);
+                  if (rawFrq > 0) {
+                    f = header[frqIdx] === 'frq' ? Math.max(1, 60000 - rawFrq) : rawFrq;
+                  }
+                }
+                entries.push({ w, f });
+                if (zhIdx >= 0 && cols[zhIdx]) {
+                  const cleanZh = cols[zhIdx].replace(/\\n/g, ' ').replace(/\s+/g, ' ').trim();
+                  if (cleanZh) zhMap[w] = cleanZh.slice(0, 24);
+                }
+              }
+            }
+          } else {
+            entries = parseFrequencyText(text);
+          }
+
+          if (entries.length === 0) {
+            statusEl.textContent = '未解析到有效英文单词，请检查文件格式。';
+            return;
+          }
+
+          entries.sort((a, b) => b.f - a.f);
+          state.rawCorpusEntries = entries;
+          state.importedZhMap = zhMap;
+          state.isCustomCorpus = true;
+          state.corpusSourceLabel = `自定义词库（已缓存）`;
+
+          await idbSet(IDB_KEY_CUSTOM, { entries, zhMap, savedAt: Date.now() });
+          rebuildActiveDictionary();
+          recomputeAll();
+
+          const zhCount = Object.keys(zhMap).length;
+          statusEl.textContent = `导入成功：${entries.length.toLocaleString()} 词${zhCount > 0 ? `（含 ${zhCount.toLocaleString()} 条中文释义）` : ''}`;
+          showToast(`成功导入 ${entries.length.toLocaleString()} 词并缓存至 IndexedDB`);
+          setTimeout(() => document.getElementById('import-modal').classList.add('hidden'), 700);
+        } catch (err) {
+          statusEl.textContent = `解析失败：${err.message}`;
+        }
+      }
+
+      // =========================================================================
+      // 7. 中文释义获取与 MyMemory 限流补全队列
+      // =========================================================================
+      function loadZhCache() {
+        try {
+          const raw = localStorage.getItem(ZH_CACHE_KEY);
+          if (raw) state.zhCache = JSON.parse(raw) || {};
+        } catch (_) {
+          state.zhCache = {};
+        }
+      }
+
+      function saveZhCache() {
+        try {
+          localStorage.setItem(ZH_CACHE_KEY, JSON.stringify(state.zhCache));
+        } catch (_) {}
+      }
+
+      function getZhMeaning(word) {
+        if (state.importedZhMap[word]) return state.importedZhMap[word];
+        if (BUILTIN_ZH_DICT[word]) return BUILTIN_ZH_DICT[word];
+        if (Object.prototype.hasOwnProperty.call(state.zhCache, word)) return state.zhCache[word];
+        return null;
+      }
+
+      function enqueueTranslation(word, priority = false) {
+        if (getZhMeaning(word) !== null) return;
+        if (state.translateInFlight.has(word)) return;
+        if (state.translateQueue.includes(word)) return;
+        if (priority) state.translateQueue.unshift(word);
+        else state.translateQueue.push(word);
+        processTranslateQueue();
+      }
+
+      async function processTranslateQueue() {
+        if (state.translateRunning) return;
+        state.translateRunning = true;
+
+        while (state.translateQueue.length > 0) {
+          const word = state.translateQueue.shift();
+          if (getZhMeaning(word) !== null) continue;
+
+          state.translateInFlight.add(word);
+          try {
+            const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(word)}&langpair=en|zh-CN`;
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 4500);
+            const res = await fetch(url, { signal: controller.signal });
+            clearTimeout(timer);
+
+            let translated = '';
+            if (res.ok) {
+              const data = await res.json();
+              const raw = data && data.responseData && data.responseData.translatedText
+                ? String(data.responseData.translatedText).trim()
+                : '';
+              if (raw && raw.toLowerCase() !== word.toLowerCase() && !/MYMEMORY WARNING/i.test(raw) && /[\u4e00-\u9fa5]/.test(raw)) {
+                translated = raw.replace(/[。！!]+$/, '').slice(0, 18);
+              }
+            }
+            state.zhCache[word] = translated;
+            saveZhCache();
+            patchWordTranslationDOM(word, translated);
+          } catch (_) {
+            patchWordTranslationDOM(word, '');
+          } finally {
+            state.translateInFlight.delete(word);
+          }
+
+          await new Promise(r => setTimeout(r, 260));
+        }
+
+        state.translateRunning = false;
+      }
+
+      function patchWordTranslationDOM(word, zh) {
+        const display = zh || '暂无中文简义';
+        document.querySelectorAll(`[data-zh-word="${word}"]`).forEach(el => {
+          el.textContent = display;
+          el.classList.remove('text-stone-400', 'text-stone-700');
+          el.classList.add(zh ? 'text-stone-700' : 'text-stone-400');
+        });
+        if (state.inspectedWord === word) renderInspectorPanel();
+      }
+
+      async function translatePhraseToZh(phrase) {
+        if (!phrase.trim()) return '';
+        try {
+          const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(phrase)}&langpair=en|zh-CN`;
+          const res = await fetch(url);
+          if (res.ok) {
+            const data = await res.json();
+            const raw = data && data.responseData && data.responseData.translatedText
+              ? String(data.responseData.translatedText).trim()
+              : '';
+            if (raw && !/MYMEMORY WARNING/i.test(raw)) return raw;
+          }
+        } catch (_) {}
+        return phrase.split(/\s+/).map(w => getZhMeaning(w.toLowerCase()) || w).join(' · ');
+      }
+
+      // =========================================================================
+      // 8. 原文、锁定词校验与剩余字母池计算
+      // =========================================================================
+      function getActivePhraseString() {
+        const mod = state.modifier.trim();
+        const base = state.basePhrase.trim();
+        if (!mod) return base;
+        if (!base) return mod;
+        return `${mod} ${base}`;
+      }
+
+      function computePoolAndLocks() {
+        const activeAlpha = cleanAlpha(getActivePhraseString());
+        const total = analyzeString(activeAlpha);
+
+        const lockSum = new Uint8Array(26);
+        for (const lw of state.lockedWords) {
+          const { counts } = analyzeString(lw);
+          for (let i = 0; i < 26; i++) lockSum[i] += counts[i];
+        }
+
+        const missingDetail = [];
+        for (let i = 0; i < 26; i++) {
+          if (lockSum[i] > total.counts[i]) {
+            const diff = lockSum[i] - total.counts[i];
+            missingDetail.push(`${String.fromCharCode(65 + i)} × ${diff}`);
+          }
+        }
+
+        if (missingDetail.length > 0) {
+          state.lockValid = false;
+          state.lockMissingDetail = missingDetail;
+          state.currentRemainingCounts = new Uint8Array(total.counts);
+          state.currentRemainingMask = total.mask;
+          state.currentRemainingLen = total.len;
+          return { total, usedCounts: new Uint8Array(26) };
+        }
+
+        state.lockValid = true;
+        state.lockMissingDetail = [];
+
+        let curPool = subtractCountsFast(total.counts, lockSum);
+        const usedCounts = new Uint8Array(lockSum);
+        const validManual = [];
+
+        for (const mw of state.manualWords) {
+          const { counts, mask } = analyzeString(mw);
+          if (fitsInPoolFast({ counts, mask }, curPool.counts, curPool.mask)) {
+            validManual.push(mw);
+            curPool = subtractCountsFast(curPool.counts, counts);
+            for (let i = 0; i < 26; i++) usedCounts[i] += counts[i];
+          }
+        }
+
+        state.manualWords = validManual;
+        state.currentRemainingCounts = curPool.counts;
+        state.currentRemainingMask = curPool.mask;
+        state.currentRemainingLen = curPool.len;
+
+        return { total, usedCounts };
+      }
+
+      // =========================================================================
+      // 9. 高速位掩码子集筛选、死路判断与自动完整组合搜索
+      // =========================================================================
+      function buildSubWordListFast(poolCounts, poolMask, poolLen, minLen) {
+        const res = [];
+        const list = state.dictList;
+        for (let i = 0; i < list.length; i++) {
+          const entry = list[i];
+          if (entry.len < minLen || entry.len > poolLen) continue;
+          if ((entry.mask & ~poolMask) !== 0) continue;
+          const wc = entry.counts;
+          let ok = true;
+          for (let c = 0; c < 26; c++) {
+            if (wc[c] > poolCounts[c]) { ok = false; break; }
+          }
+          if (ok) res.push(entry);
+        }
+        return res;
+      }
+
+      function createActiveIndices(poolCounts) {
+        const idx = [];
+        for (let i = 0; i < 26; i++) {
+          if (poolCounts[i] > 0) idx.push(i);
+        }
+        return idx;
+      }
+
+      function countsKey(counts, activeIndices) {
+        let k = '';
+        for (let i = 0; i < activeIndices.length; i++) k += counts[activeIndices[i]];
+        return k;
+      }
+
+      function canFormComplete(counts, mask, remLen, subWordsByLen, allSubWords, activeIndices, memo, budget, minWordLen) {
+        if (remLen === 0) return true;
+        if (remLen < minWordLen) return false;
+
+        const key = countsKey(counts, activeIndices);
+        if (memo.has(key)) return memo.get(key);
+
+        const exactBucket = subWordsByLen.get(remLen);
+        if (exactBucket) {
+          for (let i = 0; i < exactBucket.length; i++) {
+            if (fitsInPoolFast(exactBucket[i], counts, mask)) {
+              memo.set(key, true);
+              return true;
+            }
+          }
+        }
+
+        if (budget.nodes >= budget.maxNodes) return true;
+        budget.nodes++;
+
+        for (let i = 0; i < allSubWords.length; i++) {
+          const w = allSubWords[i];
+          if (w.len >= remLen || remLen - w.len < minWordLen) continue;
+          if (fitsInPoolFast(w, counts, mask)) {
+            const next = subtractCountsFast(counts, w.counts);
+            if (canFormComplete(next.counts, next.mask, next.len, subWordsByLen, allSubWords, activeIndices, memo, budget, minWordLen)) {
+              memo.set(key, true);
+              return true;
+            }
+            if (budget.nodes >= budget.maxNodes) return true;
+          }
+        }
+
+        memo.set(key, false);
+        return false;
+      }
+
+      function runDeadEndChecksAsync(candidates, poolCounts, poolMask, poolLen, token) {
+        const progressEl = document.getElementById('deadend-progress-text');
+        if (poolLen === 0 || candidates.length === 0) {
+          progressEl.textContent = '';
+          return;
+        }
+
+        const minWordLen = state.minLen;
+        // 死路搜索池：取长度优先 + 高频词，兼顾准确度与速度
+        const allSubWords = buildSubWordListFast(poolCounts, poolMask, poolLen, minWordLen)
+          .sort((a, b) => (b.len - a.len) || (b.freq - a.freq))
+          .slice(0, 1200);
+
+        const subWordsByLen = new Map();
+        for (const w of allSubWords) {
+          if (!subWordsByLen.has(w.len)) subWordsByLen.set(w.len, []);
+          subWordsByLen.get(w.len).push(w);
+        }
+
+        const activeIndices = createActiveIndices(poolCounts);
+        const memo = new Map();
+        const limit = Math.min(candidates.length, 120);
+        let idx = 0;
+
+        function processChunk() {
+          if (token !== state.deadEndToken) return;
+          const start = performance.now();
+          let updated = false;
+
+          while (idx < limit && performance.now() - start < 14) {
+            const entry = candidates[idx++];
+            if (entry.len === poolLen) {
+              state.deadEndStatus.set(entry.word, 'exact');
+              updated = true;
+              continue;
+            }
+            const rem = subtractCountsFast(poolCounts, entry.counts);
+            const budget = { nodes: 0, maxNodes: 380 };
+            const solvable = canFormComplete(rem.counts, rem.mask, rem.len, subWordsByLen, allSubWords, activeIndices, memo, budget, minWordLen);
+            state.deadEndStatus.set(entry.word, solvable ? 'solvable' : 'deadend');
+            updated = true;
+          }
+
+          if (updated) patchCandidateStatusDOM();
+
+          if (idx < limit) {
+            progressEl.textContent = `死路检测 ${idx}/${limit}...`;
+            requestAnimationFrame(processChunk);
+          } else {
+            progressEl.textContent = '';
+            if (state.hideDeadEnd) renderCandidates();
+          }
+        }
+
+        requestAnimationFrame(processChunk);
+      }
+
+      function findCompleteCombinations(poolCounts, poolMask, poolLen, maxWords, options = {}) {
+        const timeBudgetMs = options.timeBudgetMs || 110;
+        const maxRawSolutions = options.maxRawSolutions || 120;
+        const maxReturn = options.maxReturn || 15;
+        const minLen = options.minLen || Math.min(state.minLen, 3);
+
+        if (poolLen === 0) return [{ words: [], score: 100 }];
+
+        // 取高频自然子词集合参与完整组合搜索
+        const subWords = buildSubWordListFast(poolCounts, poolMask, poolLen, minLen)
+          .sort((a, b) => {
+            const scoreA = Math.log1p(a.freq) * (a.len <= 2 ? 0.65 : a.len === 3 ? 0.88 : 1.05);
+            const scoreB = Math.log1p(b.freq) * (b.len <= 2 ? 0.65 : b.len === 3 ? 0.88 : 1.05);
+            return scoreB - scoreA;
+          })
+          .slice(0, 420);
+
+        const exactByLen = new Map();
+        for (const w of subWords) {
+          if (!exactByLen.has(w.len)) exactByLen.set(w.len, []);
+          exactByLen.get(w.len).push(w);
+        }
+
+        const startTime = performance.now();
+        const solutions = [];
+        const seenKeys = new Set();
+        const chosen = [];
+
+        function calcNaturalScore(wordsArr) {
+          const avgLogFreq = wordsArr.reduce((s, w) => s + Math.log1p(w.freq), 0) / wordsArr.length;
+          const shortPenalty = wordsArr.filter(w => w.len <= 2).length * 1.4;
+          const countPenalty = (wordsArr.length - 1) * 0.8;
+          return Math.max(10, Math.min(99, Math.round((avgLogFreq * 8.5) - shortPenalty * 6 - countPenalty * 5)));
+        }
+
+        function dfs(counts, mask, remLen, startIdx, depthLeft) {
+          if (solutions.length >= maxRawSolutions) return;
+          if (performance.now() - startTime > timeBudgetMs) return;
+
+          if (remLen === 0) {
+            const key = chosen.map(w => w.word).sort().join('|');
+            if (!seenKeys.has(key)) {
+              seenKeys.add(key);
+              solutions.push({ words: chosen.map(w => w.word), score: calcNaturalScore(chosen) });
+            }
+            return;
+          }
+
+          if (depthLeft === 1) {
+            const bucket = exactByLen.get(remLen);
+            if (!bucket) return;
+            for (let i = 0; i < bucket.length; i++) {
+              const w = bucket[i];
+              if (fitsInPoolFast(w, counts, mask)) {
+                chosen.push(w);
+                const key = chosen.map(x => x.word).sort().join('|');
+                if (!seenKeys.has(key)) {
+                  seenKeys.add(key);
+                  solutions.push({ words: chosen.map(x => x.word), score: calcNaturalScore(chosen) });
+                }
+                chosen.pop();
+                if (solutions.length >= maxRawSolutions) return;
+              }
+            }
+            return;
+          }
+
+          for (let i = startIdx; i < subWords.length; i++) {
+            if (solutions.length >= maxRawSolutions) return;
+            if ((i & 15) === 0 && performance.now() - startTime > timeBudgetMs) return;
+            const w = subWords[i];
+            if (w.len > remLen) continue;
+            if (fitsInPoolFast(w, counts, mask)) {
+              const next = subtractCountsFast(counts, w.counts);
+              chosen.push(w);
+              dfs(next.counts, next.mask, next.len, i, depthLeft - 1);
+              chosen.pop();
+            }
+          }
+        }
+
+        dfs(poolCounts, poolMask, poolLen, 0, maxWords);
+        solutions.sort((a, b) => b.score - a.score);
+        return solutions.slice(0, maxReturn);
+      }
+
+      // =========================================================================
+      // 10. Datamuse 按需补充查询
+      // =========================================================================
+      async function runDatamuseSupplement() {
+        const btn = document.getElementById('datamuse-btn');
+        if (!state.lockValid || state.currentRemainingLen < 2) {
+          showToast('当前无可用剩余字母');
+          return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = 'Datamuse 查询中...';
+
+        const poolCounts = state.currentRemainingCounts;
+        const poolMask = state.currentRemainingMask;
+        const poolLen = state.currentRemainingLen;
+
+        const chars = [];
+        for (let i = 0; i < 26; i++) {
+          if (poolCounts[i] > 0) chars.push(String.fromCharCode(97 + i));
+        }
+
+        const queries = chars.slice(0, 3).map(ch => `https://api.datamuse.com/words?sp=${ch}*&md=f&max=100`);
+        if (poolLen >= 3 && poolLen <= 8 && chars.length > 0) {
+          queries.push(`https://api.datamuse.com/words?sp=${chars[0]}${'?'.repeat(poolLen - 1)}&md=f&max=80`);
+        }
+
+        try {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 6000);
+          const responses = await Promise.all(
+            queries.map(u => fetch(u, { signal: controller.signal }).then(r => (r.ok ? r.json() : [])).catch(() => []))
+          );
+          clearTimeout(timer);
+
+          let added = 0;
+          for (const list of responses) {
+            if (!Array.isArray(list)) continue;
+            for (const item of list) {
+              const w = cleanAlpha(item.word);
+              if (!w || w.length > poolLen || !isCleanWord(w) || state.dictMap.has(w)) continue;
+              const entry = createWordEntry(w, 10, true);
+              if (!fitsInPoolFast(entry, poolCounts, poolMask)) continue;
+
+              let freqVal = 8;
+              if (Array.isArray(item.tags)) {
+                const fTag = item.tags.find(t => t.startsWith('f:'));
+                if (fTag) freqVal = Math.max(1, Math.round(parseFloat(fTag.slice(2)) * 15));
+              }
+              entry.freq = freqVal;
+              state.datamuseWords.add(w);
+              state.dictMap.set(w, entry);
+              added++;
+            }
+          }
+
+          if (added > 0) {
+            state.dictList = Array.from(state.dictMap.values()).sort((a, b) => b.freq - a.freq);
+            refreshCandidatesAndDeadEnds(false);
+            showToast(`Datamuse 补充了 ${added} 个词库外词汇`);
+          } else {
+            showToast('主词库已完整覆盖，Datamuse 未发现更多新词');
+          }
+        } catch (_) {
+          showToast('Datamuse 查询超时，请稍后再试');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Datamuse 补充查询';
+        }
+      }
+
+      // =========================================================================
+      // 11. 主计算与渲染管线
+      // =========================================================================
+      function recomputeAll() {
+        state.displayLimit = 90;
+        const { total, usedCounts } = computePoolAndLocks();
+        renderTopControls(total);
+        renderLockedChips();
+        renderLetterPoolAndBuilder(total, usedCounts);
+
+        if (!state.lockValid) {
+          state.currentCandidates = [];
+          state.solverResults = [];
+          renderCandidates();
+          renderSolverResults();
+          return;
+        }
+
+        refreshCandidatesAndDeadEnds(true);
+        runAutoSolver();
+      }
+
+      function refreshCandidatesAndDeadEnds(resetMap = true) {
+        if (!state.lockValid || state.currentRemainingLen === 0) {
+          state.currentCandidates = [];
+          renderCandidates();
+          return;
+        }
+
+        state.currentCandidates = buildSubWordListFast(
+          state.currentRemainingCounts,
+          state.currentRemainingMask,
+          state.currentRemainingLen,
+          state.minLen
+        );
+        if (resetMap) state.deadEndStatus.clear();
+
+        renderCandidates();
+
+        const deToken = ++state.deadEndToken;
+        const filtered = getFilteredSortedCandidates();
+        runDeadEndChecksAsync(filtered, state.currentRemainingCounts, state.currentRemainingMask, state.currentRemainingLen, deToken);
+      }
+
+      function getFilteredSortedCandidates() {
+        const rawQ = (state.searchFilter || '').trim().toLowerCase();
+        let list = state.currentCandidates.filter(entry => {
+          if (state.exactOnly && entry.len !== state.currentRemainingLen) return false;
+          if (state.hideDeadEnd && state.deadEndStatus.get(entry.word) === 'deadend') return false;
+          if (rawQ) {
+            const zh = (getZhMeaning(entry.word) || '').toLowerCase();
+            if (!entry.word.includes(rawQ) && !zh.includes(rawQ)) return false;
+          }
+          return true;
+        });
+
+        if (state.sortBy === 'common') {
+          list.sort((a, b) => (b.freq - a.freq) || (b.len - a.len));
+        } else if (state.sortBy === 'length') {
+          list.sort((a, b) => (b.len - a.len) || (b.freq - a.freq));
+        } else if (state.sortBy === 'alpha') {
+          list.sort((a, b) => a.word.localeCompare(b.word));
+        }
+        return list;
+      }
+
+      function renderModifierPills() {
+        const container = document.getElementById('modifier-pills');
+        container.innerHTML = MODIFIER_PRESETS.map(m => {
+          const active = state.modifier === m.value;
+          const cls = active
+            ? 'border-ink bg-ink text-white font-medium'
+            : 'border-warmborder bg-paper text-stone-700 hover:border-ink';
+          return `<button type="button" data-mod="${escapeHtml(m.value)}" class="mod-pill-btn px-2.5 py-1 rounded-md border text-xs font-mono transition cursor-pointer ${cls}">${escapeHtml(m.label)}</button>`;
+        }).join('');
+      }
+
+      function renderTopControls(total) {
+        document.getElementById('base-letter-count').textContent = `${cleanAlpha(state.basePhrase).length} 字母`;
+        document.getElementById('active-phrase-display').textContent = getActivePhraseString() || '(空)';
+
+        const badge = document.getElementById('remaining-counter-badge');
+        if (!state.lockValid) {
+          badge.textContent = '锁定词字母不足';
+          badge.className = 'font-mono text-xs font-semibold px-2.5 py-1 rounded-md bg-brick text-white';
+        } else if (state.currentRemainingLen === 0 && total.len > 0) {
+          badge.textContent = '✓ 剩余 0 个字母';
+          badge.className = 'font-mono text-xs font-semibold px-2.5 py-1 rounded-md bg-forest text-white';
+        } else {
+          badge.textContent = `剩余 ${state.currentRemainingLen} 个字母`;
+          badge.className = 'font-mono text-xs font-semibold px-2.5 py-1 rounded-md bg-ink text-white';
+        }
+      }
+
+      function renderLockedChips() {
+        const container = document.getElementById('locked-chips-container');
+        const warnBox = document.getElementById('lock-warning-box');
+        const warnText = document.getElementById('lock-warning-text');
+
+        container.innerHTML = state.lockedWords.map((w, idx) => `
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-amber-600/40 bg-amber-50 text-amber-900 font-mono text-xs font-medium">
+            <span>🔒 ${escapeHtml(w)}</span>
+            <button type="button" data-remove-lock="${idx}" class="remove-lock-btn text-amber-700 hover:text-brick cursor-pointer">×</button>
+          </span>
+        `).join('');
+
+        if (!state.lockValid) {
+          warnBox.classList.remove('hidden');
+          warnText.textContent = `原文缺少所需字母：${state.lockMissingDetail.join('，')} — 可在上方添加修饰词（如 one / the / is a）或移除锁定词。`;
+        } else {
+          warnBox.classList.add('hidden');
+        }
+      }
+
+      function renderLetterPoolAndBuilder(total, usedCounts) {
+        const tilesEl = document.getElementById('letter-pool-tiles');
+        const remStrEl = document.getElementById('remaining-letters-string');
+        const phraseEl = document.getElementById('current-phrase-chips');
+        const bannerEl = document.getElementById('complete-banner');
+        const bannerPreview = document.getElementById('complete-phrase-preview');
+
+        let tilesHtml = '';
+        for (let i = 0; i < 26; i++) {
+          const totalC = total.counts[i];
+          if (totalC === 0) continue;
+          const ch = String.fromCharCode(65 + i);
+          const usedC = state.lockValid ? usedCounts[i] : 0;
+          const remC = Math.max(0, totalC - usedC);
+
+          for (let k = 0; k < remC; k++) {
+            tilesHtml += `<span class="w-7 h-8 rounded-md border border-ink bg-surface text-ink font-mono text-sm font-semibold inline-flex items-center justify-center shadow-[0_1px_0_#1C1B18]">${ch}</span>`;
+          }
+          for (let k = 0; k < usedC; k++) {
+            tilesHtml += `<span class="w-7 h-8 rounded-md border border-warmborder bg-paper text-stone-400 font-mono text-sm line-through inline-flex items-center justify-center opacity-60">${ch}</span>`;
+          }
+        }
+        tilesEl.innerHTML = tilesHtml || `<span class="text-xs text-stone-400">请输入英文原文</span>`;
+        remStrEl.textContent = state.lockValid
+          ? (state.currentRemainingLen > 0 ? countsToSortedString(state.currentRemainingCounts) : '已全部用完')
+          : '字母不足';
+
+        const allSelected = [...state.lockedWords, ...state.manualWords];
+        if (allSelected.length === 0) {
+          phraseEl.innerHTML = `<span class="text-xs text-stone-400">尚未选择单词 — 点击下方候选单词卡片即可加入</span>`;
+        } else {
+          let html = '';
+          state.lockedWords.forEach(w => {
+            html += `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-amber-600/40 bg-amber-50 text-amber-900 font-mono text-sm font-semibold">🔒 ${escapeHtml(w)}</span>`;
+          });
+          state.manualWords.forEach((w, idx) => {
+            html += `
+              <span class="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-warmborder bg-surface text-ink font-mono text-sm font-semibold">
+                <button type="button" data-move-left="${idx}" class="move-left-btn text-[11px] text-stone-400 hover:text-ink disabled:opacity-25 cursor-pointer" ${idx === 0 ? 'disabled' : ''}>‹</button>
+                <span class="px-0.5">${escapeHtml(w)}</span>
+                <button type="button" data-move-right="${idx}" class="move-right-btn text-[11px] text-stone-400 hover:text-ink disabled:opacity-25 cursor-pointer" ${idx === state.manualWords.length - 1 ? 'disabled' : ''}>›</button>
+                <button type="button" data-remove-manual="${idx}" class="remove-manual-btn ml-0.5 text-stone-400 hover:text-brick cursor-pointer">×</button>
+              </span>
+            `;
+          });
+          phraseEl.innerHTML = html;
+        }
+
+        document.getElementById('undo-word-btn').disabled = state.manualWords.length === 0;
+        document.getElementById('clear-manual-btn').disabled = state.manualWords.length === 0;
+        document.getElementById('save-draft-btn').disabled = allSelected.length === 0;
+
+        if (state.lockValid && state.currentRemainingLen === 0 && total.len > 0 && allSelected.length > 0) {
+          bannerEl.classList.remove('hidden');
+          bannerPreview.textContent = `${allSelected.join(' ')}  ↔  ${getActivePhraseString()}`;
+        } else {
+          bannerEl.classList.add('hidden');
+        }
+      }
+
+      // =========================================================================
+      // 12. 03 · 候选单词卡片网格渲染（按长度分组，3列响应）
+      // =========================================================================
+      function renderCandidates() {
+        const container = document.getElementById('candidates-container');
+        const statsEl = document.getElementById('candidate-stats-label');
+        const summaryEl = document.getElementById('source-pool-summary');
+        const loadMoreWrap = document.getElementById('load-more-wrap');
+
+        const remSig = state.lockValid ? (countsToSortedString(state.currentRemainingCounts) || '已用完') : '—';
+        summaryEl.textContent = `${state.corpusSourceLabel} · 剩余字母 ${remSig}`;
+
+        if (!state.lockValid) {
+          statsEl.textContent = '0 个 · 显示 0 个';
+          loadMoreWrap.classList.add('hidden');
+          container.innerHTML = `<div class="py-10 text-center text-xs text-brick">当前原文无法满足所有锁定词，请扩展修饰词或取消部分锁定。</div>`;
+          return;
+        }
+
+        if (state.currentRemainingLen === 0) {
+          statsEl.textContent = '已完成';
+          loadMoreWrap.classList.add('hidden');
+          container.innerHTML = `
+            <div class="py-10 text-center space-y-1.5">
+              <div class="text-sm font-semibold text-forest">全部剩余字母已拼完！</div>
+              <div class="text-xs text-stone-500">可点击上方“收藏此组合”，或在右侧点击“翻译当前短语”。</div>
+            </div>
+          `;
+          return;
+        }
+
+        const list = getFilteredSortedCandidates();
+        const displayList = list.slice(0, state.displayLimit);
+        statsEl.textContent = `${list.length.toLocaleString()} 个 · 显示 ${displayList.length} 个`;
+
+        if (list.length > state.displayLimit) {
+          loadMoreWrap.classList.remove('hidden');
+          document.getElementById('load-more-btn').textContent = `加载更多候选词（还有 ${list.length - state.displayLimit} 个）`;
+        } else {
+          loadMoreWrap.classList.add('hidden');
+        }
+
+        if (displayList.length === 0) {
+          container.innerHTML = `
+            <div class="py-10 text-center space-y-1.5">
+              <div class="text-sm font-medium text-stone-700">当前条件下无匹配候选单词</div>
+              <div class="text-xs text-stone-400">可尝试降低“最短”长度、取消“隐藏当前词库死路”，或点击“Datamuse 补充查询”。</div>
+            </div>
+          `;
+          return;
+        }
+
+        // 按字母长度从长到短分组
+        const groups = new Map();
+        for (const entry of displayList) {
+          if (!groups.has(entry.len)) groups.set(entry.len, []);
+          groups.get(entry.len).push(entry);
+        }
+
+        const sortedLens = Array.from(groups.keys()).sort((a, b) => b - a);
+        const wordsToTranslate = [];
+
+        container.innerHTML = sortedLens.map(len => {
+          const items = groups.get(len);
+          return `
+            <div class="space-y-2.5">
+              <div class="text-sm font-bold text-stone-700">${len} 字母</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
+                ${items.map(entry => {
+                  const zh = getZhMeaning(entry.word);
+                  if (zh === null) wordsToTranslate.push(entry.word);
+                  return renderCandidateCardHtml(entry, zh);
+                }).join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // 为前排可见且未命中离线词典的词异步补全中文简义
+        wordsToTranslate.slice(0, 30).forEach(w => enqueueTranslation(w));
+      }
+
+      function renderCandidateCardHtml(entry, zh) {
+        const status = state.deadEndStatus.get(entry.word) || (entry.len === state.currentRemainingLen ? 'exact' : 'pending');
+        const isDead = status === 'deadend';
+        const isExact = status === 'exact';
+        const isSolvable = status === 'solvable' || isExact;
+        const isLocked = state.lockedWords.includes(entry.word);
+
+        const zhDisplay = zh ? zh : '暂无中文简义';
+        const zhClass = zh ? 'text-stone-700' : 'text-stone-400';
+
+        let statusHtml = '';
+        if (isExact) {
+          statusHtml = `<span class="text-forest font-medium">✓ 可完成（完整）· 词频 ${entry.freq.toLocaleString()}</span>`;
+        } else if (isSolvable) {
+          statusHtml = `<span class="text-forest">✓ 可完成 · 词频 ${entry.freq.toLocaleString()}</span>`;
+        } else if (isDead) {
+          statusHtml = `<span class="text-brick">× 当前词库死路 · 词频 ${entry.freq.toLocaleString()}</span>`;
+        } else {
+          statusHtml = `<span class="text-stone-400">检测中... · 词频 ${entry.freq.toLocaleString()}</span>`;
+        }
+
+        return `
+          <div
+            data-card-word="${escapeHtml(entry.word)}"
+            class="candidate-card rounded-xl border border-warmborder bg-cardbg hover:border-ink hover:bg-surface p-3.5 transition cursor-pointer flex flex-col justify-between gap-2.5"
+          >
+            <div class="space-y-1">
+              <div class="font-mono text-lg font-bold text-ink leading-tight tracking-tight flex items-center justify-between gap-1.5">
+                <span>${escapeHtml(entry.word)}</span>
+                <span class="flex items-center gap-1">
+                  ${entry.fromApi ? '<span class="text-[10px] font-sans font-normal px-1.5 py-0.5 rounded bg-paper border border-warmborder text-stone-500">API</span>' : ''}
+                  ${isLocked ? '<span class="text-[11px] font-sans font-normal text-amber-700">已锁定</span>' : ''}
+                </span>
+              </div>
+              <div data-zh-word="${escapeHtml(entry.word)}" class="text-sm leading-snug truncate ${zhClass}">
+                ${escapeHtml(zhDisplay)}
+              </div>
+              <div data-status-word="${escapeHtml(entry.word)}" class="text-xs font-mono pt-0.5">
+                ${statusHtml}
+              </div>
+            </div>
+            <div class="pt-0.5">
+              <button
+                type="button"
+                data-inspect-word="${escapeHtml(entry.word)}"
+                class="inspect-word-btn px-2.5 py-1 rounded-lg border border-warmborder bg-surface hover:border-ink text-xs text-stone-700 font-medium transition cursor-pointer"
+              >
+                释义 / 锁定
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      function patchCandidateStatusDOM() {
+        document.querySelectorAll('[data-status-word]').forEach(el => {
+          const w = el.dataset.statusWord;
+          const entry = state.dictMap.get(w);
+          if (!entry) return;
+          const status = state.deadEndStatus.get(w);
+          if (!status) return;
+          const fStr = entry.freq.toLocaleString();
+          if (status === 'exact') {
+            el.innerHTML = `<span class="text-forest font-medium">✓ 可完成（完整）· 词频 ${fStr}</span>`;
+          } else if (status === 'solvable') {
+            el.innerHTML = `<span class="text-forest">✓ 可完成 · 词频 ${fStr}</span>`;
+          } else if (status === 'deadend') {
+            el.innerHTML = `<span class="text-brick">× 当前词库死路 · 词频 ${fStr}</span>`;
+          }
+        });
+      }
+
+      // =========================================================================
+      // 13. 右侧面板：单词中文翻译、自动完整组合、组合收藏
+      // =========================================================================
+      function getFreqLevelLabel(freq) {
+        if (freq >= 50000) return '极高频常用词';
+        if (freq >= 5000) return '高频常用词';
+        if (freq >= 500) return '中频常用词';
+        if (freq >= 50) return '文学 / 进阶词';
+        return '低频 / 特色词';
+      }
+
+      function renderInspectorPanel() {
+        const container = document.getElementById('inspector-content');
+        const word = state.inspectedWord;
+        if (!word) {
+          container.innerHTML = `
+            <div class="py-4 text-center text-xs text-stone-400">
+              点击左侧任意词卡上的「释义 / 锁定」按钮，即可在此查看中文释义、影视语料词频并一键锁定。
+            </div>
+          `;
+          return;
+        }
+
+        const entry = state.dictMap.get(word);
+        const zh = getZhMeaning(word);
+        if (zh === null) enqueueTranslation(word, true);
+
+        const freq = entry ? entry.freq : 0;
+        const isLocked = state.lockedWords.includes(word);
+
+        container.innerHTML = `
+          <div class="rounded-lg border border-warmborder bg-paper/70 p-3.5 space-y-2.5">
+            <div class="flex items-baseline justify-between gap-2">
+              <div class="font-mono text-xl font-bold text-ink">${escapeHtml(word)}</div>
+              <span class="font-mono text-xs text-stone-500">${word.length} 字母</span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 text-xs font-mono text-stone-600">
+              <span class="px-2 py-0.5 rounded bg-surface border border-warmborder">词频 ${freq.toLocaleString()}</span>
+              <span class="px-2 py-0.5 rounded bg-surface border border-warmborder">${getFreqLevelLabel(freq)}</span>
+            </div>
+
+            <div class="text-sm font-medium text-ink pt-0.5">
+              中文释义：<span data-zh-word="${escapeHtml(word)}">${escapeHtml(zh === null ? '正在获取中文翻译...' : (zh || '暂无中文简义'))}</span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <button
+                type="button"
+                id="inspector-toggle-lock-btn"
+                data-word="${escapeHtml(word)}"
+                class="px-3 py-1.5 rounded-md text-xs font-medium transition cursor-pointer ${isLocked ? 'border border-amber-600 bg-amber-50 text-amber-900 hover:bg-amber-100' : 'bg-ink text-white hover:opacity-90'}"
+              >
+                ${isLocked ? '取消锁定' : '一键锁定'}
+              </button>
+              <button
+                type="button"
+                id="inspector-add-word-btn"
+                data-word="${escapeHtml(word)}"
+                class="px-3 py-1.5 rounded-md border border-warmborder bg-surface hover:border-ink text-xs font-medium text-ink transition cursor-pointer"
+              >
+                加入已选
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      function runAutoSolver() {
+        const listEl = document.getElementById('solver-results-list');
+        if (!state.lockValid) {
+          state.solverResults = [];
+          renderSolverResults();
+          return;
+        }
+        if (state.currentRemainingLen === 0) {
+          state.solverResults = [{ words: [], score: 100 }];
+          renderSolverResults();
+          return;
+        }
+
+        listEl.innerHTML = `<div class="p-6 text-center text-xs text-stone-400 font-mono">正在搜索 Top 15 自然完整组合...</div>`;
+        setTimeout(() => {
+          state.solverResults = findCompleteCombinations(
+            state.currentRemainingCounts,
+            state.currentRemainingMask,
+            state.currentRemainingLen,
+            state.solverMaxWords,
+            { timeBudgetMs: 110, maxReturn: 15, minLen: Math.min(state.minLen, 3) }
+          );
+          renderSolverResults();
+        }, 12);
+      }
+
+      function renderSolverResults() {
+        const listEl = document.getElementById('solver-results-list');
+        const countPill = document.getElementById('solver-count-pill');
+        const prefixWords = [...state.lockedWords, ...state.manualWords];
+
+        if (!state.lockValid) {
+          countPill.textContent = '0';
+          listEl.innerHTML = `<div class="p-5 text-center text-xs text-brick">请先解决锁定词缺少字母的问题。</div>`;
+          return;
+        }
+
+        if (state.solverResults.length === 0) {
+          countPill.textContent = '0';
+          listEl.innerHTML = `
+            <div class="p-6 text-center text-xs text-stone-400 leading-relaxed">
+              当前剩余字母未找到完整组合。可调大“最多词数”、切换到 5 万词档位，或点击“批量扫描修饰词”。
+            </div>
+          `;
+          return;
+        }
+
+        countPill.textContent = state.solverResults.length;
+        listEl.innerHTML = state.solverResults.map((res, idx) => {
+          const fullWords = [...prefixWords, ...res.words];
+          const phrase = fullWords.join(' ');
+          const isFav = state.favorites.some(f => f.phrase === phrase && f.source === getActivePhraseString());
+
+          return `
+            <div class="p-3.5 hover:bg-paper/60 transition space-y-1.5">
+              <div class="flex items-start justify-between gap-2">
+                <div class="font-mono text-sm font-bold text-ink break-words">
+                  ${fullWords.map(w => state.lockedWords.includes(w)
+                    ? `<span class="text-amber-700 underline decoration-amber-400 underline-offset-2">${escapeHtml(w)}</span>`
+                    : escapeHtml(w)).join(' ')}
+                </div>
+                <span class="shrink-0 font-mono text-[10px] px-1.5 py-0.5 rounded bg-paper border border-warmborder text-stone-600">${fullWords.length}词 · 自然度 ${res.score}</span>
+              </div>
+              <div id="solver-zh-${idx}" class="text-xs text-stone-500 hidden"></div>
+              <div class="flex items-center justify-end gap-1.5 pt-1 text-[11px]">
+                <button type="button" data-solver-trans="${idx}" data-phrase="${escapeHtml(phrase)}" class="solver-trans-btn px-2 py-0.5 rounded border border-warmborder bg-surface hover:border-ink text-stone-700 cursor-pointer">译文</button>
+                <button type="button" data-solver-load="${idx}" class="solver-load-btn px-2 py-0.5 rounded border border-warmborder bg-surface hover:border-ink text-stone-700 cursor-pointer">载入</button>
+                <button type="button" data-solver-copy="${escapeHtml(phrase)}" class="solver-copy-btn px-2 py-0.5 rounded border border-warmborder bg-surface hover:border-ink text-stone-700 cursor-pointer">复制</button>
+                <button type="button" data-solver-fav="${escapeHtml(phrase)}" class="solver-fav-btn px-2 py-0.5 rounded border ${isFav ? 'border-amber-400 bg-amber-50 text-amber-800' : 'border-warmborder bg-surface hover:border-amber-500 text-stone-600'} cursor-pointer">${isFav ? '★ 已藏' : '☆ 收藏'}</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // =========================================================================
+      // 14. 批量扫描修饰词
+      // =========================================================================
+      function runBatchModifierScan() {
+        const panel = document.getElementById('batch-scanner-panel');
+        const tbody = document.getElementById('batch-scan-tbody');
+        const statusEl = document.getElementById('batch-scan-status');
+
+        panel.classList.remove('hidden');
+        const scanToken = ++state.batchScanToken;
+        tbody.innerHTML = '';
+        statusEl.textContent = `扫描中 0/${MODIFIER_PRESETS.length}...`;
+
+        let i = 0;
+        function scanNext() {
+          if (scanToken !== state.batchScanToken) return;
+          if (i >= MODIFIER_PRESETS.length) {
+            statusEl.textContent = `扫描完成（共 ${MODIFIER_PRESETS.length} 种）`;
+            return;
+          }
+
+          const mod = MODIFIER_PRESETS[i];
+          const fullSource = mod.value ? `${mod.value} ${state.basePhrase.trim()}` : state.basePhrase.trim();
+          const total = analyzeString(cleanAlpha(fullSource));
+
+          const lockSum = new Uint8Array(26);
+          let lockMask = 0;
+          for (const lw of state.lockedWords) {
+            const { counts, mask } = analyzeString(lw);
+            lockMask |= mask;
+            for (let c = 0; c < 26; c++) lockSum[c] += counts[c];
+          }
+          const lockFits = fitsInPoolFast({ counts: lockSum, mask: lockMask }, total.counts, total.mask);
+
+          let solutions = [];
+          if (lockFits && total.len > 0) {
+            const rem = subtractCountsFast(total.counts, lockSum);
+            solutions = findCompleteCombinations(rem.counts, rem.mask, rem.len, Math.min(state.solverMaxWords, 3), {
+              timeBudgetMs: 45,
+              maxReturn: 6,
+              minLen: 2
+            });
+          }
+
+          const isCurrent = state.modifier === mod.value;
+          const previewHtml = !lockFits
+            ? '<span class="text-brick">缺少锁定词字母</span>'
+            : solutions.length === 0
+              ? '<span class="text-stone-400">暂无 3 词内自然组合</span>'
+              : solutions.slice(0, 2).map(s => {
+                  const full = [...state.lockedWords, ...s.words].join(' ');
+                  return `<span class="inline-block font-mono bg-paper border border-warmborder px-1.5 py-0.5 rounded mr-1 mb-0.5 text-ink">${escapeHtml(full)}</span>`;
+                }).join('');
+
+          const tr = document.createElement('tr');
+          tr.className = isCurrent ? 'bg-amber-50/50' : 'hover:bg-paper/60';
+          tr.innerHTML = `
+            <td class="py-2 px-3 font-mono font-semibold">${escapeHtml(mod.label)}</td>
+            <td class="py-2 px-3 font-mono text-stone-600">${escapeHtml(fullSource)} (${total.len})</td>
+            <td class="py-2 px-3">${lockFits ? '<span class="text-forest">✓</span>' : '<span class="text-brick">✕</span>'}</td>
+            <td class="py-2 px-3 font-mono">${lockFits ? (solutions.length >= 6 ? '6+' : solutions.length) : '0'}</td>
+            <td class="py-2 px-3">${previewHtml}</td>
+            <td class="py-2 px-3 text-right">
+              <button type="button" data-apply-mod="${escapeHtml(mod.value)}" class="apply-scan-mod-btn px-2 py-1 rounded border ${isCurrent ? 'border-ink bg-ink text-white' : 'border-warmborder bg-surface hover:border-ink text-stone-700'} text-[11px] cursor-pointer">
+                ${isCurrent ? '当前' : '切换'}
+              </button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+
+          i++;
+          statusEl.textContent = `扫描中 ${i}/${MODIFIER_PRESETS.length}...`;
+          setTimeout(scanNext, 12);
+        }
+        setTimeout(scanNext, 10);
+      }
+
+      // =========================================================================
+      // 15. 组合收藏（localStorage + 导出 Markdown 文件）
+      // =========================================================================
+      function loadFavorites() {
+        try {
+          const raw = localStorage.getItem(FAV_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) state.favorites = parsed;
+          }
+        } catch (_) {
+          state.favorites = [];
+        }
+        renderFavorites();
+      }
+
+      function saveFavorites() {
+        try {
+          localStorage.setItem(FAV_STORAGE_KEY, JSON.stringify(state.favorites));
+        } catch (_) {}
+      }
+
+      function addFavorite(phrase, source, complete, wordsArr, zhTrans = '') {
+        const clean = phrase.trim();
+        if (!clean) return;
+        if (state.favorites.some(f => f.phrase === clean && f.source === source)) {
+          showToast('该组合已在收藏夹中');
+          return;
+        }
+        state.favorites.unshift({
+          id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+          phrase: clean,
+          words: wordsArr || clean.split(/\s+/),
+          source,
+          basePhrase: state.basePhrase.trim(),
+          modifier: state.modifier.trim(),
+          complete: !!complete,
+          zh: zhTrans || clean.split(/\s+/).map(w => getZhMeaning(w.toLowerCase()) || w).join(' · '),
+          note: '',
+          createdAt: new Date().toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
+        });
+        saveFavorites();
+        renderFavorites();
+        renderSolverResults();
+        showToast('已加入组合收藏 ★');
+      }
+
+      function renderFavorites() {
+        const listEl = document.getElementById('favorites-list');
+        const countStr = String(state.favorites.length);
+        document.getElementById('header-fav-count').textContent = countStr;
+        document.getElementById('fav-count-pill').textContent = countStr;
+
+        if (state.favorites.length === 0) {
+          listEl.innerHTML = `<div class="p-6 text-center text-xs text-stone-400">暂无收藏组合</div>`;
+          return;
+        }
+
+        listEl.innerHTML = state.favorites.map(fav => `
+          <div class="p-3.5 space-y-2 hover:bg-paper/50 transition">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-mono text-sm font-bold text-ink break-words">${escapeHtml(fav.phrase)}</div>
+                <div class="font-mono text-[11px] text-stone-500">↔ ${escapeHtml(fav.source)}</div>
+                ${fav.zh ? `<div class="text-xs text-stone-600 mt-0.5">${escapeHtml(fav.zh)}</div>` : ''}
+              </div>
+              <span class="shrink-0 text-[10px] px-1.5 py-0.5 rounded border ${fav.complete ? 'bg-emerald-50 text-forest border-forest/30' : 'bg-paper text-stone-600 border-warmborder'}">${fav.complete ? '完整' : '草稿'}</span>
+            </div>
+            <input
+              type="text"
+              data-fav-note="${fav.id}"
+              value="${escapeHtml(fav.note || '')}"
+              placeholder="添加备注（如：适合做凶手化名）..."
+              class="fav-note-input w-full px-2.5 py-1 rounded-md border border-warmborder bg-surface focus:border-ink focus:outline-none text-xs text-stone-700"
+            />
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="font-mono text-stone-400">${escapeHtml(fav.createdAt)}</span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-fav-load="${fav.id}" class="fav-load-btn px-2 py-0.5 rounded border border-warmborder bg-surface hover:border-ink text-stone-700 cursor-pointer">载入</button>
+                <button type="button" data-fav-copy="${escapeHtml(fav.phrase + ' ↔ ' + fav.source)}" class="fav-copy-btn px-2 py-0.5 rounded border border-warmborder bg-surface hover:border-ink text-stone-700 cursor-pointer">复制</button>
+                <button type="button" data-fav-del="${fav.id}" class="fav-del-btn px-2 py-0.5 rounded border border-warmborder bg-surface hover:border-brick hover:text-brick text-stone-500 cursor-pointer">删除</button>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // =========================================================================
+      // 16. 通用工具函数
+      // =========================================================================
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function copyToClipboard(text, msg = '已复制到剪贴板') {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (_) {}
+        document.body.removeChild(ta);
+        if (ok) showToast(msg);
+        else if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => showToast('复制失败'));
+        }
+      }
+
+      function downloadMarkdownFile(filename, content) {
+        const blob = new Blob([content], { type: 'text/markdown;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      function showToast(msg) {
+        const container = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        el.className = 'px-3.5 py-2 rounded-lg bg-ink text-white text-xs font-medium shadow-md transition-opacity duration-300';
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          setTimeout(() => el.remove(), 300);
+        }, 1900);
+      }
+
+      // =========================================================================
+      // 17. 事件绑定
+      // =========================================================================
+      function bindEvents() {
+        // 词库规模档位切换
+        document.getElementById('corpus-tier-select').addEventListener('change', e => {
+          state.corpusTier = parseInt(e.target.value, 10);
+          rebuildActiveDictionary();
+          recomputeAll();
+          showToast(`已切换至 ${(state.corpusTier / 10000).toFixed(0)} 万词档位`);
+        });
+
+        // 导入本地词库弹窗
+        const modal = document.getElementById('import-modal');
+        document.getElementById('open-import-modal-btn').addEventListener('click', () => modal.classList.remove('hidden'));
+        document.getElementById('close-import-modal-btn').addEventListener('click', () => modal.classList.add('hidden'));
+        document.getElementById('cancel-import-modal-btn').addEventListener('click', () => modal.classList.add('hidden'));
+        modal.addEventListener('click', e => { if (e.target === modal) modal.classList.add('hidden'); });
+
+        document.getElementById('corpus-file-input').addEventListener('change', e => {
+          const file = e.target.files && e.target.files[0];
+          if (file) handleLocalCorpusFile(file);
+          e.target.value = '';
+        });
+
+        document.getElementById('reset-default-corpus-btn').addEventListener('click', async () => {
+          await idbDelete(IDB_KEY_CUSTOM);
+          state.isCustomCorpus = false;
+          state.importedZhMap = {};
+          modal.classList.add('hidden');
+          const defaultCached = await idbGet(IDB_KEY_DEFAULT);
+          if (defaultCached && Array.isArray(defaultCached.entries)) {
+            state.rawCorpusEntries = defaultCached.entries;
+            state.corpusSourceLabel = '影视字幕主词库（已缓存）';
+            rebuildActiveDictionary();
+            recomputeAll();
+            showToast('已重置为默认影视字幕主词库');
+          } else {
+            await fetchOpenSubtitlesCorpus();
+          }
+        });
+
+        // 原文输入与示例
+        let sourceTimer = null;
+        document.getElementById('source-input').addEventListener('input', e => {
+          state.basePhrase = e.target.value;
+          clearTimeout(sourceTimer);
+          sourceTimer = setTimeout(() => recomputeAll(), 120);
+        });
+
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.basePhrase = btn.dataset.preset;
+            state.modifier = '';
+            state.manualWords = [];
+            document.getElementById('source-input').value = state.basePhrase;
+            document.getElementById('custom-modifier-input').value = '';
+            renderModifierPills();
+            recomputeAll();
+          });
+        });
+
+        // 修饰词
+        document.getElementById('modifier-pills').addEventListener('click', e => {
+          const btn = e.target.closest('.mod-pill-btn');
+          if (!btn) return;
+          state.modifier = btn.dataset.mod;
+          document.getElementById('custom-modifier-input').value = '';
+          renderModifierPills();
+          recomputeAll();
+        });
+
+        let modTimer = null;
+        document.getElementById('custom-modifier-input').addEventListener('input', e => {
+          state.modifier = e.target.value.trim();
+          renderModifierPills();
+          clearTimeout(modTimer);
+          modTimer = setTimeout(() => recomputeAll(), 150);
+        });
+
+        document.getElementById('batch-scan-btn').addEventListener('click', runBatchModifierScan);
+        document.getElementById('close-batch-scan-btn').addEventListener('click', () => {
+          document.getElementById('batch-scanner-panel').classList.add('hidden');
+        });
+        document.getElementById('batch-scan-tbody').addEventListener('click', e => {
+          const btn = e.target.closest('.apply-scan-mod-btn');
+          if (!btn) return;
+          state.modifier = btn.dataset.applyMod;
+          document.getElementById('custom-modifier-input').value = '';
+          renderModifierPills();
+          recomputeAll();
+          showToast(`已切换修饰词：${state.modifier || '无修饰'}`);
+        });
+
+        // 锁定词
+        function addLockWord(raw) {
+          const w = cleanAlpha(raw);
+          if (!w) return;
+          if (!state.lockedWords.includes(w)) state.lockedWords.push(w);
+          if (!state.dictMap.has(w)) {
+            state.dictMap.set(w, createWordEntry(w, 500, false));
+            state.dictList = Array.from(state.dictMap.values()).sort((a, b) => b.freq - a.freq);
+          }
+          document.getElementById('lock-word-input').value = '';
+          recomputeAll();
+          if (state.inspectedWord === w) renderInspectorPanel();
+        }
+
+        document.getElementById('add-lock-btn').addEventListener('click', () => {
+          addLockWord(document.getElementById('lock-word-input').value);
+        });
+        document.getElementById('lock-word-input').addEventListener('keydown', e => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            addLockWord(e.target.value);
+          }
+        });
+        document.querySelectorAll('.quick-lock-btn').forEach(btn => {
+          btn.addEventListener('click', () => addLockWord(btn.dataset.quickLock));
+        });
+
+        document.getElementById('locked-chips-container').addEventListener('click', e => {
+          const btn = e.target.closest('.remove-lock-btn');
+          if (!btn) return;
+          state.lockedWords.splice(parseInt(btn.dataset.removeLock, 10), 1);
+          recomputeAll();
+          renderInspectorPanel();
+        });
+
+        // 已选单词条操作
+        document.getElementById('current-phrase-chips').addEventListener('click', e => {
+          const rmBtn = e.target.closest('.remove-manual-btn');
+          if (rmBtn) {
+            state.manualWords.splice(parseInt(rmBtn.dataset.removeManual, 10), 1);
+            recomputeAll();
+            return;
+          }
+          const leftBtn = e.target.closest('.move-left-btn');
+          if (leftBtn) {
+            const idx = parseInt(leftBtn.dataset.moveLeft, 10);
+            if (idx > 0) {
+              [state.manualWords[idx - 1], state.manualWords[idx]] = [state.manualWords[idx], state.manualWords[idx - 1]];
+              recomputeAll();
+            }
+            return;
+          }
+          const rightBtn = e.target.closest('.move-right-btn');
+          if (rightBtn) {
+            const idx = parseInt(rightBtn.dataset.moveRight, 10);
+            if (idx < state.manualWords.length - 1) {
+              [state.manualWords[idx], state.manualWords[idx + 1]] = [state.manualWords[idx + 1], state.manualWords[idx]];
+              recomputeAll();
+            }
+          }
+        });
+
+        document.getElementById('undo-word-btn').addEventListener('click', () => {
+          if (state.manualWords.length > 0) {
+            state.manualWords.pop();
+            recomputeAll();
+          }
+        });
+        document.getElementById('clear-manual-btn').addEventListener('click', () => {
+          state.manualWords = [];
+          recomputeAll();
+        });
+        document.getElementById('save-draft-btn').addEventListener('click', () => {
+          const allWords = [...state.lockedWords, ...state.manualWords];
+          addFavorite(allWords.join(' '), getActivePhraseString(), state.currentRemainingLen === 0, allWords);
+        });
+        document.getElementById('complete-copy-btn').addEventListener('click', () => {
+          copyToClipboard([...state.lockedWords, ...state.manualWords].join(' '));
+        });
+        document.getElementById('complete-fav-btn').addEventListener('click', () => {
+          const allWords = [...state.lockedWords, ...state.manualWords];
+          addFavorite(allWords.join(' '), getActivePhraseString(), true, allWords);
+        });
+
+        // 候选单词卡片交互
+        document.getElementById('candidates-container').addEventListener('click', e => {
+          const inspectBtn = e.target.closest('.inspect-word-btn');
+          if (inspectBtn) {
+            e.stopPropagation();
+            state.inspectedWord = inspectBtn.dataset.inspectWord;
+            renderInspectorPanel();
+            return;
+          }
+          const card = e.target.closest('.candidate-card');
+          if (card) {
+            state.manualWords.push(card.dataset.cardWord);
+            recomputeAll();
+          }
+        });
+
+        document.getElementById('load-more-btn').addEventListener('click', () => {
+          state.displayLimit += 90;
+          renderCandidates();
+        });
+
+        // 右侧「单词中文翻译」面板交互
+        document.getElementById('inspector-content').addEventListener('click', e => {
+          const lockBtn = e.target.closest('#inspector-toggle-lock-btn');
+          if (lockBtn) {
+            const w = lockBtn.dataset.word;
+            const idx = state.lockedWords.indexOf(w);
+            if (idx >= 0) {
+              state.lockedWords.splice(idx, 1);
+              showToast(`已取消锁定 ${w}`);
+            } else {
+              state.lockedWords.push(w);
+              showToast(`已锁定必含词 ${w}`);
+            }
+            recomputeAll();
+            renderInspectorPanel();
+            return;
+          }
+          const addBtn = e.target.closest('#inspector-add-word-btn');
+          if (addBtn) {
+            const w = addBtn.dataset.word;
+            const { counts, mask } = analyzeString(w);
+            if (fitsInPoolFast({ counts, mask }, state.currentRemainingCounts, state.currentRemainingMask)) {
+              state.manualWords.push(w);
+              recomputeAll();
+            } else {
+              showToast('当前剩余字母不足以添加此词');
+            }
+          }
+        });
+
+        document.getElementById('translate-phrase-btn').addEventListener('click', async () => {
+          const phrase = [...state.lockedWords, ...state.manualWords].join(' ');
+          if (!phrase.trim()) return showToast('请先选择至少一个单词');
+          const box = document.getElementById('phrase-translation-box');
+          const enEl = document.getElementById('phrase-translation-en');
+          const zhEl = document.getElementById('phrase-translation-zh');
+          box.classList.remove('hidden');
+          enEl.textContent = phrase;
+          zhEl.textContent = '正在翻译整句...';
+          zhEl.textContent = await translatePhraseToZh(phrase);
+        });
+
+        // 03 工具栏
+        document.getElementById('candidate-search').addEventListener('input', e => {
+          state.searchFilter = e.target.value;
+          state.displayLimit = 90;
+          renderCandidates();
+        });
+        document.getElementById('sort-select').addEventListener('change', e => {
+          state.sortBy = e.target.value;
+          renderCandidates();
+        });
+        document.getElementById('min-len-select').addEventListener('change', e => {
+          state.minLen = parseInt(e.target.value, 10);
+          refreshCandidatesAndDeadEnds(true);
+        });
+        document.getElementById('filter-hide-deadend').addEventListener('change', e => {
+          state.hideDeadEnd = e.target.checked;
+          renderCandidates();
+        });
+        document.getElementById('filter-exact-only').addEventListener('change', e => {
+          state.exactOnly = e.target.checked;
+          renderCandidates();
+        });
+        document.getElementById('datamuse-btn').addEventListener('click', runDatamuseSupplement);
+
+        // 自动完整组合
+        document.getElementById('solver-max-words').addEventListener('change', e => {
+          state.solverMaxWords = parseInt(e.target.value, 10);
+          runAutoSolver();
+        });
+        document.getElementById('rerun-solver-btn').addEventListener('click', runAutoSolver);
+
+        document.getElementById('solver-results-list').addEventListener('click', async e => {
+          const transBtn = e.target.closest('.solver-trans-btn');
+          if (transBtn) {
+            const idx = transBtn.dataset.solverTrans;
+            const el = document.getElementById(`solver-zh-${idx}`);
+            if (el) {
+              el.classList.remove('hidden');
+              el.textContent = '翻译中...';
+              el.textContent = await translatePhraseToZh(transBtn.dataset.phrase);
+            }
+            return;
+          }
+          const loadBtn = e.target.closest('.solver-load-btn');
+          if (loadBtn) {
+            const res = state.solverResults[parseInt(loadBtn.dataset.solverLoad, 10)];
+            if (res) {
+              state.manualWords = [...state.manualWords, ...res.words];
+              recomputeAll();
+              showToast('已载入完整组合');
+            }
+            return;
+          }
+          const copyBtn = e.target.closest('.solver-copy-btn');
+          if (copyBtn) return copyToClipboard(copyBtn.dataset.solverCopy);
+          const favBtn = e.target.closest('.solver-fav-btn');
+          if (favBtn) {
+            const phrase = favBtn.dataset.solverFav;
+            addFavorite(phrase, getActivePhraseString(), true, phrase.split(' '));
+          }
+        });
+
+        // 组合收藏
+        document.getElementById('header-fav-btn').addEventListener('click', () => {
+          document.getElementById('favorites-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+
+        document.getElementById('favorites-list').addEventListener('input', e => {
+          const input = e.target.closest('.fav-note-input');
+          if (!input) return;
+          const item = state.favorites.find(f => f.id === input.dataset.favNote);
+          if (item) {
+            item.note = input.value;
+            saveFavorites();
+          }
+        });
+
+        document.getElementById('favorites-list').addEventListener('click', e => {
+          const loadBtn = e.target.closest('.fav-load-btn');
+          if (loadBtn) {
+            const fav = state.favorites.find(f => f.id === loadBtn.dataset.favLoad);
+            if (fav) {
+              state.basePhrase = fav.basePhrase || fav.source;
+              state.modifier = fav.modifier || '';
+              state.lockedWords = [];
+              state.manualWords = [...(fav.words || fav.phrase.split(/\s+/))];
+              document.getElementById('source-input').value = state.basePhrase;
+              renderModifierPills();
+              recomputeAll();
+              showToast('已载入收藏组合');
+            }
+            return;
+          }
+          const copyBtn = e.target.closest('.fav-copy-btn');
+          if (copyBtn) return copyToClipboard(copyBtn.dataset.favCopy);
+          const delBtn = e.target.closest('.fav-del-btn');
+          if (delBtn) {
+            state.favorites = state.favorites.filter(f => f.id !== delBtn.dataset.favDel);
+            saveFavorites();
+            renderFavorites();
+            renderSolverResults();
+            showToast('已删除收藏');
+          }
+        });
+
+        document.getElementById('export-md-btn').addEventListener('click', () => {
+          if (state.favorites.length === 0) return showToast('收藏夹为空');
+          const md = [
+            '# 异位词拆字收藏',
+            '',
+            ...state.favorites.map(f => `- **${f.phrase}** ↔ \`${f.source}\` (${f.complete ? '完整' : '草稿'})${f.zh ? ` | 译文：${f.zh}` : ''}${f.note ? ` — 备注：${f.note}` : ''}`)
+          ].join('\n');
+          downloadMarkdownFile('anagram-favorites.md', md);
+          copyToClipboard(md, '已导出 Markdown 文件并复制到剪贴板');
+        });
+
+        let clearArmed = false;
+        let clearTimer = null;
+        document.getElementById('clear-favs-btn').addEventListener('click', e => {
+          const btn = e.currentTarget;
+          if (state.favorites.length === 0) return;
+          if (!clearArmed) {
+            clearArmed = true;
+            btn.textContent = '确认清空?';
+            btn.classList.add('text-brick', 'font-semibold');
+            clearTimer = setTimeout(() => {
+              clearArmed = false;
+              btn.textContent = '清空';
+              btn.classList.remove('text-brick', 'font-semibold');
+            }, 3000);
+          } else {
+            clearTimeout(clearTimer);
+            clearArmed = false;
+            btn.textContent = '清空';
+            btn.classList.remove('text-brick', 'font-semibold');
+            state.favorites = [];
+            saveFavorites();
+            renderFavorites();
+            renderSolverResults();
+            showToast('已清空收藏');
+          }
+        });
+      }
+
+      // =========================================================================
+      // 18. 启动初始化
+      // =========================================================================
+      function init() {
+        loadZhCache();
+        loadFavorites();
+        renderModifierPills();
+        renderInspectorPanel();
+        bindEvents();
+        recomputeAll();
+        initCorpusPipeline();
+      }
+
+      window.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>
