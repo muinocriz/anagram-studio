@@ -38,13 +38,13 @@
 本项目为**纯单文件 HTML 应用**，无需 Node.js、npm 或任何构建步骤。
 
 ### 方式一：本地直接使用
-1. 下载仓库中的 `anagram-studio.html`。
+1. 下载仓库中的 `index.html`。
 2. 直接使用现代浏览器（Chrome / Edge / Safari / Firefox）双击打开即可使用。
 
 > **提示**：首次打开时需联网拉取开源词频表与英汉词典分片并写入 IndexedDB；缓存完成后可完全离线使用。
 
 ### 方式二：部署为静态网页
-将 `anagram-studio.html` 重命名为 `index.html`，直接推送到以下任意静态托管平台即可：
+将仓库中的 `index.html` 直接推送到以下任意静态托管平台即可：
 * **GitHub Pages**：在仓库 `Settings → Pages` 中选择对应分支即可发布。
 * **Cloudflare Pages / Vercel / Netlify**：直接关联仓库或拖拽文件部署。
 

@@ -700,6 +700,16 @@
 
     .word-card.deadend {
       background: #faf8f4;
+      opacity: 0.68;
+    }
+
+    .word-card.deadend:hover {
+      opacity: 0.95;
+    }
+
+    .word-card:focus-visible {
+      outline: 2px solid var(--color-forest);
+      outline-offset: 2px;
     }
 
     .wc-word {
@@ -1035,6 +1045,378 @@
         grid-template-columns: 1fr;
       }
     }
+
+    /* 交互增强样式 */
+    .letter-tile.clickable {
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .letter-tile.clickable:hover {
+      border-color: var(--text-ink);
+      transform: translateY(-1px);
+    }
+
+    .letter-tile.filter-active {
+      background: var(--color-forest);
+      border-color: var(--color-forest);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(30, 107, 79, 0.25);
+    }
+
+    .letter-tile.rare-hint:not(.filter-active) {
+      border-color: var(--color-amber);
+      background: var(--color-amber-bg);
+      color: var(--color-amber);
+    }
+
+    .chip.invalid {
+      background: var(--color-brick-bg);
+      border-color: var(--color-brick);
+      color: var(--color-brick);
+    }
+
+    .chip.dragging {
+      opacity: 0.45;
+      transform: scale(0.96);
+    }
+
+    .chip.drag-over {
+      box-shadow: -3px 0 0 var(--color-forest);
+    }
+
+    .chip-tag {
+      font-size: 10px;
+      font-weight: 500;
+      padding: 1px 5px;
+      border-radius: 999px;
+      background: rgba(28, 25, 23, 0.08);
+    }
+
+    .chip.invalid .chip-tag {
+      background: rgba(184, 58, 45, 0.15);
+    }
+
+    .wc-status.unknown {
+      color: var(--color-amber);
+    }
+
+    .meta-tag.unknown {
+      color: var(--color-amber);
+      border-color: var(--color-amber-border);
+      background: var(--color-amber-bg);
+    }
+
+    .mod-custom-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: 4px;
+    }
+
+    .mod-custom-input {
+      width: 112px;
+      padding: 4px 8px !important;
+      font-size: 12px !important;
+      font-family: var(--font-mono);
+    }
+
+    .mod-pos-select {
+      padding: 4px 6px !important;
+      font-size: 12px !important;
+    }
+
+    .quick-add-form {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .quick-add-input {
+      width: 170px;
+      font-family: var(--font-mono);
+      padding: 5px 9px !important;
+      font-size: 12.5px !important;
+    }
+
+    /* 吸顶工作条 */
+    .sticky-workbench {
+      position: sticky;
+      top: 60px;
+      z-index: 20;
+      margin: -4px 0 12px 0;
+      padding: 9px 12px;
+      border-radius: var(--radius-md);
+      background: rgba(253, 252, 249, 0.96);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-sm);
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .sticky-workbench.show {
+      display: flex;
+    }
+
+    .sw-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .sw-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .sw-phrase {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-ink);
+    }
+
+    .sw-rem {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 3px;
+      align-items: center;
+    }
+
+    .sw-tile {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 21px;
+      padding: 0 4px;
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      background: var(--bg-paper);
+      border: 1px solid var(--border-strong);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .sw-tile:hover {
+      border-color: var(--text-ink);
+    }
+
+    .sw-tile.filter-active {
+      background: var(--color-forest);
+      border-color: var(--color-forest);
+      color: #ffffff;
+    }
+
+    .sw-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .rare-hint-bar {
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--color-amber-bg);
+      border: 1px solid var(--color-amber-border);
+      font-size: 12px;
+      color: var(--color-amber);
+    }
+
+    .rare-hint-bar.show {
+      display: flex;
+    }
+
+    .rare-chip {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid var(--color-amber-border);
+      color: var(--color-amber);
+      cursor: pointer;
+    }
+
+    .rare-chip:hover {
+      border-color: var(--color-amber);
+    }
+
+    .filter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--color-forest-bg);
+      border: 1px solid var(--color-forest-border);
+      color: var(--color-forest);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .kbd-tip {
+      font-size: 11px;
+      color: var(--text-light);
+      font-family: var(--font-mono);
+    }
+
+    /* 主题氛围标签条 */
+    .theme-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .theme-label {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .theme-btn {
+      padding: 3px 9px;
+      font-size: 11.5px;
+      border-radius: 999px;
+      background: var(--bg-paper);
+      border: 1px solid var(--border-warm);
+      color: var(--text-muted);
+    }
+
+    .theme-btn.active {
+      background: var(--text-ink);
+      border-color: var(--text-ink);
+      color: #ffffff;
+    }
+
+    /* 近似候选词（差 1-2 字母）与反向补齐建议 */
+    .word-card.nearmiss {
+      border-style: dashed;
+      border-color: var(--color-amber-border);
+      background: #fffcf5;
+    }
+
+    .word-card.nearmiss:hover {
+      border-color: var(--color-amber);
+      background: #ffffff;
+    }
+
+    .wc-head-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .wc-missing-badge {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--color-amber-bg);
+      border: 1px solid var(--color-amber-border);
+      color: var(--color-amber);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .patch-suggest-box {
+      display: none;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--color-amber-bg);
+      border: 1px solid var(--color-amber-border);
+      font-size: 12.5px;
+      color: var(--text-ink);
+    }
+
+    .patch-suggest-box.show {
+      display: block;
+    }
+
+    .patch-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-weight: 600;
+      color: var(--color-amber);
+    }
+
+    .patch-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .patch-mod-btn {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      padding: 4px 9px;
+      background: #ffffff;
+      border: 1px solid var(--color-amber-border);
+      color: var(--text-ink);
+    }
+
+    .patch-mod-btn:hover {
+      border-color: var(--color-amber);
+      background: #fffdf8;
+    }
+
+    .solver-header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .solver-style-select {
+      padding: 3px 7px !important;
+      font-size: 11.5px !important;
+    }
+
+    .solver-item.nearmiss {
+      border-style: dashed;
+      border-color: var(--color-amber-border);
+      background: #fffcf5;
+    }
+
+    .nearmiss-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--color-amber-bg);
+      border: 1px solid var(--color-amber-border);
+      color: var(--color-amber);
+    }
   </style>
 </head>
 <body>
@@ -1097,6 +1479,10 @@
 
         <div class="modifier-bar">
           <span class="modifier-label">快捷修饰词：</span>
+          <select id="mod-pos-select" class="mod-pos-select" aria-label="修饰词位置">
+            <option value="prefix" selected>前缀</option>
+            <option value="suffix">后缀</option>
+          </select>
           <button type="button" class="mod-btn active" data-mod="">无</button>
           <button type="button" class="mod-btn" data-mod="a">a</button>
           <button type="button" class="mod-btn" data-mod="the">the</button>
@@ -1105,6 +1491,10 @@
           <button type="button" class="mod-btn" data-mod="his">his</button>
           <button type="button" class="mod-btn" data-mod="is a">is a</button>
           <button type="button" class="mod-btn" data-mod="to a">to a</button>
+          <button type="button" class="mod-btn" data-mod="of mine">of mine</button>
+          <span class="mod-custom-wrap">
+            <input type="text" id="custom-mod-input" class="mod-custom-input" placeholder="自定义修饰词" autocomplete="off" spellcheck="false" />
+          </span>
         </div>
 
         <div class="scan-results" id="scan-results-box">
@@ -1123,8 +1513,8 @@
           <span class="panel-badge" id="pool-stats-badge">已用 0 / 总计 0，剩余 0 字母</span>
         </div>
 
-        <!-- 字母池可视化 -->
-        <div class="letter-pool" id="letter-pool"></div>
+        <!-- 字母池可视化（点击剩余字母可筛选候选词） -->
+        <div class="letter-pool" id="letter-pool" title="点击未使用的字母可筛选包含该字母的候选词"></div>
 
         <!-- 锁定单词区 -->
         <div class="sub-section">
@@ -1142,16 +1532,23 @@
         <!-- 当前已拼组合区 -->
         <div class="sub-section">
           <div class="sub-section-row">
-            <span class="sub-label">当前已拼组合（点击胶囊可移除）：</span>
+            <span class="sub-label">当前已拼组合（支持拖拽调序，点击 × 移除）：</span>
+            <div class="quick-add-form">
+              <input type="text" id="quick-add-input" class="quick-add-input" placeholder="直接输入词回车加入" autocomplete="off" spellcheck="false" />
+              <button type="button" id="quick-add-btn" class="btn-sm">加入</button>
+            </div>
           </div>
           <div class="chip-list" id="selected-chips"></div>
+          <div class="alert-box alert-brick" id="invalid-words-box"></div>
           <div class="alert-box alert-forest" id="complete-banner">✓ 完美拆字完成！所有字母已全部用完。</div>
 
           <div class="action-bar">
-            <button type="button" id="undo-btn" class="btn-sm">撤销</button>
-            <button type="button" id="clear-btn" class="btn-sm">清空</button>
+            <button type="button" id="undo-btn" class="btn-sm" title="快捷键 Ctrl+Z">撤销</button>
+            <button type="button" id="redo-btn" class="btn-sm" title="快捷键 Ctrl+Shift+Z">重做</button>
+            <button type="button" id="clear-btn" class="btn-sm">清空已选</button>
             <button type="button" id="copy-phrase-btn" class="btn-sm">复制短语</button>
             <button type="button" id="fav-current-btn" class="btn-forest btn-sm">收藏组合</button>
+            <span class="kbd-tip">快捷键：/ 筛选 · Backspace 撤销 · L 锁定</span>
           </div>
         </div>
       </section>
@@ -1163,11 +1560,25 @@
           <span class="panel-badge" id="cand-count-badge">0 个匹配</span>
         </div>
 
+        <!-- 吸顶工作条：滚动浏览候选词时实时可见当前组合与剩余字母 -->
+        <div class="sticky-workbench" id="sticky-workbench">
+          <div class="sw-left">
+            <span class="sw-label">已拼:</span>
+            <span class="sw-phrase" id="sw-phrase">（无）</span>
+            <span class="sw-label" style="margin-left:6px;">剩余:</span>
+            <span class="sw-rem" id="sw-rem"></span>
+          </div>
+          <div class="sw-actions">
+            <button type="button" id="sw-undo-btn" class="btn-sm">撤销</button>
+          </div>
+        </div>
+
         <div class="cand-toolbar">
-          <input type="text" id="cand-search-input" class="cand-search" placeholder="筛选英文或中文释义..." autocomplete="off" />
+          <input type="text" id="cand-search-input" class="cand-search" placeholder="筛选英文或中文释义（回车直接加入首项；无精确词时自动推荐最接近词）..." autocomplete="off" />
           <select id="cand-sort-select" aria-label="排序方式">
             <option value="common" selected>常用度优先</option>
-            <option value="length">长度优先</option>
+            <option value="hero">核心意象词优先</option>
+            <option value="length">长度优先（分组）</option>
             <option value="alpha">字母顺序</option>
           </select>
           <select id="cand-minlen-select" aria-label="最短长度">
@@ -1176,9 +1587,22 @@
             <option value="4">最短 4 字母</option>
             <option value="5">最短 5 字母</option>
           </select>
+          <select id="allow-missing-select" aria-label="字母容差">
+            <option value="0" selected>精确匹配</option>
+            <option value="1">允许缺 1 字母</option>
+            <option value="2">允许缺 2 字母</option>
+          </select>
+          <label class="toggle-label">
+            <input type="checkbox" id="allow-single-toggle" checked />
+            <span>允许 a / I</span>
+          </label>
+          <label class="toggle-label">
+            <input type="checkbox" id="allow-orig-toggle" />
+            <span>允许保留原词</span>
+          </label>
           <label class="toggle-label">
             <input type="checkbox" id="hide-deadend-toggle" />
-            <span>隐藏当前词库死路</span>
+            <span>隐藏死路</span>
           </label>
           <label class="toggle-label">
             <input type="checkbox" id="exact-only-toggle" />
@@ -1186,6 +1610,21 @@
           </label>
           <button type="button" id="requery-btn" class="btn-sm">重新查询</button>
         </div>
+
+        <div class="theme-bar" id="theme-bar">
+          <span class="theme-label">主题氛围：</span>
+          <button type="button" class="theme-btn active" data-theme="all">全部</button>
+          <button type="button" class="theme-btn" data-theme="mystery">悬疑 / 暗黑</button>
+          <button type="button" class="theme-btn" data-theme="sacred">神圣 / 信念</button>
+          <button type="button" class="theme-btn" data-theme="emotion">情感 / 意志</button>
+          <button type="button" class="theme-btn" data-theme="persona">人物 / 身份</button>
+          <button type="button" class="theme-btn" data-theme="verb">动作（动词）</button>
+          <button type="button" class="theme-btn" data-theme="adj">修饰（形容词）</button>
+        </div>
+
+        <div class="patch-suggest-box" id="patch-suggest-box"></div>
+
+        <div class="rare-hint-bar" id="rare-hint-bar"></div>
 
         <div class="cand-meta-line" id="cand-meta-line">
           <span>请输入英文原文</span>
@@ -1232,7 +1671,15 @@
       <section class="panel">
         <div class="panel-header">
           <h2 class="panel-title">自动完整组合</h2>
-          <span class="panel-badge" id="solver-count-badge">0 组</span>
+          <div class="solver-header-right">
+            <select id="solver-style-select" class="solver-style-select" aria-label="推荐风格">
+              <option value="balanced" selected>自然平衡</option>
+              <option value="title">暗语 / 书名</option>
+              <option value="sentence">短句 / 宣言</option>
+              <option value="name">人名 / 化名</option>
+            </select>
+            <span class="panel-badge" id="solver-count-badge">0 组</span>
+          </div>
         </div>
         <div class="solver-list" id="solver-list">
           <div class="empty-state">请输入英文原文</div>
@@ -1321,7 +1768,8 @@
         spirit: '精神；幽灵', faith: '信仰；信念', oath: '誓言', vow: '誓约',
         sin: '罪孽', evil: '邪恶的', fate: '命运', luck: '运气',
         // 常用高频基础词与功能词
-        the: '这；那（定冠词）', and: '和；与', for: '为了；对于', are: '是（复数）',
+        a: 'art. 一；一个（不定冠词）', i: 'pron. 我（第一人称主格）',
+        the: 'art. 这；那（定冠词）', and: 'conj. 和；与', for: 'prep. 为了；对于', are: 'v. 是（复数）',
         but: '但是', not: '不；没有', you: '你；你们', all: '全部；所有',
         any: '任何', can: '能够；罐头', her: '她的', was: '是（过去式）',
         one: '一；一个', our: '我们的', out: '出去；在外', day: '天；白天',
@@ -1599,43 +2047,59 @@
       // =========================================================================
       // 3. 全局状态
       // =========================================================================
+      let nextItemId = 1;
       const state = {
         basePhrase: '',
         modifier: '',
-        lockedWords: [],
-        selectedWords: [],
+        modifierPos: 'prefix', // 'prefix' | 'suffix'
+        phraseItems: [],       // [{ id, word, locked, custom, invalid }]
         focusedWord: null,
-        sortBy: 'common',     // 'common' | 'length' | 'alpha'
+        sortBy: 'common',      // 'common' | 'hero' | 'length' | 'alpha'
         minLen: 3,
+        allowMissing: 0,       // 0 | 1 | 2（允许缺字母容差）
+        activeTheme: 'all',    // 'all' | 'mystery' | 'sacred' | 'emotion' | 'persona' | 'verb' | 'adj'
+        solverStyle: 'balanced', // 'balanced' | 'title' | 'sentence' | 'name'
+        allowSingleLetter: true,
+        allowOriginalWords: false,
         hideDeadEnd: false,
         exactOnly: false,
         searchFilter: '',
+        requiredLetters: [],   // 点击字母方块筛选的字母列表
         corpusTier: 40000,
         purifyMode: true,
         displayLimit: 90,
 
+        // 历史栈（统一撤销 / 重做）
+        historyPast: [],
+        historyFuture: [],
+
         // 词库数据
-        rawFreqEntries: [],   // [{ w, f }]
-        standardZhDict: {},   // word -> fullZh
-        importedZhMap: {},    // 本地导入附带中文
-        resolvedZhMap: {},    // 净化后缓存的中文简义
+        rawFreqEntries: [],    // [{ w, f }]
+        standardZhDict: {},    // word -> fullZh
+        importedZhMap: {},     // 本地导入附带中文
+        resolvedZhMap: {},     // 净化后缓存的中文简义
         filteredOutCount: 0,
         isCustomCorpus: false,
         corpusLabel: '内置核心词库',
-        dictMap: new Map(),   // word -> entry
-        dictList: [],         // entry[] 按 freq 降序
+        dictMap: new Map(),    // word -> entry
+        dictList: [],          // entry[] 按 freq 降序
 
         // 运行时计算结果
         lockValid: true,
         missingLettersMsg: '',
+        invalidWordsMsg: '',
         totalCounts: new Uint8Array(26),
         totalLen: 0,
         remainingCounts: new Uint8Array(26),
         remainingMask: 0,
         remainingLen: 0,
-        candidates: [],       // 当前匹配的候选词
-        deadEndMemo: new Map(),
-        solverResults: [],    // [{ words, score }]
+        candidates: [],        // [{ entry, zh, canComplete, isExact, missingCount, missingLetters }]
+        visibleFiltered: [],   // 当前筛选排序后的完整列表（供懒计算与回车加入首项）
+        rareLetters: [],       // [{ ch, count }]
+        solverResults: [],     // [{ words, score, nearMiss? }]
+        solverLoading: false,
+        activeJobId: 0,
+        pendingPatch: null,    // { word, missingLetters } 点击近似词后展示的反向补齐建议
 
         // 持久化用户数据
         favorites: [],
@@ -1827,41 +2291,141 @@
       }
 
       // =========================================================================
-      // 6. 重建活跃词库（交集净化）
+      // 6. 重建活跃词库（交集净化 + 单字母词白名单 + 词性推断）
       // =========================================================================
+      const POS_OVERRIDE = {
+        a: 1, an: 1, the: 1, one: 1, my: 1, his: 1, her: 1, our: 1, its: 1, your: 1, their: 1,
+        this: 1, that: 1, some: 1, any: 1, all: 1, no: 1,
+        i: 1, you: 1, he: 1, she: 1, we: 1, they: 1, who: 1,
+        of: 4, in: 4, on: 4, at: 4, to: 4, for: 4, from: 4, with: 4, by: 4, under: 4, after: 4,
+        and: 4, or: 4, but: 4, nor: 4, if: 4, as: 4,
+        not: 5, now: 5, never: 5, here: 5, yet: 5, too: 5
+      };
+
+      function inferPosRank(word, zh) {
+        if (POS_OVERRIDE[word] !== undefined) return POS_OVERRIDE[word];
+        const s = String(zh || '').trim().toLowerCase();
+        // 0: 动词, 1: 限定词/代词, 2: 形容词, 3: 名词, 4: 介词/连词, 5: 副词, 6: 其他
+        if (/^(vt\.|vi\.|v\.)/.test(s)) return 0;
+        if (/^(art\.|det\.|pron\.)/.test(s)) return 1;
+        if (/^(adj\.|a\.)/.test(s)) return 2;
+        if (/^(n\.)/.test(s)) return 3;
+        if (/^(prep\.|conj\.)/.test(s)) return 4;
+        if (/^(adv\.)/.test(s)) return 5;
+        if (s.includes('的；') || s.endsWith('的')) return 2;
+        return 3;
+      }
+
+      const THEME_BITS = {
+        mystery: 1,
+        sacred: 2,
+        emotion: 4,
+        persona: 8,
+        verb: 16,
+        adj: 32
+      };
+
+      const FUNC_WORD_SET = new Set([
+        'the', 'and', 'for', 'are', 'but', 'not', 'you', 'all', 'any', 'can',
+        'her', 'was', 'one', 'our', 'out', 'has', 'him', 'his', 'how', 'its',
+        'let', 'she', 'too', 'who', 'did', 'had', 'may', 'nor', 'off', 'per',
+        'via', 'yet', 'a', 'i', 'to', 'of', 'in', 'is', 'it', 'on', 'at',
+        'be', 'by', 'do', 'go', 'he', 'if', 'me', 'my', 'no', 'or', 'so',
+        'up', 'us', 'we', 'as', 'an', 'this', 'that', 'with', 'from', 'they',
+        'them', 'their', 'what', 'when', 'where', 'which', 'were', 'been', 'have'
+      ]);
+
+      function inferThemeMask(word, zh, pos) {
+        let mask = 0;
+        const s = String(zh || '');
+        if (/[杀血死罪谜暗影毒墓鬼幽凶案骗窃诡咒厄尸骨刃剑陷秘码伪]/.test(s)) mask |= THEME_BITS.mystery;
+        if (/[神圣誓信魂灵祭光祷天魔恶教殿修道善慈真理命运预兆]/.test(s)) mask |= THEME_BITS.sacred;
+        if (/[爱恨怒惧怕悲喜欲骄傲妒悔怨狂勇静默孤痛哀怜]/.test(s)) mask |= THEME_BITS.emotion;
+        if (/[人者师王主士客奴盗凶手证官牧僧鬼魔神子父女英雄领主]/.test(s)) mask |= THEME_BITS.persona;
+        if (pos === 0 || /(^|[；; ])(vt\.|vi\.|v\.)/.test(s)) mask |= THEME_BITS.verb;
+        if (pos === 2 || /(^|[；; ])(adj\.|a\.)/.test(s) || s.endsWith('的')) mask |= THEME_BITS.adj;
+        return mask;
+      }
+
+      function computeHeroScore(entry) {
+        const isFunc = FUNC_WORD_SET.has(entry.word);
+        if (isFunc) return -100 + Math.log10(entry.freq + 10);
+        const zipf = Math.log10(entry.freq + 10);
+        // 5-9 字母实词最有“核心意象词”质感
+        let lenScore = 0;
+        if (entry.len >= 5 && entry.len <= 9) lenScore = 22 + (entry.len - 4) * 3;
+        else if (entry.len === 4) lenScore = 10;
+        else if (entry.len > 9) lenScore = 24;
+        else lenScore = -8;
+        const themeBonus = (entry.themeMask & (THEME_BITS.mystery | THEME_BITS.sacred | THEME_BITS.emotion)) ? 10 : 0;
+        return Math.round(zipf * 10 + lenScore + themeBonus);
+      }
+
+      function decorateEntry(entry, zh) {
+        entry.pos = inferPosRank(entry.word, zh);
+        entry.themeMask = inferThemeMask(entry.word, zh, entry.pos);
+        entry.heroScore = computeHeroScore(entry);
+        return entry;
+      }
+
+      function isSingleAllowed(w) {
+        return w === 'a' || w === 'i';
+      }
+
       function rebuildDictionary() {
         const map = new Map();
         const resolved = {};
         const limit = state.isCustomCorpus ? state.rawFreqEntries.length : state.corpusTier;
         const count = Math.min(state.rawFreqEntries.length, limit);
+        const hasFullCorpus = state.rawFreqEntries.length > 5000;
         const hasStdDict = Object.keys(state.standardZhDict).length > 1000 || Object.keys(state.importedZhMap).length > 1000;
         let filteredOut = 0;
 
         for (let i = 0; i < count; i++) {
           const item = state.rawFreqEntries[i];
           const w = item.w;
-          if (!w || w.length < 2 || map.has(w)) continue;
+          if (!w || (!isSingleAllowed(w) && w.length < 2) || map.has(w)) continue;
 
           const direct = lookupBaseDict(w);
           const inflect = direct ? null : resolveInflection(w);
           const finalZh = direct || inflect;
 
-          if (state.purifyMode && hasStdDict && !finalZh) {
+          if (state.purifyMode && hasStdDict && !finalZh && !isSingleAllowed(w)) {
             filteredOut++;
             continue;
           }
 
           if (finalZh) resolved[w] = finalZh;
-          map.set(w, createEntry(w, item.f));
+          map.set(w, decorateEntry(createEntry(w, item.f), finalZh));
         }
 
-        // 合并内置核心词表，确保 0ms 可用且核心推理词永不缺失
-        const builtinKeys = Object.keys(BUILTIN_DICT);
-        for (let i = 0; i < builtinKeys.length; i++) {
-          const w = builtinKeys[i];
+        // 确保单字母词 a / i 始终存在于词典中（受“允许 a / I”开关控制是否参与匹配）
+        ['a', 'i'].forEach((w) => {
           if (!resolved[w]) resolved[w] = BUILTIN_DICT[w];
           if (!map.has(w)) {
-            map.set(w, createEntry(w, Math.max(80, 1500 - i * 3)));
+            map.set(w, decorateEntry(createEntry(w, 80000), resolved[w]));
+          }
+        });
+
+        // 仅在尚未加载完整语料（离线/启动 0ms）时，才把整个 BUILTIN_DICT 并入活跃词库；
+        // 完整语料加载后，BUILTIN_DICT 仅用于补充中文释义，避免 luff/tun/sot 等生僻词绕过净化。
+        if (!hasFullCorpus) {
+          const builtinKeys = Object.keys(BUILTIN_DICT);
+          for (let i = 0; i < builtinKeys.length; i++) {
+            const w = builtinKeys[i];
+            if (!resolved[w]) resolved[w] = BUILTIN_DICT[w];
+            if (!map.has(w)) {
+              map.set(w, decorateEntry(createEntry(w, Math.max(80, 1500 - i * 3)), resolved[w]));
+            }
+          }
+        } else {
+          const builtinKeys = Object.keys(BUILTIN_DICT);
+          for (let i = 0; i < builtinKeys.length; i++) {
+            const w = builtinKeys[i];
+            if (map.has(w) && !resolved[w]) {
+              resolved[w] = BUILTIN_DICT[w];
+              decorateEntry(map.get(w), resolved[w]);
+            }
           }
         }
 
@@ -1869,6 +2433,7 @@
         state.filteredOutCount = filteredOut;
         state.dictMap = map;
         state.dictList = Array.from(map.values()).sort((a, b) => b.freq - a.freq);
+        syncSolverDictionary();
         updateStatusUI();
       }
 
@@ -1924,7 +2489,7 @@
           if (!line) continue;
           const parts = line.split(/\s+/);
           const w = (parts[0] || '').toLowerCase();
-          if (!/^[a-z]{2,20}$/.test(w) || seen.has(w)) continue;
+          if (!(w === 'a' || w === 'i' || /^[a-z]{2,20}$/.test(w)) || seen.has(w)) continue;
           seen.add(w);
           const f = parseInt(parts[1], 10) || Math.max(1, 50000 - i);
           entries.push({ w, f });
@@ -2052,13 +2617,637 @@
       }
 
       // =========================================================================
-      // 8. 死路检测（记忆化 DFS）与自动完整组合求解器
+      // 8. 统一求解引擎（最稀有字母锚点 + 3 态死路 + 可复用 Memo + Web Worker）
       // =========================================================================
-      function getActiveSourceString() {
-        if (!cleanLetters(state.basePhrase)) return '';
-        return state.modifier ? `${state.modifier} ${state.basePhrase}` : state.basePhrase;
+      function createSolverEngine() {
+        const FUNCTION_WORDS = new Set([
+          'the', 'and', 'for', 'are', 'but', 'not', 'you', 'all', 'any', 'can',
+          'her', 'was', 'one', 'our', 'out', 'has', 'him', 'his', 'how', 'its',
+          'let', 'she', 'too', 'who', 'did', 'had', 'may', 'nor', 'off', 'per',
+          'via', 'yet', 'a', 'i', 'to', 'of', 'in', 'is', 'it', 'on', 'at',
+          'be', 'by', 'do', 'go', 'he', 'if', 'me', 'my', 'no', 'or', 'so',
+          'up', 'us', 'we', 'as', 'an'
+        ]);
+
+        let dictList = [];
+        let dictMap = new Map();
+        let solvableMemo = new Map();
+        let currentMemoContext = '';
+
+        function countsToKey(counts) {
+          let out = '';
+          for (let i = 0; i < 26; i++) {
+            const c = counts[i];
+            if (c > 0) out += String.fromCharCode(97 + i).repeat(c);
+          }
+          return out;
+        }
+
+        function canSubtract(poolCounts, poolMask, entry) {
+          if ((entry.mask & ~poolMask) !== 0) return false;
+          const wc = entry.counts;
+          for (let i = 0; i < 26; i++) {
+            if (wc[i] > poolCounts[i]) return false;
+          }
+          return true;
+        }
+
+        function subtractCounts(poolCounts, entry) {
+          const next = new Uint8Array(26);
+          const wc = entry.counts;
+          let mask = 0;
+          let len = 0;
+          for (let i = 0; i < 26; i++) {
+            const v = poolCounts[i] - wc[i];
+            next[i] = v;
+            if (v > 0) {
+              mask |= (1 << i);
+              len += v;
+            }
+          }
+          return { counts: next, mask, len };
+        }
+
+        function analyzeRaw(w) {
+          const counts = new Uint8Array(26);
+          let mask = 0;
+          let len = 0;
+          for (let i = 0; i < w.length; i++) {
+            const c = w.charCodeAt(i) - 97;
+            if (c >= 0 && c < 26) {
+              counts[c]++;
+              mask |= (1 << c);
+              len++;
+            }
+          }
+          return { counts, mask, len };
+        }
+
+        function setDict(rawEntries) {
+          dictList = [];
+          dictMap = new Map();
+          solvableMemo.clear();
+          currentMemoContext = '';
+          for (let i = 0; i < rawEntries.length; i++) {
+            const item = rawEntries[i];
+            const info = analyzeRaw(item.w);
+            const entry = {
+              word: item.w,
+              freq: item.f,
+              pos: item.p !== undefined ? item.p : 3,
+              len: info.len,
+              mask: info.mask,
+              counts: info.counts
+            };
+            dictList.push(entry);
+            dictMap.set(item.w, entry);
+          }
+          dictList.sort((a, b) => b.freq - a.freq);
+        }
+
+        function clearMemo() {
+          solvableMemo.clear();
+          currentMemoContext = '';
+        }
+
+        function ensureMemoContext(ctx) {
+          if (ctx !== currentMemoContext) {
+            solvableMemo.clear();
+            currentMemoContext = ctx;
+          }
+        }
+
+        function isRemainderTooSmall(remCounts, remLen, minLen, allowSingle) {
+          if (remLen === 0) return false;
+          if (remLen >= minLen) return false;
+          if (allowSingle && remLen === 1 && (remCounts[0] === 1 || remCounts[8] === 1)) return false;
+          return true;
+        }
+
+        function buildSubPool(poolCounts, poolMask, poolLen, minLen, allowSingle, excludeSet) {
+          const subWords = [];
+          const byLetter = Array.from({ length: 26 }, () => []);
+          for (let i = 0; i < dictList.length; i++) {
+            const e = dictList[i];
+            if (e.len > poolLen) continue;
+            if (e.len < minLen) {
+              if (!(allowSingle && (e.word === 'a' || e.word === 'i'))) continue;
+            }
+            if (excludeSet && excludeSet.has(e.word)) continue;
+            if (canSubtract(poolCounts, poolMask, e)) {
+              subWords.push(e);
+              const m = e.mask;
+              for (let c = 0; c < 26; c++) {
+                if ((m & (1 << c)) !== 0) byLetter[c].push(e);
+              }
+            }
+          }
+          return { subWords, byLetter };
+        }
+
+        function pickPivot(counts, byLetter) {
+          let best = -1;
+          let bestN = Infinity;
+          for (let c = 0; c < 26; c++) {
+            if (counts[c] > 0) {
+              const n = byLetter[c].length;
+              if (n < bestN) {
+                bestN = n;
+                best = c;
+                if (n === 0) return best;
+              }
+            }
+          }
+          return best;
+        }
+
+        // 三态完备检测：返回 true（确定可完成）/ false（确定死路）/ null（超出步数或深度预算，不污染 memo）
+        function canComplete(counts, mask, len, byLetter, minLen, allowSingle, budget, depthLeft) {
+          if (len === 0) return true;
+          if (isRemainderTooSmall(counts, len, minLen, allowSingle)) return false;
+
+          const key = countsToKey(counts);
+          if (solvableMemo.has(key)) return solvableMemo.get(key);
+          if (depthLeft <= 0 || budget.steps <= 0) return null;
+
+          budget.steps--;
+          const pivot = pickPivot(counts, byLetter);
+          if (pivot < 0) {
+            solvableMemo.set(key, false);
+            return false;
+          }
+          const list = byLetter[pivot];
+          if (!list || list.length === 0) {
+            solvableMemo.set(key, false);
+            return false;
+          }
+
+          let sawUnknown = false;
+          for (let i = 0; i < list.length; i++) {
+            const e = list[i];
+            if (e.len > len) continue;
+            if (!canSubtract(counts, mask, e)) continue;
+            const nx = subtractCounts(counts, e);
+            if (nx.len === 0) {
+              solvableMemo.set(key, true);
+              return true;
+            }
+            if (isRemainderTooSmall(nx.counts, nx.len, minLen, allowSingle)) continue;
+            const r = canComplete(nx.counts, nx.mask, nx.len, byLetter, minLen, allowSingle, budget, depthLeft - 1);
+            if (r === true) {
+              solvableMemo.set(key, true);
+              return true;
+            }
+            if (r === null) sawUnknown = true;
+            if (budget.steps <= 0) {
+              sawUnknown = true;
+              break;
+            }
+          }
+
+          if (!sawUnknown) {
+            solvableMemo.set(key, false);
+            return false;
+          }
+          return null;
+        }
+
+        function orderPhraseByPos(entries) {
+          return [...entries]
+            .sort((a, b) => a.pos - b.pos || b.len - a.len || a.word.localeCompare(b.word))
+            .map((e) => e.word);
+        }
+
+        function scoreCombo(entries, totalLen, style) {
+          let weightSum = 0;
+          let zipfSum = 0;
+          let funcCount = 0;
+          let verbCount = 0;
+          for (let i = 0; i < entries.length; i++) {
+            const e = entries[i];
+            const isFunc = FUNCTION_WORDS.has(e.word);
+            if (isFunc) funcCount++;
+            if (e.pos === 0) verbCount++;
+            const w = isFunc ? (style === 'sentence' ? 0.65 : 0.35) : 1.0;
+            weightSum += w;
+            zipfSum += Math.log10(e.freq + 10) * w;
+          }
+          const weightedZipf = weightSum > 0 ? (zipfSum / weightSum) : 1;
+          const avgLen = totalLen / entries.length;
+          const funcRatio = funcCount / entries.length;
+          let raw = weightedZipf * 14 + avgLen * 3.5 - funcRatio * 18 - (entries.length - 1) * 9;
+
+          if (style === 'title') {
+            // 暗语/书名：偏 2-3 个长实词，重罚功能词
+            raw += avgLen * 2.5 - funcRatio * 20;
+            if (entries.length >= 2 && entries.length <= 3) raw += 8;
+          } else if (style === 'sentence') {
+            // 短句/宣言：鼓励动词和自然功能词连接
+            if (verbCount > 0) raw += 12;
+            raw += funcRatio * 10;
+          } else if (style === 'name') {
+            // 人名/化名：强烈偏好 2 词、无功能词
+            if (entries.length === 2) raw += 20;
+            else raw -= 16;
+            raw -= funcCount * 18;
+          }
+          return Math.round(raw);
+        }
+
+        function checkCandidates(req) {
+          const poolCounts = new Uint8Array(req.poolCounts);
+          const poolMask = req.poolMask;
+          const poolLen = req.poolLen;
+          const minLen = req.minLen;
+          const allowSingle = !!req.allowSingle;
+          const excludeSet = req.excludeWords && req.excludeWords.length ? new Set(req.excludeWords) : null;
+          ensureMemoContext(req.memoCtx || '');
+
+          const { byLetter } = buildSubPool(poolCounts, poolMask, poolLen, minLen, allowSingle, excludeSet);
+          const maxDepth = Math.min(8, Math.ceil(poolLen / Math.max(2, minLen)) + 1);
+          const out = {};
+          const words = req.checkWords || [];
+
+          for (let i = 0; i < words.length; i++) {
+            const w = words[i];
+            const e = dictMap.get(w);
+            if (!e) continue;
+            if (e.len === poolLen) {
+              out[w] = true;
+              continue;
+            }
+            const nx = subtractCounts(poolCounts, e);
+            if (isRemainderTooSmall(nx.counts, nx.len, minLen, allowSingle)) {
+              out[w] = false;
+            } else {
+              out[w] = canComplete(nx.counts, nx.mask, nx.len, byLetter, minLen, allowSingle, { steps: 2600 }, maxDepth - 1);
+            }
+          }
+          return out;
+        }
+
+        function runExactSolve(poolCounts, poolMask, poolLen, minLen, allowSingle, excludeSet, origSig, maxResults, budgetSteps, style) {
+          if (poolLen === 0) return { results: [], totalFound: 0 };
+          const { subWords, byLetter } = buildSubPool(poolCounts, poolMask, poolLen, minLen, allowSingle, excludeSet);
+          if (subWords.length === 0) return { results: [], totalFound: 0 };
+
+          const maxDepth = style === 'name'
+            ? 2
+            : Math.min(7, Math.ceil(poolLen / Math.max(2, minLen)) + 1);
+          const targetPoolSize = maxResults * 8;
+          const rawResults = [];
+          const seenCombos = new Set();
+          const budget = { steps: budgetSteps || 30000 };
+
+          function dfs(counts, mask, len, path) {
+            if (rawResults.length >= targetPoolSize || budget.steps <= 0) return;
+            if (len === 0) {
+              const sig = path.map((e) => e.word).sort().join(' ');
+              if (sig !== origSig && !seenCombos.has(sig)) {
+                seenCombos.add(sig);
+                const ordered = orderPhraseByPos(path);
+                let anchor = path[0].word;
+                for (let k = 1; k < path.length; k++) {
+                  if (path[k].len > anchor.length) anchor = path[k].word;
+                }
+                rawResults.push({
+                  words: ordered,
+                  score: scoreCombo(path, poolLen, style),
+                  anchor,
+                  first: ordered[0]
+                });
+              }
+              return;
+            }
+            if (path.length >= maxDepth) return;
+            if (isRemainderTooSmall(counts, len, minLen, allowSingle)) return;
+
+            const key = countsToKey(counts);
+            if (solvableMemo.get(key) === false) return;
+
+            budget.steps--;
+            const pivot = pickPivot(counts, byLetter);
+            if (pivot < 0) return;
+            const list = byLetter[pivot];
+            if (!list || list.length === 0) return;
+
+            const branchLimit = Math.min(list.length, path.length === 0 ? 140 : 85);
+            for (let i = 0; i < branchLimit; i++) {
+              const e = list[i];
+              if (e.len > len) continue;
+              if (!canSubtract(counts, mask, e)) continue;
+              const nx = subtractCounts(counts, e);
+              if (isRemainderTooSmall(nx.counts, nx.len, minLen, allowSingle)) continue;
+              path.push(e);
+              dfs(nx.counts, nx.mask, nx.len, path);
+              path.pop();
+              if (rawResults.length >= targetPoolSize || budget.steps <= 0) return;
+            }
+          }
+
+          dfs(poolCounts, poolMask, poolLen, []);
+          rawResults.sort((a, b) => b.score - a.score);
+
+          // 多样性约束：同一最长锚点词最多出现 3 次，同一首词最多出现 4 次
+          const diverse = [];
+          const overflow = [];
+          const anchorCnt = {};
+          const firstCnt = {};
+          for (let i = 0; i < rawResults.length; i++) {
+            const r = rawResults[i];
+            const ac = anchorCnt[r.anchor] || 0;
+            const fc = firstCnt[r.first] || 0;
+            if (ac < 3 && fc < 4) {
+              anchorCnt[r.anchor] = ac + 1;
+              firstCnt[r.first] = fc + 1;
+              diverse.push({ words: r.words, score: r.score });
+              if (diverse.length >= maxResults) break;
+            } else {
+              overflow.push({ words: r.words, score: r.score });
+            }
+          }
+          for (let i = 0; i < overflow.length && diverse.length < maxResults; i++) {
+            diverse.push(overflow[i]);
+          }
+          return { results: diverse, totalFound: rawResults.length };
+        }
+
+        function solve(req) {
+          const poolCounts = new Uint8Array(req.poolCounts);
+          const poolMask = req.poolMask;
+          const poolLen = req.poolLen;
+          const minLen = req.minLen;
+          const allowSingle = !!req.allowSingle;
+          const maxResults = req.maxResults || 20;
+          const origSig = req.origSig || '';
+          const style = req.style || 'balanced';
+          const excludeSet = req.excludeWords && req.excludeWords.length ? new Set(req.excludeWords) : null;
+          ensureMemoContext(req.memoCtx || '');
+
+          const exact = runExactSolve(
+            poolCounts, poolMask, poolLen, minLen, allowSingle,
+            excludeSet, origSig, maxResults, req.budgetSteps || 30000, style
+          );
+
+          // 残局容错（±1 字母兜底）：严格解不足 3 组时，自动搜索“多出 1 字母”或“只缺 1 字母”的近似组合
+          if (exact.results.length < 3 && !req.noFallback && poolLen >= minLen) {
+            const near = [];
+            const seenNear = new Set(exact.results.map((r) => [...r.words].sort().join(' ')));
+
+            // 1. 多出 1 字母（去掉 1 个现有字母后可完全拼完）
+            if (poolLen - 1 >= minLen) {
+              for (let c = 0; c < 26 && near.length < 10; c++) {
+                if (poolCounts[c] === 0) continue;
+                const nextCounts = new Uint8Array(poolCounts);
+                nextCounts[c]--;
+                let nextMask = poolMask;
+                if (nextCounts[c] === 0) nextMask &= ~(1 << c);
+                const sub = runExactSolve(
+                  nextCounts, nextMask, poolLen - 1, minLen, allowSingle,
+                  excludeSet, origSig, 3, 2800, style
+                );
+                const ch = String.fromCharCode(97 + c);
+                for (let k = 0; k < sub.results.length; k++) {
+                  const r = sub.results[k];
+                  const sig = [...r.words].sort().join(' ');
+                  if (!seenNear.has(sig)) {
+                    seenNear.add(sig);
+                    near.push({ ...r, nearMiss: { type: 'extra', letter: ch } });
+                  }
+                }
+              }
+            }
+
+            // 2. 缺 1 字母（补上 1 个高频字母后可完全拼完）
+            if (near.length < 6) {
+              const probeLetters = ['e', 'a', 's', 'r', 't', 'i', 'n', 'o', 'd', 'l'];
+              for (let i = 0; i < probeLetters.length && near.length < 12; i++) {
+                const ch = probeLetters[i];
+                const c = ch.charCodeAt(0) - 97;
+                const nextCounts = new Uint8Array(poolCounts);
+                nextCounts[c]++;
+                const nextMask = poolMask | (1 << c);
+                const sub = runExactSolve(
+                  nextCounts, nextMask, poolLen + 1, minLen, allowSingle,
+                  excludeSet, origSig, 2, 2400, style
+                );
+                for (let k = 0; k < sub.results.length; k++) {
+                  const r = sub.results[k];
+                  const sig = [...r.words].sort().join(' ');
+                  if (!seenNear.has(sig)) {
+                    seenNear.add(sig);
+                    near.push({ ...r, nearMiss: { type: 'missing', letter: ch } });
+                  }
+                }
+              }
+            }
+
+            near.sort((a, b) => b.score - a.score);
+            return {
+              results: [...exact.results, ...near.slice(0, Math.max(8, maxResults - exact.results.length))],
+              totalFound: exact.totalFound
+            };
+          }
+
+          return exact;
+        }
+
+        return { setDict, clearMemo, checkCandidates, solve };
       }
 
+      // 初始化内联 Web Worker（失败时无缝退化到主线程异步调度）
+      const fallbackEngine = createSolverEngine();
+      let solverWorker = null;
+      const workerCallbacks = new Map();
+      let workerReqSeq = 1;
+
+      function initSolverWorker() {
+        try {
+          const workerCode = `
+            const engine = (${createSolverEngine.toString()})();
+            self.onmessage = function(ev) {
+              const msg = ev.data || {};
+              if (msg.type === 'SET_DICT') {
+                engine.setDict(msg.entries || []);
+                return;
+              }
+              if (msg.type === 'CLEAR_MEMO') {
+                engine.clearMemo();
+                return;
+              }
+              if (msg.type === 'SOLVE_AND_CHECK') {
+                const deadEndMap = msg.checkWords && msg.checkWords.length
+                  ? engine.checkCandidates(msg)
+                  : {};
+                const solved = msg.runSolve ? engine.solve(msg) : null;
+                self.postMessage({ reqId: msg.reqId, deadEndMap, solved });
+                return;
+              }
+              if (msg.type === 'SCAN_MOD') {
+                const solved = engine.solve(msg);
+                self.postMessage({ reqId: msg.reqId, solved });
+              }
+            };
+          `;
+          const blob = new Blob([workerCode], { type: 'application/javascript' });
+          const url = URL.createObjectURL(blob);
+          solverWorker = new Worker(url);
+          URL.revokeObjectURL(url);
+          solverWorker.onmessage = (ev) => {
+            const data = ev.data || {};
+            const cb = workerCallbacks.get(data.reqId);
+            if (cb) {
+              workerCallbacks.delete(data.reqId);
+              cb(data);
+            }
+          };
+          solverWorker.onerror = () => {
+            solverWorker = null;
+          };
+        } catch (_) {
+          solverWorker = null;
+        }
+      }
+
+      function syncSolverDictionary() {
+        const compact = state.dictList.map((e) => ({ w: e.word, f: e.freq, p: e.pos !== undefined ? e.pos : 3 }));
+        fallbackEngine.setDict(compact);
+        if (solverWorker) {
+          solverWorker.postMessage({ type: 'SET_DICT', entries: compact });
+        }
+      }
+
+      function clearSolverMemo() {
+        fallbackEngine.clearMemo();
+        if (solverWorker) {
+          solverWorker.postMessage({ type: 'CLEAR_MEMO' });
+        }
+      }
+
+      function runSolverTask(payload) {
+        return new Promise((resolve) => {
+          if (solverWorker) {
+            const reqId = workerReqSeq++;
+            workerCallbacks.set(reqId, resolve);
+            solverWorker.postMessage({ ...payload, reqId });
+          } else {
+            setTimeout(() => {
+              if (payload.type === 'SCAN_MOD') {
+                resolve({ solved: fallbackEngine.solve(payload) });
+              } else {
+                const deadEndMap = payload.checkWords && payload.checkWords.length
+                  ? fallbackEngine.checkCandidates(payload)
+                  : {};
+                const solved = payload.runSolve ? fallbackEngine.solve(payload) : null;
+                resolve({ deadEndMap, solved });
+              }
+            }, 0);
+          }
+        });
+      }
+
+      // =========================================================================
+      // 8.5 历史栈（统一撤销 / 重做）与短语辅助函数
+      // =========================================================================
+      function clonePhraseItems(items) {
+        return items.map((it) => ({
+          id: it.id,
+          word: it.word,
+          locked: !!it.locked,
+          custom: !!it.custom,
+          invalid: false
+        }));
+      }
+
+      function captureSnapshot() {
+        return {
+          basePhrase: state.basePhrase,
+          modifier: state.modifier,
+          modifierPos: state.modifierPos,
+          phraseItems: clonePhraseItems(state.phraseItems)
+        };
+      }
+
+      function pushHistory() {
+        state.historyPast.push(captureSnapshot());
+        if (state.historyPast.length > 50) state.historyPast.shift();
+        state.historyFuture = [];
+      }
+
+      function restoreSnapshot(snap) {
+        state.basePhrase = snap.basePhrase;
+        state.modifier = snap.modifier;
+        state.modifierPos = snap.modifierPos || 'prefix';
+        state.phraseItems = clonePhraseItems(snap.phraseItems);
+        syncSourceControlsFromState();
+        recomputeAll({ resetLimit: false });
+        renderFocusWordPanel();
+      }
+
+      function undoAction() {
+        if (state.historyPast.length === 0) return;
+        state.historyFuture.push(captureSnapshot());
+        const prev = state.historyPast.pop();
+        restoreSnapshot(prev);
+      }
+
+      function redoAction() {
+        if (state.historyFuture.length === 0) return;
+        state.historyPast.push(captureSnapshot());
+        const next = state.historyFuture.pop();
+        restoreSnapshot(next);
+      }
+
+      function syncSourceControlsFromState() {
+        const srcInput = document.getElementById('source-input');
+        if (srcInput && srcInput.value !== state.basePhrase) srcInput.value = state.basePhrase;
+        const posSel = document.getElementById('mod-pos-select');
+        if (posSel) posSel.value = state.modifierPos;
+        let matchedPreset = false;
+        document.querySelectorAll('.mod-btn').forEach((b) => {
+          const isMatch = (b.getAttribute('data-mod') || '') === state.modifier;
+          b.classList.toggle('active', isMatch);
+          if (isMatch) matchedPreset = true;
+        });
+        const customMod = document.getElementById('custom-mod-input');
+        if (customMod) customMod.value = matchedPreset ? '' : state.modifier;
+      }
+
+      function getLockedItems() {
+        return state.phraseItems.filter((it) => it.locked);
+      }
+
+      function isWordLocked(word) {
+        return state.phraseItems.some((it) => it.locked && it.word === word);
+      }
+
+      function getActiveSourceString() {
+        if (!cleanLetters(state.basePhrase)) return '';
+        const mod = (state.modifier || '').trim();
+        if (!mod) return state.basePhrase;
+        return state.modifierPos === 'suffix'
+          ? `${state.basePhrase} ${mod}`
+          : `${mod} ${state.basePhrase}`;
+      }
+
+      function getOriginalWordSet() {
+        const raw = getActiveSourceString().toLowerCase().split(/[^a-z]+/).filter(Boolean);
+        return raw.filter((w) => w.length >= 2);
+      }
+
+      function getOriginalMultisetSig() {
+        const raw = getActiveSourceString().toLowerCase().split(/[^a-z]+/).filter(Boolean);
+        return raw.sort().join(' ');
+      }
+
+      function getSolverMemoContext() {
+        const excl = state.allowOriginalWords ? '' : getOriginalWordSet().sort().join(',');
+        return `${state.minLen}|${state.allowSingleLetter ? 1 : 0}|${excl}`;
+      }
+
+      // =========================================================================
+      // 9. 主刷新流水线（同步构建字母池与候选 + 异步 Worker 懒计算死路与求解）
+      // =========================================================================
       function computePoolAndLocks() {
         const total = analyzeWord(getActiveSourceString());
         state.totalCounts = total.counts;
@@ -2067,202 +3256,324 @@
         const rem = new Uint8Array(total.counts);
         let remLen = total.len;
         let lockValid = true;
-        const missing = new Uint8Array(26);
+        const missingLock = new Uint8Array(26);
+        const invalidManual = [];
 
-        // 扣除锁定词
-        for (let i = 0; i < state.lockedWords.length; i++) {
-          const w = cleanLetters(state.lockedWords[i]);
-          for (let j = 0; j < w.length; j++) {
-            const c = w.charCodeAt(j) - 97;
-            if (rem[c] > 0) {
-              rem[c]--;
-              remLen--;
-            } else {
-              missing[c]++;
-              lockValid = false;
+        // 1. 先扣除锁定词
+        for (let i = 0; i < state.phraseItems.length; i++) {
+          const item = state.phraseItems[i];
+          if (!item.locked) continue;
+          const w = cleanLetters(item.word);
+          let ok = true;
+          const need = new Uint8Array(26);
+          for (let j = 0; j < w.length; j++) need[w.charCodeAt(j) - 97]++;
+          for (let c = 0; c < 26; c++) {
+            if (need[c] > rem[c]) {
+              missingLock[c] += (need[c] - rem[c]);
+              ok = false;
             }
+          }
+          if (ok) {
+            for (let c = 0; c < 26; c++) {
+              rem[c] -= need[c];
+              remLen -= need[c];
+            }
+            item.invalid = false;
+          } else {
+            item.invalid = true;
+            lockValid = false;
           }
         }
 
         if (!lockValid) {
           const parts = [];
           for (let i = 0; i < 26; i++) {
-            if (missing[i] > 0) {
-              parts.push(`${String.fromCharCode(65 + i)}×${missing[i]}`);
-            }
+            if (missingLock[i] > 0) parts.push(`${String.fromCharCode(65 + i)}×${missingLock[i]}`);
           }
-          state.missingLettersMsg = `当前原文缺少锁定词所需字母：${parts.join('、')}（可尝试添加上方修饰词补充字母）`;
+          state.missingLettersMsg = `当前原文缺少锁定词所需字母：${parts.join('、')}（可尝试添加修饰词或取消锁定）`;
         } else {
           state.missingLettersMsg = '';
         }
 
-        // 扣除已选词（若当前字母不足则自动丢弃多余已选词）
-        const validSelected = [];
-        for (let i = 0; i < state.selectedWords.length; i++) {
-          const w = state.selectedWords[i];
-          const entry = state.dictMap.get(w) || createEntry(w, 1);
+        // 2. 再按顺序扣除普通已选词（放不下的保留并标红，不再静默丢弃）
+        for (let i = 0; i < state.phraseItems.length; i++) {
+          const item = state.phraseItems[i];
+          if (item.locked) continue;
+          const entry = state.dictMap.get(item.word) || createEntry(item.word, 1);
           const rMask = countsToMask(rem);
           if (lockValid && canSubtract(rem, rMask, entry)) {
             const next = subtractCounts(rem, entry);
             rem.set(next.counts);
             remLen = next.len;
-            validSelected.push(w);
+            item.invalid = false;
+          } else {
+            item.invalid = true;
+            invalidManual.push(item.word);
           }
         }
-        state.selectedWords = validSelected;
+
+        state.invalidWordsMsg = invalidManual.length > 0
+          ? `以下已选词超出当前字母池（已标红保留，未自动删除）：${invalidManual.join('、')}`
+          : '';
+
         state.lockValid = lockValid;
         state.remainingCounts = rem;
         state.remainingMask = countsToMask(rem);
         state.remainingLen = remLen;
+
+        // 清理已耗尽的字母筛选条件
+        state.requiredLetters = state.requiredLetters.filter((ch) => {
+          const idx = ch.charCodeAt(0) - 97;
+          return idx >= 0 && idx < 26 && rem[idx] > 0;
+        });
       }
 
-      // 构建适用于当前剩余字母池的子词典（加速死路检测与自动求解）
-      function buildSubPoolWords(poolCounts, poolMask, poolLen, minLen) {
-        const res = [];
+      function diffWordAgainstPool(poolCounts, entry, maxMissing) {
+        let missingCount = 0;
+        const missingLetters = [];
+        const wc = entry.counts;
+        for (let i = 0; i < 26; i++) {
+          const diff = wc[i] - poolCounts[i];
+          if (diff > 0) {
+            missingCount += diff;
+            if (missingCount > maxMissing) return null;
+            const ch = String.fromCharCode(97 + i);
+            for (let k = 0; k < diff; k++) missingLetters.push(ch);
+          }
+        }
+        return { missingCount, missingLetters };
+      }
+
+      const PATCH_MODIFIER_POOL = [
+        'a', 'an', 'the', 'in', 'on', 'of', 'to', 'my', 'no', 'so', 'is', 'it',
+        'by', 'at', 'up', 'as', 'or', 'we', 'he', 'mr', 'dr', 'st', 'jr',
+        'one', 'old', 'our', 'his', 'her', 'new', 'red', 'man', 'all', 'for',
+        'and', 'not', 'was', 'are', 'who', 'out', 'two', 'now', 'own', 'sin',
+        'is a', 'to a', 'of a', 'in a', 'on a', 'by a', 'my own', 'of mine', 'in the', 'of the'
+      ];
+
+      function suggestModifiersForMissing(missingLetters) {
+        const need = new Uint8Array(26);
+        for (let i = 0; i < missingLetters.length; i++) {
+          need[missingLetters[i].charCodeAt(0) - 97]++;
+        }
+        const needLen = missingLetters.length;
+        const matches = [];
+
+        for (let i = 0; i < PATCH_MODIFIER_POOL.length; i++) {
+          const mod = PATCH_MODIFIER_POOL[i];
+          const info = analyzeWord(mod);
+          let ok = true;
+          for (let c = 0; c < 26; c++) {
+            if (need[c] > info.counts[c]) { ok = false; break; }
+          }
+          if (ok) {
+            matches.push({ mod, extra: info.len - needLen, len: info.len });
+          }
+        }
+        matches.sort((a, b) => a.extra - b.extra || a.len - b.len);
+
+        // 词形微调提示
+        const sortedNeed = [...missingLetters].sort().join('');
+        const tips = [];
+        if (sortedNeed === 's') tips.push('把原文某个名词改复数或动词改三单（+s）');
+        else if (sortedNeed === 'd' || sortedNeed === 'de') tips.push('把原文某个动词改为过去式/分词（+d / +ed）');
+        else if (sortedNeed === 'er' || sortedNeed === 'r') tips.push('把原文某形容词改比较级或动词改施动者（+r / +er）');
+        else if (sortedNeed === 'gin') tips.push('把原文某个动词改为进行时（+ing）');
+        else if (needLen === 1) tips.push(`若为人名/化名，也可补中间名首字母「${missingLetters[0].toUpperCase()}.」`);
+
+        return { modifiers: matches.slice(0, 8), tips };
+      }
+
+      function buildSubPoolWords(poolCounts, poolMask, poolLen, minLen, allowSingle, maxMissing) {
+        const exactList = [];
+        const nearList = [];
         const list = state.dictList;
+        const tol = maxMissing || 0;
+
         for (let i = 0; i < list.length; i++) {
           const e = list[i];
-          if (e.len < minLen || e.len > poolLen) continue;
-          if (canSubtract(poolCounts, poolMask, e)) {
-            res.push(e);
+          if (e.len > poolLen + tol) continue;
+          if (e.len < minLen) {
+            if (!(allowSingle && (e.word === 'a' || e.word === 'i'))) continue;
           }
-        }
-        return res;
-      }
-
-      // 记忆化判断剩余字母是否可被当前子词典完全拼完
-      function canCompleteCounts(counts, mask, len, subWords, memo, depthLimit, budget) {
-        if (len === 0) return true;
-        if (depthLimit <= 0 || budget.steps <= 0) return false;
-        const key = countsToKey(counts);
-        if (memo.has(key)) return memo.get(key);
-
-        budget.steps--;
-        // 优先尝试含字母最多的词或高频词，快速剪枝
-        for (let i = 0; i < subWords.length; i++) {
-          const e = subWords[i];
-          if (e.len > len) continue;
-          if (canSubtract(counts, mask, e)) {
-            const next = subtractCounts(counts, e);
-            if (next.len === 0 || canCompleteCounts(next.counts, next.mask, next.len, subWords, memo, depthLimit - 1, budget)) {
-              memo.set(key, true);
-              return true;
+          if (e.len <= poolLen && canSubtract(poolCounts, poolMask, e)) {
+            exactList.push({ entry: e, missingCount: 0, missingLetters: [] });
+          } else if (tol > 0 && nearList.length < 320) {
+            // 位掩码快速初筛：缺的字母种类数超过 tol 直接跳过
+            let extraBits = e.mask & ~poolMask;
+            let bitCount = 0;
+            while (extraBits && bitCount <= tol) {
+              extraBits &= (extraBits - 1);
+              bitCount++;
             }
-          }
-          if (budget.steps <= 0) break;
-        }
-        memo.set(key, false);
-        return false;
-      }
-
-      // 自动完整组合求解器（最多返回 20 组，按自然词频综合打分）
-      function runAutoSolver(poolCounts, poolMask, poolLen, minLen, maxResults) {
-        if (poolLen === 0) return [];
-        const subWords = buildSubPoolWords(poolCounts, poolMask, poolLen, minLen);
-        if (subWords.length === 0) return [];
-
-        // 按常用度优先取前 450 个高质量候选词参与回溯，兼顾速度与自然度
-        const topWords = subWords.slice(0, 450);
-        const results = [];
-        const seenCombos = new Set();
-        const budget = { steps: 18000 };
-
-        function dfs(counts, mask, len, startIdx, path, freqSum) {
-          if (results.length >= maxResults * 3 || budget.steps <= 0) return;
-          if (len === 0) {
-            const sig = [...path].sort().join(' ');
-            if (!seenCombos.has(sig)) {
-              seenCombos.add(sig);
-              const avgLog = freqSum / path.length;
-              // 词数越少、词频越高，综合自然度越高
-              const score = Math.round(avgLog * 10 - (path.length - 1) * 12);
-              results.push({ words: [...path], score });
-            }
-            return;
-          }
-          if (path.length >= 4) return;
-
-          budget.steps--;
-          for (let i = startIdx; i < topWords.length; i++) {
-            const e = topWords[i];
-            if (e.len > len) continue;
-            if (canSubtract(counts, mask, e)) {
-              const next = subtractCounts(counts, e);
-              if (next.len > 0 && next.len < minLen) continue;
-              path.push(e.word);
-              dfs(next.counts, next.mask, next.len, i, path, freqSum + Math.log10(e.freq + 10));
-              path.pop();
-              if (results.length >= maxResults * 3 || budget.steps <= 0) return;
+            if (bitCount > tol) continue;
+            const diff = diffWordAgainstPool(poolCounts, e, tol);
+            if (diff && diff.missingCount > 0) {
+              nearList.push({ entry: e, missingCount: diff.missingCount, missingLetters: diff.missingLetters });
             }
           }
         }
-
-        dfs(poolCounts, poolMask, poolLen, 0, [], 0);
-        results.sort((a, b) => b.score - a.score);
-        return results.slice(0, maxResults);
+        return { exactList, nearList };
       }
 
-      // =========================================================================
-      // 9. 主刷新流水线
-      // =========================================================================
-      function recomputeAll() {
+      function computeRareRemainingLetters(exactMatches) {
+        const letterHits = new Uint32Array(26);
+        for (let i = 0; i < exactMatches.length; i++) {
+          const m = exactMatches[i].entry.mask;
+          for (let c = 0; c < 26; c++) {
+            if ((m & (1 << c)) !== 0) letterHits[c]++;
+          }
+        }
+        const rare = [];
+        for (let c = 0; c < 26; c++) {
+          if (state.remainingCounts[c] > 0 && letterHits[c] <= 8) {
+            rare.push({ ch: String.fromCharCode(97 + c), count: letterHits[c] });
+          }
+        }
+        rare.sort((a, b) => a.count - b.count);
+        return rare;
+      }
+
+      function recomputeAll(opts) {
+        const resetLimit = !opts || opts.resetLimit !== false;
         computePoolAndLocks();
-        state.deadEndMemo.clear();
-        state.displayLimit = 90;
+        if (resetLimit) state.displayLimit = 90;
+        state.pendingPatch = null;
 
+        const jobId = ++state.activeJobId;
         renderPoolAndControls();
+        renderPatchSuggestBox();
 
         if (!state.lockValid || state.remainingLen === 0) {
           state.candidates = [];
+          state.visibleFiltered = [];
+          state.rareLetters = [];
           state.solverResults = [];
+          state.solverLoading = false;
+          renderStickyWorkbench();
+          renderRareHintBar();
           renderCandidates();
           renderSolverResults();
           renderPhraseTranslationBox();
           return;
         }
 
-        // 1. 筛选当前剩余字母可拼出的所有候选词
-        const rawMatches = buildSubPoolWords(
-          state.remainingCounts,
-          state.remainingMask,
-          state.remainingLen,
-          state.minLen
-        );
-
-        // 2. 为候选词计算死路状态（使用同一份子词典与记忆化表）
-        const checkPool = rawMatches.slice(0, 600);
-        const memo = state.deadEndMemo;
-        const candidates = rawMatches.map((e) => {
-          const isExact = e.len === state.remainingLen;
-          let canComplete = isExact;
-          if (!isExact) {
-            const next = subtractCounts(state.remainingCounts, e);
-            if (next.len >= state.minLen) {
-              canComplete = canCompleteCounts(next.counts, next.mask, next.len, checkPool, memo, 3, { steps: 1200 });
-            } else {
-              canComplete = false;
-            }
-          }
-          return {
-            entry: e,
-            zh: getShortZh(e.word),
-            canComplete,
-            isExact
-          };
-        });
-
-        state.candidates = candidates;
-        state.solverResults = runAutoSolver(
+        // Phase 1（同步毫秒级）：筛选精确 + 近似候选词并立即展示
+        const { exactList, nearList } = buildSubPoolWords(
           state.remainingCounts,
           state.remainingMask,
           state.remainingLen,
           state.minLen,
-          20
+          state.allowSingleLetter,
+          state.allowMissing
         );
+        state.rareLetters = computeRareRemainingLetters(exactList);
 
+        const exactCands = exactList.map(({ entry: e }) => {
+          const isExact = e.len === state.remainingLen;
+          return {
+            entry: e,
+            zh: getShortZh(e.word),
+            canComplete: isExact ? true : 'pending',
+            isExact,
+            missingCount: 0,
+            missingLetters: []
+          };
+        });
+        const nearCands = nearList.map(({ entry: e, missingCount, missingLetters }) => ({
+          entry: e,
+          zh: getShortZh(e.word),
+          canComplete: null,
+          isExact: false,
+          missingCount,
+          missingLetters
+        }));
+
+        state.candidates = [...exactCands, ...nearCands];
+
+        state.solverLoading = true;
+        renderPoolAndControls();
+        renderStickyWorkbench();
+        renderRareHintBar();
         renderCandidates();
         renderSolverResults();
         renderPhraseTranslationBox();
+
+        // Phase 2（异步 Worker）：懒计算当前可见精确候选的死路状态 + 运行自动求解器
+        const checkLimit = state.hideDeadEnd ? Math.max(state.displayLimit, 240) : state.displayLimit;
+        const checkWords = state.visibleFiltered
+          .slice(0, checkLimit)
+          .filter((item) => item.missingCount === 0 && item.canComplete === 'pending')
+          .map((item) => item.entry.word);
+
+        const excludeWords = state.allowOriginalWords ? [] : getOriginalWordSet();
+        const memoCtx = getSolverMemoContext();
+
+        runSolverTask({
+          type: 'SOLVE_AND_CHECK',
+          poolCounts: Array.from(state.remainingCounts),
+          poolMask: state.remainingMask,
+          poolLen: state.remainingLen,
+          minLen: state.minLen,
+          allowSingle: state.allowSingleLetter,
+          excludeWords,
+          origSig: getOriginalMultisetSig(),
+          style: state.solverStyle,
+          checkWords,
+          runSolve: true,
+          maxResults: 20,
+          memoCtx
+        }).then(({ deadEndMap, solved }) => {
+          if (jobId !== state.activeJobId) return;
+          applyDeadEndResults(deadEndMap);
+          state.solverResults = solved ? solved.results : [];
+          state.solverLoading = false;
+          renderCandidates({ preserveScroll: true });
+          renderSolverResults();
+          renderFocusWordPanel();
+        });
+      }
+
+      function applyDeadEndResults(deadEndMap) {
+        if (!deadEndMap) return;
+        for (let i = 0; i < state.candidates.length; i++) {
+          const item = state.candidates[i];
+          if (item.missingCount > 0) continue;
+          const w = item.entry.word;
+          if (Object.prototype.hasOwnProperty.call(deadEndMap, w)) {
+            item.canComplete = deadEndMap[w];
+          }
+        }
+      }
+
+      function lazyCheckVisibleCandidates() {
+        const jobId = state.activeJobId;
+        const checkLimit = state.hideDeadEnd ? Math.max(state.displayLimit, 240) : state.displayLimit;
+        const checkWords = state.visibleFiltered
+          .slice(0, checkLimit)
+          .filter((item) => item.missingCount === 0 && item.canComplete === 'pending')
+          .map((item) => item.entry.word);
+        if (checkWords.length === 0) return;
+
+        const excludeWords = state.allowOriginalWords ? [] : getOriginalWordSet();
+        runSolverTask({
+          type: 'SOLVE_AND_CHECK',
+          poolCounts: Array.from(state.remainingCounts),
+          poolMask: state.remainingMask,
+          poolLen: state.remainingLen,
+          minLen: state.minLen,
+          allowSingle: state.allowSingleLetter,
+          excludeWords,
+          checkWords,
+          runSolve: false,
+          memoCtx: getSolverMemoContext()
+        }).then(({ deadEndMap }) => {
+          if (jobId !== state.activeJobId) return;
+          applyDeadEndResults(deadEndMap);
+          renderCandidates({ preserveScroll: true });
+          renderFocusWordPanel();
+        });
       }
 
       // =========================================================================
@@ -2285,17 +3596,18 @@
         document.getElementById('pool-stats-badge').textContent =
           `已用 ${usedCount} / 总计 ${state.totalLen}，剩余 ${state.remainingLen} 字母`;
 
-        // 统计锁定词与已选词各用掉的字母次数，用于方格着色
+        // 统计有效锁定词与普通已选词用掉的字母次数
         const lockedUsed = new Uint8Array(26);
-        state.lockedWords.forEach((w) => {
-          const s = cleanLetters(w);
-          for (let i = 0; i < s.length; i++) lockedUsed[s.charCodeAt(i) - 97]++;
-        });
         const manualUsed = new Uint8Array(26);
-        state.selectedWords.forEach((w) => {
-          const s = cleanLetters(w);
-          for (let i = 0; i < s.length; i++) manualUsed[s.charCodeAt(i) - 97]++;
+        state.phraseItems.forEach((it) => {
+          if (it.invalid) return;
+          const s = cleanLetters(it.word);
+          const target = it.locked ? lockedUsed : manualUsed;
+          for (let i = 0; i < s.length; i++) target[s.charCodeAt(i) - 97]++;
         });
+
+        const rareSet = new Set(state.rareLetters.map((r) => r.ch));
+        const reqSet = new Set(state.requiredLetters);
 
         const poolEl = document.getElementById('letter-pool');
         if (totalLetters.length === 0) {
@@ -2308,25 +3620,32 @@
             const ch = totalLetters[i];
             const idx = ch.charCodeAt(0) - 97;
             let cls = 'letter-tile';
+            let dataAttr = '';
             if (lCopy[idx] > 0) {
               cls += ' locked-used';
               lCopy[idx]--;
             } else if (mCopy[idx] > 0) {
               cls += ' used';
               mCopy[idx]--;
+            } else {
+              cls += ' clickable';
+              if (reqSet.has(ch)) cls += ' filter-active';
+              else if (rareSet.has(ch)) cls += ' rare-hint';
+              dataAttr = ` data-toggle-letter="${ch}"`;
             }
-            html += `<span class="${cls}">${ch}</span>`;
+            html += `<span class="${cls}"${dataAttr}>${ch}</span>`;
           }
           poolEl.innerHTML = html;
         }
 
         // 渲染锁定词胶囊
+        const lockedItems = getLockedItems();
         const lockedEl = document.getElementById('locked-chips');
-        if (state.lockedWords.length === 0) {
+        if (lockedItems.length === 0) {
           lockedEl.innerHTML = '<span style="color:var(--text-light); font-size:12px;">暂无锁定词</span>';
         } else {
-          lockedEl.innerHTML = state.lockedWords.map((w, idx) =>
-            `<span class="chip locked" data-unlock-idx="${idx}">${esc(w)} <span class="chip-x">×</span></span>`
+          lockedEl.innerHTML = lockedItems.map((it) =>
+            `<span class="chip locked ${it.invalid ? 'invalid' : ''}" data-unlock-id="${it.id}">${esc(it.word)}${it.invalid ? ' <span class="chip-tag">缺字母</span>' : ''} <span class="chip-x">×</span></span>`
           ).join('');
         }
 
@@ -2338,36 +3657,204 @@
           errBox.classList.remove('show');
         }
 
-        // 渲染当前已拼组合胶囊
+        // 渲染统一序列的当前已拼组合（支持拖拽调序）
         const selEl = document.getElementById('selected-chips');
-        const allWords = [...state.lockedWords, ...state.selectedWords];
-        if (allWords.length === 0) {
-          selEl.innerHTML = '<span style="color:var(--text-light); font-size:12px;">点击下方候选词卡加入当前组合</span>';
+        if (state.phraseItems.length === 0) {
+          selEl.innerHTML = '<span style="color:var(--text-light); font-size:12px;">点击下方候选词卡或直接输入单词加入组合</span>';
         } else {
-          const lockHtml = state.lockedWords.map((w) =>
-            `<span class="chip locked" title="已锁定">${esc(w)}</span>`
-          ).join('');
-          const manHtml = state.selectedWords.map((w, idx) =>
-            `<span class="chip" data-remove-idx="${idx}">${esc(w)} <span class="chip-x">×</span></span>`
-          ).join('');
-          selEl.innerHTML = lockHtml + manHtml;
+          selEl.innerHTML = state.phraseItems.map((it, idx) => {
+            const cls = ['chip'];
+            if (it.locked) cls.push('locked');
+            if (it.invalid) cls.push('invalid');
+            const tag = it.invalid
+              ? '<span class="chip-tag">缺字母</span>'
+              : (it.custom ? '<span class="chip-tag">自定义</span>' : (it.locked ? '<span class="chip-tag">锁定</span>' : ''));
+            return `<span class="${cls.join(' ')}" draggable="true" data-chip-idx="${idx}" data-item-id="${it.id}" title="拖拽可调整词序">${esc(it.word)} ${tag}<span class="chip-x" data-remove-id="${it.id}">×</span></span>`;
+          }).join('');
+        }
+
+        const invBox = document.getElementById('invalid-words-box');
+        if (state.invalidWordsMsg) {
+          invBox.innerHTML = `${esc(state.invalidWordsMsg)} <button type="button" class="btn-sm" id="remove-invalid-btn" style="margin-left:8px;">移除冲突词</button>`;
+          invBox.classList.add('show');
+        } else {
+          invBox.classList.remove('show');
         }
 
         // 完美完成提示
+        const hasInvalid = state.phraseItems.some((it) => it.invalid);
         const completeBanner = document.getElementById('complete-banner');
-        if (state.lockValid && state.totalLen > 0 && state.remainingLen === 0 && allWords.length > 0) {
+        if (state.lockValid && !hasInvalid && state.totalLen > 0 && state.remainingLen === 0 && state.phraseItems.length > 0) {
           completeBanner.classList.add('show');
         } else {
           completeBanner.classList.remove('show');
         }
 
-        document.getElementById('undo-btn').disabled = state.selectedWords.length === 0;
-        document.getElementById('clear-btn').disabled = state.selectedWords.length === 0;
-        document.getElementById('copy-phrase-btn').disabled = allWords.length === 0;
-        document.getElementById('fav-current-btn').disabled = allWords.length === 0;
+        document.getElementById('undo-btn').disabled = state.historyPast.length === 0;
+        document.getElementById('redo-btn').disabled = state.historyFuture.length === 0;
+        document.getElementById('clear-btn').disabled = state.phraseItems.every((it) => it.locked);
+        document.getElementById('copy-phrase-btn').disabled = state.phraseItems.length === 0;
+        document.getElementById('fav-current-btn').disabled = state.phraseItems.length === 0;
       }
 
-      function renderCandidates() {
+      function renderStickyWorkbench() {
+        const bar = document.getElementById('sticky-workbench');
+        if (state.totalLen === 0) {
+          bar.classList.remove('show');
+          return;
+        }
+        bar.classList.add('show');
+        const phraseEl = document.getElementById('sw-phrase');
+        const remEl = document.getElementById('sw-rem');
+        const undoBtn = document.getElementById('sw-undo-btn');
+
+        const words = state.phraseItems.filter((it) => !it.invalid).map((it) => it.word);
+        phraseEl.textContent = words.length > 0 ? words.join(' ') : '（尚未选词）';
+
+        if (state.remainingLen === 0) {
+          remEl.innerHTML = '<span style="color:var(--color-forest);font-size:12px;font-weight:600;">✓ 全部用完</span>';
+        } else {
+          const reqSet = new Set(state.requiredLetters);
+          const remStr = countsToKey(state.remainingCounts);
+          remEl.innerHTML = remStr.split('').map((ch) =>
+            `<span class="sw-tile ${reqSet.has(ch) ? 'filter-active' : ''}" data-toggle-letter="${ch}">${ch}</span>`
+          ).join('');
+        }
+        undoBtn.disabled = state.historyPast.length === 0;
+      }
+
+      function renderRareHintBar() {
+        const bar = document.getElementById('rare-hint-bar');
+        if (state.rareLetters.length === 0 || state.remainingLen === 0) {
+          bar.classList.remove('show');
+          return;
+        }
+        const chips = state.rareLetters.slice(0, 4).map((r) => {
+          const label = r.count === 0
+            ? `${r.ch.toUpperCase()}（当前无可用词）`
+            : `${r.ch.toUpperCase()}（仅 ${r.count} 词 · 点击筛选）`;
+          return `<button type="button" class="rare-chip" data-toggle-letter="${r.ch}">${label}</button>`;
+        }).join('');
+        bar.innerHTML = `<span>稀有剩余字母提示：</span>${chips}`;
+        bar.classList.add('show');
+      }
+
+      function renderPatchSuggestBox() {
+        const box = document.getElementById('patch-suggest-box');
+        if (!box) return;
+        const p = state.pendingPatch;
+        if (!p || !p.missingLetters || p.missingLetters.length === 0) {
+          box.classList.remove('show');
+          box.innerHTML = '';
+          return;
+        }
+        const missStr = p.missingLetters.map((c) => `+${c.toUpperCase()}`).join(' ');
+        const { modifiers, tips } = suggestModifiersForMissing(p.missingLetters);
+        const modBtns = modifiers.length > 0
+          ? modifiers.map((m) =>
+            `<button type="button" class="patch-mod-btn" data-patch-mod="${esc(m.mod)}" data-patch-word="${esc(p.word || '')}">+ ${esc(m.mod)}${m.extra === 0 ? '（精准补齐）' : `（多 ${m.extra} 字母）`}</button>`
+          ).join('')
+          : '<span style="font-size:12px;color:var(--text-muted);">暂无单修饰词可直接覆盖，可在上方「自定义修饰词」输入包含所需字母的词。</span>';
+        const tipHtml = tips.length > 0
+          ? `<div style="margin-top:6px;font-size:12px;color:var(--text-muted);">💡 词形/改写建议：${esc(tips.join('；'))}</div>`
+          : '';
+        const titleTarget = p.word ? `加入「${esc(p.word)}」` : '完成该近似组合';
+        box.innerHTML = `
+          <div class="patch-head">
+            <span>反向补齐建议：${titleTarget} 仅缺 ${esc(missStr)}</span>
+            <button type="button" class="btn-sm" id="close-patch-btn">关闭</button>
+          </div>
+          <div style="font-size:12px;color:var(--text-muted);">点击下方修饰词即可一键补齐原文${p.word ? '并加入该词' : ''}：</div>
+          <div class="patch-options">${modBtns}</div>
+          ${tipHtml}
+        `;
+        box.classList.add('show');
+      }
+
+      function statusRank(val) {
+        if (val === true) return 0;
+        if (val === null || val === 'pending') return 1;
+        return 2;
+      }
+
+      function renderWordCardHtml(item) {
+        const w = item.entry.word;
+        const isFocused = state.focusedWord === w;
+        const isNear = item.missingCount > 0;
+        const status = item.canComplete;
+        let statusCls = 'pending';
+        let statusText = `… 检测中 · 词频 ${item.entry.freq.toLocaleString()}`;
+        let cardCls = '';
+        let missBadge = '';
+
+        if (isNear) {
+          cardCls = 'nearmiss';
+          statusCls = 'unknown';
+          const missLabel = item.missingLetters.map((c) => `+${c.toUpperCase()}`).join('');
+          missBadge = `<span class="wc-missing-badge">缺 ${esc(missLabel)}</span>`;
+          statusText = `点击查看反向补齐 · 词频 ${item.entry.freq.toLocaleString()}`;
+        } else if (status === true) {
+          statusCls = 'ok';
+          statusText = `✓ 可完成 · 词频 ${item.entry.freq.toLocaleString()}`;
+        } else if (status === false) {
+          statusCls = 'dead';
+          statusText = `× 死路 · 词频 ${item.entry.freq.toLocaleString()}`;
+          cardCls = 'deadend';
+        } else if (status === null) {
+          statusCls = 'unknown';
+          statusText = `? 未确定 · 词频 ${item.entry.freq.toLocaleString()}`;
+        }
+
+        const zhHtml = item.zh
+          ? `<div class="wc-zh">${esc(item.zh)}</div>`
+          : `<div class="wc-zh empty">暂无中文简义</div>`;
+
+        const dataAttr = isNear
+          ? `data-patch-card="${esc(w)}" data-patch-missing="${esc(item.missingLetters.join(','))}"`
+          : `data-add-word="${esc(w)}"`;
+
+        return `
+          <div class="word-card ${cardCls} ${isFocused ? 'focused' : ''}" role="button" tabindex="0" ${dataAttr}>
+            <div class="wc-head-row">
+              <div class="wc-word">${esc(w)}</div>
+              ${missBadge}
+            </div>
+            ${zhHtml}
+            <div class="wc-status ${statusCls}">${statusText}</div>
+            <div class="wc-footer">
+              <button type="button" class="wc-btn" data-inspect-word="${esc(w)}">释义 / 锁定</button>
+            </div>
+          </div>
+        `;
+      }
+
+      function searchNearMissByKeyword(kw, maxMissing) {
+        const res = [];
+        const list = state.dictList;
+        for (let i = 0; i < list.length && res.length < 24; i++) {
+          const e = list[i];
+          if (e.len < state.minLen && !(state.allowSingleLetter && isSingleAllowed(e.word))) continue;
+          const zh = getShortZh(e.word);
+          const matchEn = e.word.includes(kw);
+          const matchZh = zh && zh.toLowerCase().includes(kw);
+          if (!matchEn && !matchZh) continue;
+          const diff = diffWordAgainstPool(state.remainingCounts, e, maxMissing);
+          if (diff && diff.missingCount > 0) {
+            res.push({
+              entry: e,
+              zh,
+              canComplete: null,
+              isExact: false,
+              missingCount: diff.missingCount,
+              missingLetters: diff.missingLetters
+            });
+          }
+        }
+        res.sort((a, b) => a.missingCount - b.missingCount || b.entry.freq - a.entry.freq);
+        return res;
+      }
+
+      function renderCandidates(opts) {
         const container = document.getElementById('cand-groups-container');
         const badge = document.getElementById('cand-count-badge');
         const metaLine = document.getElementById('cand-meta-line');
@@ -2400,11 +3887,18 @@
           return;
         }
 
-        // 过滤
         const kw = state.searchFilter.trim().toLowerCase();
+        const themeBit = state.activeTheme !== 'all' ? (THEME_BITS[state.activeTheme] || 0) : 0;
+        let reqMask = 0;
+        for (let i = 0; i < state.requiredLetters.length; i++) {
+          reqMask |= (1 << (state.requiredLetters[i].charCodeAt(0) - 97));
+        }
+
         let filtered = state.candidates.filter((item) => {
-          if (state.hideDeadEnd && !item.canComplete) return false;
+          if (state.hideDeadEnd && item.missingCount === 0 && item.canComplete === false) return false;
           if (state.exactOnly && !item.isExact) return false;
+          if (themeBit !== 0 && ((item.entry.themeMask || 0) & themeBit) === 0) return false;
+          if (reqMask !== 0 && (item.entry.mask & reqMask) !== reqMask) return false;
           if (kw) {
             const matchEn = item.entry.word.includes(kw);
             const matchZh = item.zh && item.zh.toLowerCase().includes(kw);
@@ -2413,70 +3907,95 @@
           return true;
         });
 
-        // 排序
-        if (state.sortBy === 'common') {
-          filtered.sort((a, b) => b.entry.freq - a.entry.freq || b.entry.len - a.entry.len);
-        } else if (state.sortBy === 'length') {
-          filtered.sort((a, b) => b.entry.len - a.entry.len || b.entry.freq - a.entry.freq);
-        } else {
-          filtered.sort((a, b) => a.entry.word.localeCompare(b.entry.word));
+        // 意象反向牵引：用户搜索英文/中文但无精确匹配时，自动从词库找差 1-2 字母的最接近词
+        let usedReverseAttraction = false;
+        if (filtered.length === 0 && kw && state.allowMissing === 0) {
+          const nearHits = searchNearMissByKeyword(kw, 2);
+          if (nearHits.length > 0) {
+            filtered = nearHits;
+            usedReverseAttraction = true;
+          }
         }
 
-        badge.textContent = `${filtered.length} 个匹配`;
-        metaLine.innerHTML = `<span>剩余字母：<strong style="font-family:var(--font-mono);color:var(--text-ink);">${esc(remStr)}</strong>（点击词卡直接加入组合）</span><span>${modeText}</span>`;
+        // 排序：精确词优先于近似词；精确词内“可完成”排前面，死路排最后
+        if (state.sortBy === 'hero') {
+          filtered.sort((a, b) =>
+            a.missingCount - b.missingCount ||
+            statusRank(a.canComplete) - statusRank(b.canComplete) ||
+            (b.entry.heroScore || 0) - (a.entry.heroScore || 0) ||
+            b.entry.freq - a.entry.freq
+          );
+        } else if (state.sortBy === 'common') {
+          filtered.sort((a, b) =>
+            a.missingCount - b.missingCount ||
+            statusRank(a.canComplete) - statusRank(b.canComplete) ||
+            b.entry.freq - a.entry.freq ||
+            b.entry.len - a.entry.len
+          );
+        } else if (state.sortBy === 'length') {
+          filtered.sort((a, b) =>
+            a.missingCount - b.missingCount ||
+            b.entry.len - a.entry.len ||
+            statusRank(a.canComplete) - statusRank(b.canComplete) ||
+            b.entry.freq - a.entry.freq
+          );
+        } else {
+          filtered.sort((a, b) =>
+            a.missingCount - b.missingCount ||
+            statusRank(a.canComplete) - statusRank(b.canComplete) ||
+            a.entry.word.localeCompare(b.entry.word)
+          );
+        }
+
+        state.visibleFiltered = filtered;
+        badge.textContent = usedReverseAttraction
+          ? `${filtered.length} 个近似意象词`
+          : `${filtered.length} 个匹配`;
+
+        const reqHtml = state.requiredLetters.length > 0
+          ? ` <span class="filter-pill" id="clear-letter-filter-pill">必含字母: ${state.requiredLetters.map((c) => c.toUpperCase()).join(' + ')} ×</span>`
+          : '';
+        const extraHint = usedReverseAttraction
+          ? ' <span style="color:var(--color-amber);font-weight:600;">（当前字母池无精确词，已自动按意象推荐差 1–2 字母的最接近词）</span>'
+          : '';
+        metaLine.innerHTML = `<span>剩余字母：<strong style="font-family:var(--font-mono);color:var(--text-ink);">${esc(remStr)}</strong>${reqHtml}${extraHint}</span><span>${modeText}</span>`;
 
         if (filtered.length === 0) {
-          container.innerHTML = '<div class="empty-state">当前筛选条件下无匹配单词，可尝试调低最短长度或取消“隐藏死路”。</div>';
+          container.innerHTML = '<div class="empty-state">当前筛选条件下无匹配单词，可尝试开启「允许缺 1 字母」、切换主题标签或调低最短长度。</div>';
           loadMoreWrap.style.display = 'none';
           return;
         }
 
+        const prevScrollY = opts && opts.preserveScroll ? window.scrollY : null;
         const visible = filtered.slice(0, state.displayLimit);
         loadMoreWrap.style.display = filtered.length > visible.length ? 'block' : 'none';
 
-        // 按字母长度从大到小分组
-        const groups = new Map();
-        for (let i = 0; i < visible.length; i++) {
-          const item = visible[i];
-          const len = item.entry.len;
-          if (!groups.has(len)) groups.set(len, []);
-          groups.get(len).push(item);
-        }
-
-        const sortedLens = Array.from(groups.keys()).sort((a, b) => b - a);
         let html = '';
-        for (let i = 0; i < sortedLens.length; i++) {
-          const len = sortedLens[i];
-          const list = groups.get(len);
-          html += `<div class="cand-group">`;
-          html += `<h3 class="cand-group-title">${len} 字母 <span>(${list.length} 个)</span></h3>`;
-          html += `<div class="cand-grid">`;
-          for (let j = 0; j < list.length; j++) {
-            const item = list[j];
-            const w = item.entry.word;
-            const isFocused = state.focusedWord === w;
-            const statusCls = item.canComplete ? 'ok' : 'dead';
-            const statusText = item.canComplete
-              ? `✓ 可完成 · 词频 ${item.entry.freq.toLocaleString()}`
-              : `× 当前词库死路 · 词频 ${item.entry.freq.toLocaleString()}`;
-            const zhHtml = item.zh
-              ? `<div class="wc-zh">${esc(item.zh)}</div>`
-              : `<div class="wc-zh empty">暂无中文简义</div>`;
-
-            html += `
-              <div class="word-card ${item.canComplete ? '' : 'deadend'} ${isFocused ? 'focused' : ''}" data-add-word="${esc(w)}">
-                <div class="wc-word">${esc(w)}</div>
-                ${zhHtml}
-                <div class="wc-status ${statusCls}">${statusText}</div>
-                <div class="wc-footer">
-                  <button type="button" class="wc-btn" data-inspect-word="${esc(w)}">释义 / 锁定</button>
-                </div>
-              </div>
-            `;
+        if (state.sortBy === 'length') {
+          const groups = new Map();
+          for (let i = 0; i < visible.length; i++) {
+            const item = visible[i];
+            const len = item.entry.len;
+            if (!groups.has(len)) groups.set(len, []);
+            groups.get(len).push(item);
           }
-          html += `</div></div>`;
+          const sortedLens = Array.from(groups.keys()).sort((a, b) => b - a);
+          for (let i = 0; i < sortedLens.length; i++) {
+            const len = sortedLens[i];
+            const list = groups.get(len);
+            html += `<div class="cand-group">`;
+            html += `<h3 class="cand-group-title">${len} 字母 <span>(${list.length} 个)</span></h3>`;
+            html += `<div class="cand-grid">${list.map(renderWordCardHtml).join('')}</div>`;
+            html += `</div>`;
+          }
+        } else {
+          html = `<div class="cand-grid">${visible.map(renderWordCardHtml).join('')}</div>`;
         }
+
         container.innerHTML = html;
+        if (prevScrollY !== null && Math.abs(window.scrollY - prevScrollY) > 2) {
+          window.scrollTo(0, prevScrollY);
+        }
       }
 
       function renderFocusWordPanel() {
@@ -2489,14 +4008,16 @@
         const entry = state.dictMap.get(w) || createEntry(w, 0);
         const fullZh = getFullZh(w) || '暂无中文简义';
         const cand = state.candidates.find((c) => c.entry.word === w);
-        const canComp = cand ? cand.canComplete : null;
-        const isLocked = state.lockedWords.includes(w);
+        const canComp = cand ? cand.canComplete : undefined;
+        const isLocked = isWordLocked(w);
 
-        const statusTag = canComp === null
-          ? ''
-          : (canComp
-            ? '<span class="meta-tag ok">✓ 可完成重组</span>'
-            : '<span class="meta-tag dead">× 当前词库死路</span>');
+        let statusTag = '';
+        if (cand && cand.missingCount > 0) {
+          const missStr = cand.missingLetters.map((c) => `+${c.toUpperCase()}`).join('');
+          statusTag = `<span class="meta-tag unknown">缺 ${esc(missStr)}</span>`;
+        } else if (canComp === true) statusTag = '<span class="meta-tag ok">✓ 可完成重组</span>';
+        else if (canComp === false) statusTag = '<span class="meta-tag dead">× 当前词库死路</span>';
+        else if (canComp === null) statusTag = '<span class="meta-tag unknown">? 搜索超预算（未确定）</span>';
 
         panel.innerHTML = `
           <div class="focus-word-row">
@@ -2514,14 +4035,22 @@
           </div>
         `;
 
-        document.getElementById('focus-add-btn').addEventListener('click', () => addWordToSelection(w));
+        document.getElementById('focus-add-btn').addEventListener('click', () => {
+          if (cand && cand.missingCount > 0) {
+            state.pendingPatch = { word: w, missingLetters: cand.missingLetters };
+            renderPatchSuggestBox();
+            showToast(`「${w}」缺字母，已展开反向补齐建议`);
+          } else {
+            addWordToSelection(w);
+          }
+        });
         document.getElementById('focus-lock-btn').addEventListener('click', () => toggleLockWord(w));
       }
 
       function renderPhraseTranslationBox() {
         const wbwBox = document.getElementById('phrase-wbw-box');
         const sentBox = document.getElementById('sentence-trans-result');
-        const allWords = [...state.lockedWords, ...state.selectedWords];
+        const allWords = state.phraseItems.map((it) => it.word);
 
         if (allWords.length === 0) {
           wbwBox.innerHTML = '<span style="color: var(--text-light);">尚未选择单词</span>';
@@ -2543,10 +4072,17 @@
         }
       }
 
+      function formatDisplayWord(w, style) {
+        if (style === 'name' || style === 'title') {
+          return w.charAt(0).toUpperCase() + w.slice(1);
+        }
+        return w;
+      }
+
       function renderSolverResults() {
         const listEl = document.getElementById('solver-list');
         const badge = document.getElementById('solver-count-badge');
-        const prefix = [...state.lockedWords, ...state.selectedWords];
+        const prefix = state.phraseItems.filter((it) => !it.invalid).map((it) => it.word);
 
         if (state.totalLen === 0) {
           badge.textContent = '0 组';
@@ -2566,29 +4102,51 @@
           return;
         }
 
-        if (state.solverResults.length === 0) {
-          badge.textContent = '0 组';
-          listEl.innerHTML = '<div class="empty-state">当前剩余字母与最短长度条件下未找到完整组合，可尝试切换修饰词或调低最短长度。</div>';
+        if (state.solverLoading) {
+          badge.textContent = '求解中…';
+          listEl.innerHTML = '<div class="empty-state">正在后台按稀有字母锚点搜索自然组合…</div>';
           return;
         }
 
-        badge.textContent = `${state.solverResults.length} 组`;
+        if (state.solverResults.length === 0) {
+          badge.textContent = '0 组';
+          listEl.innerHTML = '<div class="empty-state">当前剩余字母与筛选条件下未找到完整组合，可尝试切换修饰词、开启「允许 a / I」或调低最短长度。</div>';
+          return;
+        }
+
+        const exactCount = state.solverResults.filter((r) => !r.nearMiss).length;
+        const nearCount = state.solverResults.length - exactCount;
+        badge.textContent = nearCount > 0
+          ? `${exactCount} 精确 + ${nearCount} 近似`
+          : `${exactCount} 组`;
+
+        const lockedSet = new Set(getLockedItems().map((it) => it.word));
         listEl.innerHTML = state.solverResults.map((res, idx) => {
           const fullWords = [...prefix, ...res.words];
-          const phrase = fullWords.join(' ');
+          const displayWords = fullWords.map((w) => formatDisplayWord(w, state.solverStyle));
+          const phrase = displayWords.join(' ');
           const zhLine = fullWords.map((w) => getShortZh(w) || w).join(' · ');
-          const phraseHtml = fullWords.map((w) =>
-            state.lockedWords.includes(w) ? `<span class="locked-hl">${esc(w)}</span>` : esc(w)
-          ).join(' ');
+          const phraseHtml = fullWords.map((w, wi) => {
+            const dw = displayWords[wi];
+            return lockedSet.has(w) ? `<span class="locked-hl">${esc(dw)}</span>` : esc(dw);
+          }).join(' ');
+
+          const nm = res.nearMiss;
+          const nmTag = nm
+            ? `<span class="nearmiss-tag">${nm.type === 'extra' ? `多出 ${nm.letter.toUpperCase()}` : `仅缺 +${nm.letter.toUpperCase()}`}</span>`
+            : '';
+          const actionBtn = nm && nm.type === 'missing'
+            ? `<button type="button" class="btn-sm" data-solver-patch="${esc(nm.letter)}">补齐 ${nm.letter.toUpperCase()}</button>`
+            : `<button type="button" class="btn-sm" data-solver-load="${idx}">载入</button>`;
 
           return `
-            <div class="solver-item">
-              <div class="solver-phrase">${phraseHtml}</div>
+            <div class="solver-item ${nm ? 'nearmiss' : ''}">
+              <div class="solver-phrase">${phraseHtml} ${nmTag}</div>
               <div class="solver-zh">${esc(zhLine)}</div>
               <div class="solver-actions">
                 <span class="panel-badge">${fullWords.length} 词 · 评分 ${res.score}</span>
                 <div style="display:flex; gap:6px;">
-                  <button type="button" class="btn-sm" data-solver-load="${idx}">载入</button>
+                  ${actionBtn}
                   <button type="button" class="btn-sm" data-solver-copy="${esc(phrase)}">复制</button>
                   <button type="button" class="btn-sm" data-solver-fav="${esc(phrase)}">收藏</button>
                 </div>
@@ -2608,15 +4166,15 @@
           return;
         }
 
-        listEl.innerHTML = state.favorites.map((fav, idx) => `
+        listEl.innerHTML = state.favorites.map((fav) => `
           <div class="fav-item">
             <div style="font-size:11.5px; color:var(--text-muted); font-family:var(--font-mono);">${esc(fav.source)} →</div>
             <div class="solver-phrase">${esc(fav.phrase)}</div>
             <div class="solver-zh">${esc(fav.zh || '')}</div>
-            <input type="text" class="fav-note" data-fav-note="${idx}" value="${esc(fav.note || '')}" placeholder="添加灵感备注..." />
+            <input type="text" class="fav-note" data-fav-note-id="${esc(fav.id)}" value="${esc(fav.note || '')}" placeholder="添加灵感备注..." />
             <div style="display:flex; justify-content:flex-end; gap:6px; margin-top:2px;">
               <button type="button" class="btn-sm" data-fav-copy="${esc(fav.phrase)}">复制</button>
-              <button type="button" class="btn-sm btn-danger-outline" data-fav-del="${idx}">删除</button>
+              <button type="button" class="btn-sm btn-danger-outline" data-fav-del-id="${esc(fav.id)}">删除</button>
             </div>
           </div>
         `).join('');
@@ -2634,6 +4192,17 @@
       }
 
       function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(
+            () => showToast(`已复制：${text}`),
+            () => legacyCopyText(text)
+          );
+          return;
+        }
+        legacyCopyText(text);
+      }
+
+      function legacyCopyText(text) {
         const ta = document.createElement('textarea');
         ta.value = text;
         ta.style.position = 'fixed';
@@ -2649,29 +4218,63 @@
         document.body.removeChild(ta);
       }
 
-      function addWordToSelection(word) {
-        const entry = state.dictMap.get(word) || createEntry(word, 1);
+      function addWordToSelection(word, isCustom) {
+        const w = cleanLetters(word);
+        if (!w) return;
+        const entry = state.dictMap.get(w) || createEntry(w, 1);
         if (!state.lockValid || !canSubtract(state.remainingCounts, state.remainingMask, entry)) {
-          showToast('剩余字母不足以加入该单词');
+          showToast(`剩余字母不足以加入「${w}」`);
           return;
         }
-        state.selectedWords.push(word);
-        recomputeAll();
+        pushHistory();
+        state.phraseItems.push({
+          id: nextItemId++,
+          word: w,
+          locked: false,
+          custom: !!isCustom && !state.dictMap.has(w),
+          invalid: false
+        });
+        recomputeAll({ resetLimit: false });
       }
 
       function toggleLockWord(word) {
         const w = cleanLetters(word);
         if (!w) return;
-        const idx = state.lockedWords.indexOf(w);
+        pushHistory();
+        const idx = state.phraseItems.findIndex((it) => it.locked && it.word === w);
         if (idx >= 0) {
-          state.lockedWords.splice(idx, 1);
+          state.phraseItems.splice(idx, 1);
           showToast(`已取消锁定：${w}`);
         } else {
-          state.lockedWords.push(w);
+          // 若已在普通已选词中，直接转为锁定
+          const existingIdx = state.phraseItems.findIndex((it) => !it.locked && it.word === w);
+          if (existingIdx >= 0) {
+            state.phraseItems[existingIdx].locked = true;
+          } else {
+            state.phraseItems.unshift({ id: nextItemId++, word: w, locked: true, custom: !state.dictMap.has(w), invalid: false });
+          }
           showToast(`已锁定必含词：${w}`);
         }
-        recomputeAll();
+        recomputeAll({ resetLimit: false });
         renderFocusWordPanel();
+      }
+
+      function toggleRequiredLetter(ch) {
+        const c = cleanLetters(ch);
+        if (!c || c.length !== 1) return;
+        const idx = state.requiredLetters.indexOf(c);
+        if (idx >= 0) state.requiredLetters.splice(idx, 1);
+        else state.requiredLetters.push(c);
+        renderPoolAndControls();
+        renderStickyWorkbench();
+        renderCandidates();
+        lazyCheckVisibleCandidates();
+      }
+
+      function persistFavorites() {
+        try {
+          localStorage.setItem(LS_FAV_KEY, JSON.stringify(state.favorites));
+        } catch (_) {}
       }
 
       function saveFavorite(phrase) {
@@ -2682,34 +4285,51 @@
         }
         const words = phrase.split(/\s+/).filter(Boolean);
         const zh = state.sentenceZhCache[phrase] || words.map((w) => getShortZh(w) || w).join(' · ');
-        state.favorites.unshift({ source, phrase, zh, note: '', createdAt: Date.now() });
-        try {
-          localStorage.setItem(LS_FAV_KEY, JSON.stringify(state.favorites));
-        } catch (_) {}
+        const id = `fav_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+        state.favorites.unshift({ id, source, phrase, zh, note: '', createdAt: Date.now() });
+        persistFavorites();
         renderFavorites();
         showToast('已加入组合收藏');
       }
 
-      function runBatchModifierScan() {
+      let scanJobSeq = 0;
+      async function runBatchModifierScan() {
         if (state.totalLen === 0) {
           showToast('请先输入英文原文');
           return;
         }
 
-        const mods = ['', 'a', 'the', 'one', 'my', 'his', 'is a', 'to a'];
+        const mySeq = ++scanJobSeq;
+        const mods = ['', 'a', 'the', 'one', 'my', 'his', 'is a', 'to a', 'of mine'];
         const box = document.getElementById('scan-results-box');
         const grid = document.getElementById('scan-grid');
         box.classList.add('open');
 
-        const cards = mods.map((mod) => {
-          const phrase = mod ? `${mod} ${state.basePhrase}` : state.basePhrase;
+        // 先渲染占位卡片，逐个异步扫描不卡顿
+        grid.innerHTML = mods.map((mod, i) => `
+          <div class="scan-item" data-apply-mod="${esc(mod)}" id="scan-card-${i}">
+            <div class="scan-item-top">
+              <span>${mod ? (state.modifierPos === 'suffix' ? `… + ${esc(mod)}` : `+ ${esc(mod)}`) : '无修饰词'}</span>
+              <span style="color:var(--text-muted)">扫描中…</span>
+            </div>
+            <div class="scan-item-sample">正在搜索…</div>
+          </div>
+        `).join('');
+
+        const lockedWords = getLockedItems().map((it) => it.word);
+        for (let idx = 0; idx < mods.length; idx++) {
+          if (mySeq !== scanJobSeq) return;
+          const mod = mods[idx];
+          const phrase = mod
+            ? (state.modifierPos === 'suffix' ? `${state.basePhrase} ${mod}` : `${mod} ${state.basePhrase}`)
+            : state.basePhrase;
           const total = analyzeWord(phrase);
           const rem = new Uint8Array(total.counts);
           let remLen = total.len;
           let valid = true;
 
-          for (let i = 0; i < state.lockedWords.length; i++) {
-            const w = cleanLetters(state.lockedWords[i]);
+          for (let i = 0; i < lockedWords.length; i++) {
+            const w = cleanLetters(lockedWords[i]);
             for (let j = 0; j < w.length; j++) {
               const c = w.charCodeAt(j) - 97;
               if (rem[c] > 0) { rem[c]--; remLen--; }
@@ -2718,34 +4338,55 @@
           }
 
           let results = [];
+          let totalFound = 0;
           if (valid && remLen > 0) {
-            results = runAutoSolver(rem, countsToMask(rem), remLen, state.minLen, 10);
+            const rawOrig = phrase.toLowerCase().split(/[^a-z]+/).filter(Boolean);
+            const excl = state.allowOriginalWords ? [] : rawOrig.filter((w) => w.length >= 2);
+            const resp = await runSolverTask({
+              type: 'SCAN_MOD',
+              poolCounts: Array.from(rem),
+              poolMask: countsToMask(rem),
+              poolLen: remLen,
+              minLen: state.minLen,
+              allowSingle: state.allowSingleLetter,
+              excludeWords: excl,
+              origSig: rawOrig.sort().join(' '),
+              style: state.solverStyle,
+              noFallback: true,
+              maxResults: 10,
+              budgetSteps: 14000,
+              memoCtx: `scan|${state.minLen}|${state.allowSingleLetter ? 1 : 0}|${excl.sort().join(',')}`
+            });
+            if (mySeq !== scanJobSeq) return;
+            results = (resp.solved && resp.solved.results) || [];
+            totalFound = (resp.solved && resp.solved.totalFound) || 0;
           }
 
           const bestSample = results.length > 0
-            ? [...state.lockedWords, ...results[0].words].join(' ')
-            : (valid && remLen === 0 ? state.lockedWords.join(' ') : '暂无完整组合');
+            ? [...lockedWords, ...results[0].words].join(' ')
+            : (valid && remLen === 0 ? lockedWords.join(' ') : '暂无完整组合');
 
           const countLabel = !valid
             ? '缺锁定字母'
-            : (results.length > 0 ? `${results.length}+ 组` : (remLen === 0 ? '1 组' : '0 组'));
+            : (results.length > 0
+              ? `最高 ${results[0].score} 分 · ≥${totalFound} 组`
+              : (remLen === 0 ? '1 组' : '0 组'));
 
-          return `
-            <div class="scan-item" data-apply-mod="${esc(mod)}">
+          const cardEl = document.getElementById(`scan-card-${idx}`);
+          if (cardEl) {
+            cardEl.innerHTML = `
               <div class="scan-item-top">
-                <span>${mod ? `+ ${esc(mod)}` : '无修饰词'}</span>
+                <span>${mod ? (state.modifierPos === 'suffix' ? `… + ${esc(mod)}` : `+ ${esc(mod)}`) : '无修饰词'}</span>
                 <span style="color:${results.length > 0 ? 'var(--color-forest)' : 'var(--text-muted)'}">${countLabel}</span>
               </div>
               <div class="scan-item-sample">${esc(bestSample)}</div>
-            </div>
-          `;
-        });
-
-        grid.innerHTML = cards.join('');
+            `;
+          }
+        }
       }
 
       async function translateCurrentSentence() {
-        const allWords = [...state.lockedWords, ...state.selectedWords];
+        const allWords = state.phraseItems.map((it) => it.word);
         if (allWords.length === 0) {
           showToast('请先选择至少一个单词');
           return;
@@ -2839,7 +4480,7 @@
           if (Array.isArray(data)) {
             data.forEach((item, idx) => {
               const w = cleanLetters(typeof item === 'string' ? item : (item.word || item.name || ''));
-              if (w.length < 2 || seen.has(w)) return;
+              if ((!isSingleAllowed(w) && w.length < 2) || seen.has(w)) return;
               seen.add(w);
               const f = Number(item.freq || item.frq) || Math.max(1, data.length - idx);
               entries.push({ w, f });
@@ -2849,7 +4490,7 @@
           } else if (data && typeof data === 'object') {
             Object.keys(data).forEach((k, idx) => {
               const w = cleanLetters(k);
-              if (w.length < 2 || seen.has(w)) return;
+              if ((!isSingleAllowed(w) && w.length < 2) || seen.has(w)) return;
               seen.add(w);
               entries.push({ w, f: Math.max(1, 50000 - idx) });
               if (typeof data[k] === 'string') zhMap[w] = data[k];
@@ -2866,7 +4507,7 @@
             if (!lines[i].trim()) continue;
             const cols = parseCsvLine(lines[i]);
             const w = cleanLetters(cols[wordIdx] || '');
-            if (w.length < 2 || seen.has(w)) continue;
+            if ((!isSingleAllowed(w) && w.length < 2) || seen.has(w)) continue;
             seen.add(w);
             const rawFrq = frqIdx >= 0 ? parseInt(cols[frqIdx], 10) : 0;
             const f = rawFrq > 0 ? Math.max(1, 100000 - rawFrq) : Math.max(1, 50000 - i);
@@ -2898,23 +4539,60 @@
       // =========================================================================
       // 12. 事件绑定与初始化
       // =========================================================================
+      function debounce(fn, ms) {
+        let timer = null;
+        return function (...args) {
+          clearTimeout(timer);
+          timer = setTimeout(() => fn.apply(this, args), ms);
+        };
+      }
+
       function bindEvents() {
-        // 原文输入
-        document.getElementById('source-input').addEventListener('input', (e) => {
-          state.basePhrase = e.target.value;
-          recomputeAll();
+        const debouncedRecompute = debounce(() => {
+          recomputeAll({ resetLimit: true });
           if (state.totalLen === 0) {
             document.getElementById('scan-results-box').classList.remove('open');
           }
+        }, 180);
+
+        // 原文输入（立即更新字数与字母池，防抖触发重算）
+        document.getElementById('source-input').addEventListener('input', (e) => {
+          state.basePhrase = e.target.value;
+          computePoolAndLocks();
+          renderPoolAndControls();
+          renderStickyWorkbench();
+          debouncedRecompute();
+        });
+
+        // 修饰词位置（前缀 / 后缀）
+        document.getElementById('mod-pos-select').addEventListener('change', (e) => {
+          pushHistory();
+          state.modifierPos = e.target.value === 'suffix' ? 'suffix' : 'prefix';
+          recomputeAll({ resetLimit: false });
         });
 
         // 快捷修饰词按钮
         document.querySelectorAll('.mod-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
+            pushHistory();
             state.modifier = btn.getAttribute('data-mod') || '';
-            document.querySelectorAll('.mod-btn').forEach((b) => b.classList.toggle('active', b === btn));
-            recomputeAll();
+            if (state.modifier === 'of mine') state.modifierPos = 'suffix';
+            syncSourceControlsFromState();
+            recomputeAll({ resetLimit: false });
           });
+        });
+
+        // 自定义修饰词输入（防抖）
+        const debouncedCustomMod = debounce((val) => {
+          pushHistory();
+          state.modifier = val.trim();
+          document.querySelectorAll('.mod-btn').forEach((b) => {
+            b.classList.toggle('active', (b.getAttribute('data-mod') || '') === state.modifier);
+          });
+          recomputeAll({ resetLimit: false });
+        }, 200);
+        document.getElementById('custom-mod-input').addEventListener('input', (e) => {
+          debouncedCustomMod(e.target.value);
         });
 
         // 批量扫描修饰词
@@ -2925,13 +4603,30 @@
         document.getElementById('scan-grid').addEventListener('click', (e) => {
           const item = e.target.closest('[data-apply-mod]');
           if (!item) return;
+          pushHistory();
           const mod = item.getAttribute('data-apply-mod') || '';
           state.modifier = mod;
-          document.querySelectorAll('.mod-btn').forEach((b) => {
-            b.classList.toggle('active', (b.getAttribute('data-mod') || '') === mod);
-          });
-          recomputeAll();
+          syncSourceControlsFromState();
+          recomputeAll({ resetLimit: false });
           showToast(mod ? `已切换修饰词：+ ${mod}` : '已切换为无修饰词');
+        });
+
+        // 字母池、吸顶条、稀有字母条点击筛选
+        const handleLetterToggleClick = (e) => {
+          const el = e.target.closest('[data-toggle-letter]');
+          if (!el) return;
+          toggleRequiredLetter(el.getAttribute('data-toggle-letter'));
+        };
+        document.getElementById('letter-pool').addEventListener('click', handleLetterToggleClick);
+        document.getElementById('sw-rem').addEventListener('click', handleLetterToggleClick);
+        document.getElementById('rare-hint-bar').addEventListener('click', handleLetterToggleClick);
+        document.getElementById('cand-meta-line').addEventListener('click', (e) => {
+          if (e.target.closest('#clear-letter-filter-pill')) {
+            state.requiredLetters = [];
+            renderPoolAndControls();
+            renderStickyWorkbench();
+            renderCandidates();
+          }
         });
 
         // 锁定词添加与移除
@@ -2939,11 +4634,9 @@
           const inp = document.getElementById('lock-word-input');
           const w = cleanLetters(inp.value);
           if (!w) return;
-          if (!state.lockedWords.includes(w)) {
-            state.lockedWords.push(w);
+          if (!isWordLocked(w)) {
+            toggleLockWord(w);
             inp.value = '';
-            recomputeAll();
-            renderFocusWordPanel();
           }
         };
         document.getElementById('add-lock-btn').addEventListener('click', addLock);
@@ -2951,102 +4644,330 @@
           if (e.key === 'Enter') addLock();
         });
         document.getElementById('locked-chips').addEventListener('click', (e) => {
-          const chip = e.target.closest('[data-unlock-idx]');
+          const chip = e.target.closest('[data-unlock-id]');
           if (!chip) return;
-          const idx = parseInt(chip.getAttribute('data-unlock-idx'), 10);
-          state.lockedWords.splice(idx, 1);
-          recomputeAll();
-          renderFocusWordPanel();
+          const id = parseInt(chip.getAttribute('data-unlock-id'), 10);
+          const idx = state.phraseItems.findIndex((it) => it.id === id);
+          if (idx >= 0) {
+            pushHistory();
+            state.phraseItems.splice(idx, 1);
+            recomputeAll({ resetLimit: false });
+            renderFocusWordPanel();
+          }
         });
 
-        // 已选词移除与操作栏
-        document.getElementById('selected-chips').addEventListener('click', (e) => {
-          const chip = e.target.closest('[data-remove-idx]');
+        // 组合区直接输入加词
+        const quickAdd = () => {
+          const inp = document.getElementById('quick-add-input');
+          const w = cleanLetters(inp.value);
+          if (!w) return;
+          addWordToSelection(w, true);
+          inp.value = '';
+        };
+        document.getElementById('quick-add-btn').addEventListener('click', quickAdd);
+        document.getElementById('quick-add-input').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') quickAdd();
+        });
+
+        // 一键移除冲突词
+        document.getElementById('invalid-words-box').addEventListener('click', (e) => {
+          if (!e.target.closest('#remove-invalid-btn')) return;
+          pushHistory();
+          state.phraseItems = state.phraseItems.filter((it) => it.locked || !it.invalid);
+          recomputeAll({ resetLimit: false });
+          showToast('已移除冲突单词');
+        });
+
+        // 已选词移除与拖拽排序
+        const selChipsEl = document.getElementById('selected-chips');
+        selChipsEl.addEventListener('click', (e) => {
+          const rm = e.target.closest('[data-remove-id]');
+          if (!rm) return;
+          const id = parseInt(rm.getAttribute('data-remove-id'), 10);
+          const idx = state.phraseItems.findIndex((it) => it.id === id);
+          if (idx >= 0) {
+            pushHistory();
+            state.phraseItems.splice(idx, 1);
+            recomputeAll({ resetLimit: false });
+            renderFocusWordPanel();
+          }
+        });
+
+        let dragFromIdx = -1;
+        selChipsEl.addEventListener('dragstart', (e) => {
+          const chip = e.target.closest('[data-chip-idx]');
           if (!chip) return;
-          const idx = parseInt(chip.getAttribute('data-remove-idx'), 10);
-          state.selectedWords.splice(idx, 1);
-          recomputeAll();
+          dragFromIdx = parseInt(chip.getAttribute('data-chip-idx'), 10);
+          chip.classList.add('dragging');
+          e.dataTransfer.effectAllowed = 'move';
         });
-        document.getElementById('undo-btn').addEventListener('click', () => {
-          state.selectedWords.pop();
-          recomputeAll();
+        selChipsEl.addEventListener('dragover', (e) => {
+          const chip = e.target.closest('[data-chip-idx]');
+          if (!chip || dragFromIdx < 0) return;
+          e.preventDefault();
+          selChipsEl.querySelectorAll('.drag-over').forEach((el) => el.classList.remove('drag-over'));
+          chip.classList.add('drag-over');
         });
+        selChipsEl.addEventListener('dragleave', (e) => {
+          const chip = e.target.closest('[data-chip-idx]');
+          if (chip) chip.classList.remove('drag-over');
+        });
+        selChipsEl.addEventListener('drop', (e) => {
+          const chip = e.target.closest('[data-chip-idx]');
+          if (!chip || dragFromIdx < 0) return;
+          e.preventDefault();
+          const toIdx = parseInt(chip.getAttribute('data-chip-idx'), 10);
+          if (toIdx !== dragFromIdx && toIdx >= 0 && toIdx < state.phraseItems.length) {
+            pushHistory();
+            const [moved] = state.phraseItems.splice(dragFromIdx, 1);
+            state.phraseItems.splice(toIdx, 0, moved);
+            renderPoolAndControls();
+            renderStickyWorkbench();
+            renderPhraseTranslationBox();
+          }
+          dragFromIdx = -1;
+        });
+        selChipsEl.addEventListener('dragend', () => {
+          dragFromIdx = -1;
+          selChipsEl.querySelectorAll('.dragging, .drag-over').forEach((el) => {
+            el.classList.remove('dragging', 'drag-over');
+          });
+        });
+
+        // 撤销 / 重做 / 清空 / 复制 / 收藏
+        document.getElementById('undo-btn').addEventListener('click', undoAction);
+        document.getElementById('sw-undo-btn').addEventListener('click', undoAction);
+        document.getElementById('redo-btn').addEventListener('click', redoAction);
         document.getElementById('clear-btn').addEventListener('click', () => {
-          state.selectedWords = [];
-          recomputeAll();
+          pushHistory();
+          state.phraseItems = state.phraseItems.filter((it) => it.locked);
+          recomputeAll({ resetLimit: false });
+          showToast('已清空已选词（可按 Ctrl+Z 撤销）');
         });
         document.getElementById('copy-phrase-btn').addEventListener('click', () => {
-          const phrase = [...state.lockedWords, ...state.selectedWords].join(' ');
+          const phrase = state.phraseItems.map((it) => it.word).join(' ');
           if (phrase) copyText(phrase);
         });
         document.getElementById('fav-current-btn').addEventListener('click', () => {
-          const phrase = [...state.lockedWords, ...state.selectedWords].join(' ');
+          const phrase = state.phraseItems.map((it) => it.word).join(' ');
           if (phrase) saveFavorite(phrase);
         });
 
-        // 候选词工具栏
+        // 候选词工具栏（搜索防抖 + 回车加入首项）
+        const debouncedSearchRender = debounce(() => {
+          renderCandidates();
+          lazyCheckVisibleCandidates();
+        }, 120);
         document.getElementById('cand-search-input').addEventListener('input', (e) => {
           state.searchFilter = e.target.value;
-          state.displayLimit = 90;
-          renderCandidates();
+          debouncedSearchRender();
+        });
+        document.getElementById('cand-search-input').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && state.visibleFiltered.length > 0) {
+            e.preventDefault();
+            const firstItem = state.visibleFiltered[0];
+            const first = firstItem.entry.word;
+            state.focusedWord = first;
+            if (firstItem.missingCount > 0) {
+              state.pendingPatch = { word: first, missingLetters: firstItem.missingLetters };
+              renderPatchSuggestBox();
+              renderFocusWordPanel();
+              return;
+            }
+            state.searchFilter = '';
+            e.target.value = '';
+            addWordToSelection(first);
+            renderFocusWordPanel();
+          }
         });
         document.getElementById('cand-sort-select').addEventListener('change', (e) => {
           state.sortBy = e.target.value;
           renderCandidates();
+          lazyCheckVisibleCandidates();
         });
         document.getElementById('cand-minlen-select').addEventListener('change', (e) => {
           state.minLen = parseInt(e.target.value, 10) || 3;
-          recomputeAll();
+          clearSolverMemo();
+          recomputeAll({ resetLimit: true });
+        });
+        document.getElementById('allow-missing-select').addEventListener('change', (e) => {
+          state.allowMissing = parseInt(e.target.value, 10) || 0;
+          recomputeAll({ resetLimit: false });
+          if (state.allowMissing > 0) {
+            showToast(`已放宽字母容差：显示差 1–${state.allowMissing} 个字母的近似词`);
+          }
+        });
+        document.getElementById('theme-bar').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-theme]');
+          if (!btn) return;
+          state.activeTheme = btn.getAttribute('data-theme') || 'all';
+          document.querySelectorAll('#theme-bar .theme-btn').forEach((b) => b.classList.toggle('active', b === btn));
+          renderCandidates();
+          lazyCheckVisibleCandidates();
+        });
+        document.getElementById('patch-suggest-box').addEventListener('click', (e) => {
+          if (e.target.closest('#close-patch-btn')) {
+            state.pendingPatch = null;
+            renderPatchSuggestBox();
+            return;
+          }
+          const btn = e.target.closest('[data-patch-mod]');
+          if (!btn) return;
+          const mod = btn.getAttribute('data-patch-mod') || '';
+          const targetWord = btn.getAttribute('data-patch-word') || '';
+          pushHistory();
+          state.modifier = state.modifier ? `${state.modifier} ${mod}` : mod;
+          if (mod === 'of mine') state.modifierPos = 'suffix';
+          syncSourceControlsFromState();
+          if (targetWord) {
+            state.phraseItems.push({
+              id: nextItemId++,
+              word: targetWord,
+              locked: false,
+              custom: !state.dictMap.has(targetWord),
+              invalid: false
+            });
+          }
+          state.pendingPatch = null;
+          recomputeAll({ resetLimit: false });
+          showToast(targetWord ? `已补齐修饰词「${mod}」并加入「${targetWord}」` : `已补齐修饰词「${mod}」`);
+        });
+        document.getElementById('allow-single-toggle').addEventListener('change', (e) => {
+          state.allowSingleLetter = e.target.checked;
+          clearSolverMemo();
+          recomputeAll({ resetLimit: false });
+        });
+        document.getElementById('allow-orig-toggle').addEventListener('change', (e) => {
+          state.allowOriginalWords = e.target.checked;
+          clearSolverMemo();
+          recomputeAll({ resetLimit: false });
         });
         document.getElementById('hide-deadend-toggle').addEventListener('change', (e) => {
           state.hideDeadEnd = e.target.checked;
           renderCandidates();
+          lazyCheckVisibleCandidates();
         });
         document.getElementById('exact-only-toggle').addEventListener('change', (e) => {
           state.exactOnly = e.target.checked;
           renderCandidates();
         });
         document.getElementById('requery-btn').addEventListener('click', () => {
-          recomputeAll();
+          clearSolverMemo();
+          recomputeAll({ resetLimit: true });
           showToast('已重新查询候选词');
         });
         document.getElementById('load-more-btn').addEventListener('click', () => {
           state.displayLimit += 90;
-          renderCandidates();
+          renderCandidates({ preserveScroll: true });
+          lazyCheckVisibleCandidates();
         });
 
-        // 候选词卡点击（区分主体加入 vs 释义/锁定按钮）
-        document.getElementById('cand-groups-container').addEventListener('click', (e) => {
+        // 候选词卡点击与键盘可访问性（含近似词反向补齐）
+        const candContainer = document.getElementById('cand-groups-container');
+        const activateCandidateCard = (card) => {
+          const patchWord = card.getAttribute('data-patch-card');
+          if (patchWord) {
+            const missStr = card.getAttribute('data-patch-missing') || '';
+            const missingLetters = missStr ? missStr.split(',').filter(Boolean) : [];
+            state.focusedWord = patchWord;
+            state.pendingPatch = { word: patchWord, missingLetters };
+            renderFocusWordPanel();
+            renderPatchSuggestBox();
+            const box = document.getElementById('patch-suggest-box');
+            if (box) box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            return;
+          }
+          const w = card.getAttribute('data-add-word');
+          if (w) {
+            state.focusedWord = w;
+            renderFocusWordPanel();
+            addWordToSelection(w);
+          }
+        };
+        candContainer.addEventListener('click', (e) => {
           const inspectBtn = e.target.closest('[data-inspect-word]');
           if (inspectBtn) {
             e.stopPropagation();
             state.focusedWord = inspectBtn.getAttribute('data-inspect-word');
             renderFocusWordPanel();
-            renderCandidates();
+            renderCandidates({ preserveScroll: true });
             return;
           }
-          const card = e.target.closest('[data-add-word]');
-          if (card) {
-            const w = card.getAttribute('data-add-word');
-            state.focusedWord = w;
-            renderFocusWordPanel();
-            addWordToSelection(w);
+          const card = e.target.closest('[data-add-word], [data-patch-card]');
+          if (card) activateCandidateCard(card);
+        });
+        candContainer.addEventListener('keydown', (e) => {
+          if (e.key !== 'Enter' && e.key !== ' ') return;
+          if (e.target.closest('[data-inspect-word]')) return;
+          const card = e.target.closest('[data-add-word], [data-patch-card]');
+          if (!card) return;
+          e.preventDefault();
+          activateCandidateCard(card);
+        });
+
+        // 全局键盘快捷键
+        document.addEventListener('keydown', (e) => {
+          const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+          const inEditable = tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target && e.target.isContentEditable);
+
+          if ((e.ctrlKey || e.metaKey) && !inEditable) {
+            if (e.key.toLowerCase() === 'z' && !e.shiftKey) {
+              e.preventDefault();
+              undoAction();
+              return;
+            }
+            if ((e.key.toLowerCase() === 'z' && e.shiftKey) || e.key.toLowerCase() === 'y') {
+              e.preventDefault();
+              redoAction();
+              return;
+            }
+          }
+          if (inEditable) return;
+
+          if (e.key === '/') {
+            e.preventDefault();
+            document.getElementById('cand-search-input').focus();
+          } else if (e.key === 'Backspace') {
+            e.preventDefault();
+            undoAction();
+          } else if (e.key.toLowerCase() === 'l' && state.focusedWord) {
+            e.preventDefault();
+            toggleLockWord(state.focusedWord);
           }
         });
 
         // 右侧整句翻译
         document.getElementById('translate-sentence-btn').addEventListener('click', translateCurrentSentence);
 
-        // 自动完整组合操作
+        // 自动完整组合风格切换与操作
+        document.getElementById('solver-style-select').addEventListener('change', (e) => {
+          state.solverStyle = e.target.value || 'balanced';
+          recomputeAll({ resetLimit: false });
+        });
         document.getElementById('solver-list').addEventListener('click', (e) => {
+          const patchBtn = e.target.closest('[data-solver-patch]');
+          if (patchBtn) {
+            const letter = patchBtn.getAttribute('data-solver-patch');
+            if (letter) {
+              state.pendingPatch = { word: '', missingLetters: [letter] };
+              renderPatchSuggestBox();
+              const box = document.getElementById('patch-suggest-box');
+              if (box) box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+              showToast(`已展开「+${letter.toUpperCase()}」反向补齐建议`);
+            }
+            return;
+          }
           const loadBtn = e.target.closest('[data-solver-load]');
           if (loadBtn) {
             const idx = parseInt(loadBtn.getAttribute('data-solver-load'), 10);
             const res = state.solverResults[idx];
             if (res) {
-              state.selectedWords = [...state.selectedWords, ...res.words];
-              recomputeAll();
-              showToast('已载入完整组合');
+              pushHistory();
+              res.words.forEach((w) => {
+                state.phraseItems.push({ id: nextItemId++, word: w, locked: false, custom: false, invalid: false });
+              });
+              recomputeAll({ resetLimit: false });
+              showToast('已载入组合（可按 Ctrl+Z 撤销）');
             }
             return;
           }
@@ -3061,28 +4982,30 @@
           }
         });
 
-        // 收藏夹操作
+        // 收藏夹操作（按 id 删除/编辑 + 防抖持久化）
+        const debouncedPersistFavs = debounce(persistFavorites, 300);
         document.getElementById('fav-list').addEventListener('click', (e) => {
           const copyBtn = e.target.closest('[data-fav-copy]');
           if (copyBtn) {
             copyText(copyBtn.getAttribute('data-fav-copy'));
             return;
           }
-          const delBtn = e.target.closest('[data-fav-del]');
+          const delBtn = e.target.closest('[data-fav-del-id]');
           if (delBtn) {
-            const idx = parseInt(delBtn.getAttribute('data-fav-del'), 10);
-            state.favorites.splice(idx, 1);
-            try { localStorage.setItem(LS_FAV_KEY, JSON.stringify(state.favorites)); } catch (_) {}
+            const id = delBtn.getAttribute('data-fav-del-id');
+            state.favorites = state.favorites.filter((f) => f.id !== id);
+            persistFavorites();
             renderFavorites();
           }
         });
         document.getElementById('fav-list').addEventListener('input', (e) => {
-          const inp = e.target.closest('[data-fav-note]');
+          const inp = e.target.closest('[data-fav-note-id]');
           if (!inp) return;
-          const idx = parseInt(inp.getAttribute('data-fav-note'), 10);
-          if (state.favorites[idx]) {
-            state.favorites[idx].note = inp.value;
-            try { localStorage.setItem(LS_FAV_KEY, JSON.stringify(state.favorites)); } catch (_) {}
+          const id = inp.getAttribute('data-fav-note-id');
+          const fav = state.favorites.find((f) => f.id === id);
+          if (fav) {
+            fav.note = inp.value;
+            debouncedPersistFavs();
           }
         });
         document.getElementById('export-md-btn').addEventListener('click', exportFavoritesMarkdown);
@@ -3091,13 +5014,13 @@
         document.getElementById('purify-toggle').addEventListener('change', (e) => {
           state.purifyMode = e.target.checked;
           rebuildDictionary();
-          recomputeAll();
+          recomputeAll({ resetLimit: false });
           showToast(state.purifyMode ? '已开启词库净化（过滤人名与口语词）' : '已关闭净化（展示全量影视词库）');
         });
         document.getElementById('tier-select').addEventListener('change', (e) => {
           state.corpusTier = parseInt(e.target.value, 10) || 40000;
           rebuildDictionary();
-          recomputeAll();
+          recomputeAll({ resetLimit: false });
           showToast(`已切换词库档位：${(state.corpusTier / 10000)} 万词`);
         });
         document.getElementById('reset-cache-btn').addEventListener('click', async () => {
@@ -3135,9 +5058,15 @@
 
       // 启动应用
       function bootstrap() {
+        initSolverWorker();
         try {
           const savedFavs = JSON.parse(localStorage.getItem(LS_FAV_KEY) || '[]');
-          if (Array.isArray(savedFavs)) state.favorites = savedFavs;
+          if (Array.isArray(savedFavs)) {
+            state.favorites = savedFavs.map((f, i) => ({
+              ...f,
+              id: f.id || `fav_legacy_${i}_${f.createdAt || Date.now()}`
+            }));
+          }
         } catch (_) {}
         try {
           const savedZh = JSON.parse(localStorage.getItem(LS_ZH_CACHE_KEY) || '{}');
