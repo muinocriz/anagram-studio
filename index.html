@@ -1090,8 +1090,8 @@
 
         <div class="source-row">
           <div class="source-input-wrap">
-            <input type="text" id="source-input" class="source-input" value="dormitory" placeholder="输入英文原文短语，例如 dormitory" autocomplete="off" spellcheck="false" />
-            <span class="source-count" id="source-letter-count">13 字母</span>
+            <input type="text" id="source-input" class="source-input" placeholder="输入英文原文短语" autocomplete="off" spellcheck="false" />
+            <span class="source-count" id="source-letter-count">0 字母</span>
           </div>
         </div>
 
@@ -1120,7 +1120,7 @@
       <section class="panel">
         <div class="panel-header">
           <h2 class="panel-title">02 · 字母池、当前组合与锁定词</h2>
-          <span class="panel-badge" id="pool-stats-badge">已用 0 / 总计 13，剩余 13 字母</span>
+          <span class="panel-badge" id="pool-stats-badge">已用 0 / 总计 0，剩余 0 字母</span>
         </div>
 
         <!-- 字母池可视化 -->
@@ -1188,7 +1188,7 @@
         </div>
 
         <div class="cand-meta-line" id="cand-meta-line">
-          <span>正在准备候选词...</span>
+          <span>请输入英文原文</span>
         </div>
 
         <div id="cand-groups-container"></div>
@@ -1235,7 +1235,7 @@
           <span class="panel-badge" id="solver-count-badge">0 组</span>
         </div>
         <div class="solver-list" id="solver-list">
-          <div class="empty-state">正在搜索完整组合...</div>
+          <div class="empty-state">请输入英文原文</div>
         </div>
       </section>
 
@@ -1600,7 +1600,7 @@
       // 3. 全局状态
       // =========================================================================
       const state = {
-        basePhrase: 'perfect murder',
+        basePhrase: '',
         modifier: '',
         lockedWords: [],
         selectedWords: [],
@@ -2055,6 +2055,7 @@
       // 8. 死路检测（记忆化 DFS）与自动完整组合求解器
       // =========================================================================
       function getActiveSourceString() {
+        if (!cleanLetters(state.basePhrase)) return '';
         return state.modifier ? `${state.modifier} ${state.basePhrase}` : state.basePhrase;
       }
 
@@ -2375,6 +2376,14 @@
         const remStr = countsToKey(state.remainingCounts);
         const modeText = state.purifyMode ? '净化标准词库' : '全量影视词库';
 
+        if (state.totalLen === 0) {
+          badge.textContent = '0 个匹配';
+          metaLine.innerHTML = `<span>请输入英文原文</span><span>${modeText}</span>`;
+          container.innerHTML = '';
+          loadMoreWrap.style.display = 'none';
+          return;
+        }
+
         if (!state.lockValid) {
           badge.textContent = '锁定词缺字母';
           metaLine.innerHTML = `<span>请先补充修饰词或移除冲突的锁定词</span><span>${modeText}</span>`;
@@ -2539,6 +2548,12 @@
         const badge = document.getElementById('solver-count-badge');
         const prefix = [...state.lockedWords, ...state.selectedWords];
 
+        if (state.totalLen === 0) {
+          badge.textContent = '0 组';
+          listEl.innerHTML = '<div class="empty-state">请输入英文原文</div>';
+          return;
+        }
+
         if (!state.lockValid) {
           badge.textContent = '0 组';
           listEl.innerHTML = '<div class="empty-state">锁定词缺少字母，无法求解</div>';
@@ -2676,6 +2691,11 @@
       }
 
       function runBatchModifierScan() {
+        if (state.totalLen === 0) {
+          showToast('请先输入英文原文');
+          return;
+        }
+
         const mods = ['', 'a', 'the', 'one', 'my', 'his', 'is a', 'to a'];
         const box = document.getElementById('scan-results-box');
         const grid = document.getElementById('scan-grid');
@@ -2883,6 +2903,9 @@
         document.getElementById('source-input').addEventListener('input', (e) => {
           state.basePhrase = e.target.value;
           recomputeAll();
+          if (state.totalLen === 0) {
+            document.getElementById('scan-results-box').classList.remove('open');
+          }
         });
 
         // 快捷修饰词按钮
