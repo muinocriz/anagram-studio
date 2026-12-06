@@ -1417,6 +1417,49 @@
       border: 1px solid var(--color-amber-border);
       color: var(--color-amber);
     }
+
+    .panel-header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .letter-tile.wildcard {
+      border-style: dashed;
+      border-color: var(--color-amber);
+      background: var(--color-amber-bg);
+      color: var(--color-amber);
+      width: auto;
+      min-width: 34px;
+      padding: 0 6px;
+      font-size: 13px;
+    }
+
+    .letter-tile.wildcard.used {
+      opacity: 0.72;
+      text-decoration: line-through;
+    }
+
+    .sw-tile.wildcard {
+      border-style: dashed;
+      border-color: var(--color-amber);
+      background: var(--color-amber-bg);
+      color: var(--color-amber);
+    }
+
+    .wc-wildcard-badge {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--color-forest-bg);
+      border: 1px solid var(--color-forest-border);
+      color: var(--color-forest);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
   </style>
 </head>
 <body>
@@ -1467,7 +1510,10 @@
       <section class="panel">
         <div class="panel-header">
           <h2 class="panel-title">01 · 原文与修饰词扩展</h2>
-          <button type="button" id="scan-modifiers-btn" class="btn-primary btn-sm">批量扫描修饰词</button>
+          <div class="panel-header-actions">
+            <button type="button" id="scan-synonyms-btn" class="btn-sm" title="自动尝试替换原文中的词为近义词或词形变体">同义词 / 词形替换扫描</button>
+            <button type="button" id="scan-modifiers-btn" class="btn-primary btn-sm">批量扫描修饰词</button>
+          </div>
         </div>
 
         <div class="source-row">
@@ -1495,6 +1541,10 @@
           <span class="mod-custom-wrap">
             <input type="text" id="custom-mod-input" class="mod-custom-input" placeholder="自定义修饰词" autocomplete="off" spellcheck="false" />
           </span>
+          <label class="toggle-label" title="模拟人名中间名首字母 A–Z，允许在组合中免费补 1 个任意字母">
+            <input type="checkbox" id="wildcard-toggle" />
+            <span>+1 万能字母 (A–Z)</span>
+          </label>
         </div>
 
         <div class="scan-results" id="scan-results-box">
@@ -2052,6 +2102,7 @@
         basePhrase: '',
         modifier: '',
         modifierPos: 'prefix', // 'prefix' | 'suffix'
+        wildcardMode: false,   // +1 万能字母（模拟人名中间名首字母 A-Z）
         phraseItems: [],       // [{ id, word, locked, custom, invalid }]
         focusedWord: null,
         sortBy: 'common',      // 'common' | 'hero' | 'length' | 'alpha'
@@ -2093,6 +2144,8 @@
         remainingCounts: new Uint8Array(26),
         remainingMask: 0,
         remainingLen: 0,
+        wildcardAvailable: 0,  // 0 或 1
+        wildcardUsedLetter: '', // 已被消耗的万能字母（如 'v'）
         candidates: [],        // [{ entry, zh, canComplete, isExact, missingCount, missingLetters }]
         visibleFiltered: [],   // 当前筛选排序后的完整列表（供懒计算与回车加入首项）
         rareLetters: [],       // [{ ch, count }]
@@ -2629,6 +2682,21 @@
           'up', 'us', 'we', 'as', 'an'
         ]);
 
+        const COMMON_NAMES = new Set((
+          'adam alan alex alice alma amber amelia amy anna anne arthur aria ash aura ava ' +
+          'bella ben beth blake bruce cain cara carl carmen carol casey charles chloe chris clara clark cole cora ' +
+          'dale dan dana dante dave david dawn dean diana don dora drew earl ed edgar edith edward elena eli elias ' +
+          'ella ellen ellis elsa emma eric erin esther ethan eva evan eve ezra faith felix finn flora floyd frank fred ' +
+          'gabe gail gary gene george gina glen grace grant greg gwen hannah hans harry hazel heath helen henry hope hugh hugo ' +
+          'ian ida iris irma isaac ivan ivy jack jacob jade jake james jane jean jeff jess jill jim joan joe joel john jon jose josh joy jude julia june ' +
+          'karl kate kay keith ken kent kevin kim kirk kurt kyle lana lance lara lars laura leah lee lena leo leon levi liam lily linda lisa lois lola louis luca lucas lucy luke luna lydia lyle lynn ' +
+          'mabel mae mara marc marco maria marie mark martha martin mary mason matt max maya may meg mia mike mila miles milo mina mira mona ' +
+          'nate neal ned neil nell nick nico nina noah noel nora norma olga olive omar opal oscar otto owen pam pat paul paula pearl peter phil quinn ' +
+          'rachel ralph ray reed reid rene rex rhea rita rob robin roger roman ron rosa rose ross roy ruby ruth ryan ' +
+          'sage sally sam sara sarah saul sean seth shane simon sofia sonia stella steve susan tara ted tess theo thomas tim tina toby todd tom tony troy tyler ' +
+          'uma vera verne victor viola wade walt ward wayne wes will wren wyatt xavier yale yuri zack zane zara zoe'
+        ).split(' '));
+
         let dictList = [];
         let dictMap = new Map();
         let solvableMemo = new Map();
@@ -2846,12 +2914,38 @@
             if (verbCount > 0) raw += 12;
             raw += funcRatio * 10;
           } else if (style === 'name') {
-            // 人名/化名：强烈偏好 2 词、无功能词
+            // 人名/化名：强烈偏好 2 词、无功能词，对常见英文名额外加分
             if (entries.length === 2) raw += 20;
             else raw -= 16;
             raw -= funcCount * 18;
+            for (let i = 0; i < entries.length; i++) {
+              if (COMMON_NAMES.has(entries[i].word)) raw += 18;
+            }
           }
           return Math.round(raw);
+        }
+
+        function subtractWithWildcard(poolCounts, entry) {
+          const next = new Uint8Array(26);
+          const wc = entry.counts;
+          let mask = 0;
+          let len = 0;
+          let missing = 0;
+          for (let i = 0; i < 26; i++) {
+            const diff = poolCounts[i] - wc[i];
+            if (diff < 0) {
+              missing += -diff;
+              if (missing > 1) return null;
+              next[i] = 0;
+            } else {
+              next[i] = diff;
+              if (diff > 0) {
+                mask |= (1 << i);
+                len += diff;
+              }
+            }
+          }
+          return { counts: next, mask, len, usedWildcard: missing === 1 };
         }
 
         function checkCandidates(req) {
@@ -2860,11 +2954,12 @@
           const poolLen = req.poolLen;
           const minLen = req.minLen;
           const allowSingle = !!req.allowSingle;
+          const hasWildcard = !!req.wildcard;
           const excludeSet = req.excludeWords && req.excludeWords.length ? new Set(req.excludeWords) : null;
           ensureMemoContext(req.memoCtx || '');
 
           const { byLetter } = buildSubPool(poolCounts, poolMask, poolLen, minLen, allowSingle, excludeSet);
-          const maxDepth = Math.min(8, Math.ceil(poolLen / Math.max(2, minLen)) + 1);
+          const maxDepth = Math.min(8, Math.ceil((poolLen + (hasWildcard ? 1 : 0)) / Math.max(2, minLen)) + 1);
           const out = {};
           const words = req.checkWords || [];
 
@@ -2872,6 +2967,45 @@
             const w = words[i];
             const e = dictMap.get(w);
             if (!e) continue;
+
+            if (hasWildcard) {
+              const nx = subtractWithWildcard(poolCounts, e);
+              if (!nx) continue;
+              if (nx.len === 0) {
+                out[w] = true;
+                continue;
+              }
+              if (nx.usedWildcard) {
+                // 万能字母已被该词消耗，剩余部分需精确完成
+                if (isRemainderTooSmall(nx.counts, nx.len, minLen, allowSingle)) {
+                  out[w] = false;
+                } else {
+                  out[w] = canComplete(nx.counts, nx.mask, nx.len, byLetter, minLen, allowSingle, { steps: 2200 }, maxDepth - 1);
+                }
+              } else {
+                // 万能字母尚未消耗：先测精确，不行再测补 1 个高频字母
+                if (!isRemainderTooSmall(nx.counts, nx.len, minLen, allowSingle)) {
+                  const exactOk = canComplete(nx.counts, nx.mask, nx.len, byLetter, minLen, allowSingle, { steps: 1400 }, maxDepth - 1);
+                  if (exactOk === true) { out[w] = true; continue; }
+                }
+                const probes = ['e', 'a', 's', 'r', 't', 'i', 'n', 'o'];
+                let anyOk = false;
+                for (let p = 0; p < probes.length; p++) {
+                  const c = probes[p].charCodeAt(0) - 97;
+                  const tc = new Uint8Array(nx.counts);
+                  tc[c]++;
+                  const tm = nx.mask | (1 << c);
+                  const { byLetter: bl2 } = buildSubPool(tc, tm, nx.len + 1, minLen, allowSingle, excludeSet);
+                  if (canComplete(tc, tm, nx.len + 1, bl2, minLen, allowSingle, { steps: 600 }, maxDepth - 1) === true) {
+                    anyOk = true;
+                    break;
+                  }
+                }
+                out[w] = anyOk ? true : null;
+              }
+              continue;
+            }
+
             if (e.len === poolLen) {
               out[w] = true;
               continue;
@@ -2892,7 +3026,7 @@
           if (subWords.length === 0) return { results: [], totalFound: 0 };
 
           const maxDepth = style === 'name'
-            ? 2
+            ? 3
             : Math.min(7, Math.ceil(poolLen / Math.max(2, minLen)) + 1);
           const targetPoolSize = maxResults * 8;
           const rawResults = [];
@@ -2981,8 +3115,39 @@
           const maxResults = req.maxResults || 20;
           const origSig = req.origSig || '';
           const style = req.style || 'balanced';
+          const hasWildcard = !!req.wildcard;
           const excludeSet = req.excludeWords && req.excludeWords.length ? new Set(req.excludeWords) : null;
           ensureMemoContext(req.memoCtx || '');
+
+          // +1 万能字母模式（模拟人名中间名首字母 A–Z）：直接扩展为多字母并行求解
+          if (hasWildcard) {
+            const all = [];
+            const seen = new Set();
+            const probeLetters = ['e', 'a', 's', 'r', 't', 'i', 'n', 'o', 'd', 'l', 'c', 'u', 'm', 'h', 'p', 'b', 'g', 'y'];
+            let totalFound = 0;
+            for (let i = 0; i < probeLetters.length; i++) {
+              const ch = probeLetters[i];
+              const c = ch.charCodeAt(0) - 97;
+              const nextCounts = new Uint8Array(poolCounts);
+              nextCounts[c]++;
+              const nextMask = poolMask | (1 << c);
+              const sub = runExactSolve(
+                nextCounts, nextMask, poolLen + 1, minLen, allowSingle,
+                excludeSet, origSig, 4, 3200, style
+              );
+              totalFound += sub.totalFound;
+              for (let k = 0; k < sub.results.length; k++) {
+                const r = sub.results[k];
+                const sig = [...r.words].sort().join(' ');
+                if (!seen.has(sig)) {
+                  seen.add(sig);
+                  all.push({ ...r, wildcardLetter: ch });
+                }
+              }
+            }
+            all.sort((a, b) => b.score - a.score);
+            return { results: all.slice(0, maxResults), totalFound };
+          }
 
           const exact = runExactSolve(
             poolCounts, poolMask, poolLen, minLen, allowSingle,
@@ -3164,6 +3329,7 @@
           basePhrase: state.basePhrase,
           modifier: state.modifier,
           modifierPos: state.modifierPos,
+          wildcardMode: state.wildcardMode,
           phraseItems: clonePhraseItems(state.phraseItems)
         };
       }
@@ -3178,6 +3344,7 @@
         state.basePhrase = snap.basePhrase;
         state.modifier = snap.modifier;
         state.modifierPos = snap.modifierPos || 'prefix';
+        state.wildcardMode = !!snap.wildcardMode;
         state.phraseItems = clonePhraseItems(snap.phraseItems);
         syncSourceControlsFromState();
         recomputeAll({ resetLimit: false });
@@ -3203,6 +3370,8 @@
         if (srcInput && srcInput.value !== state.basePhrase) srcInput.value = state.basePhrase;
         const posSel = document.getElementById('mod-pos-select');
         if (posSel) posSel.value = state.modifierPos;
+        const wildToggle = document.getElementById('wildcard-toggle');
+        if (wildToggle) wildToggle.checked = !!state.wildcardMode;
         let matchedPreset = false;
         document.querySelectorAll('.mod-btn').forEach((b) => {
           const isMatch = (b.getAttribute('data-mod') || '') === state.modifier;
@@ -3255,31 +3424,43 @@
 
         const rem = new Uint8Array(total.counts);
         let remLen = total.len;
+        let wildcardLeft = state.wildcardMode && total.len > 0 ? 1 : 0;
+        let wildcardUsedLetter = '';
         let lockValid = true;
         const missingLock = new Uint8Array(26);
         const invalidManual = [];
 
-        // 1. 先扣除锁定词
+        // 1. 先扣除锁定词（允许消耗 1 张万能字母）
         for (let i = 0; i < state.phraseItems.length; i++) {
           const item = state.phraseItems[i];
           if (!item.locked) continue;
           const w = cleanLetters(item.word);
-          let ok = true;
           const need = new Uint8Array(26);
           for (let j = 0; j < w.length; j++) need[w.charCodeAt(j) - 97]++;
+          let missTotal = 0;
+          let missChar = '';
           for (let c = 0; c < 26; c++) {
             if (need[c] > rem[c]) {
-              missingLock[c] += (need[c] - rem[c]);
-              ok = false;
+              const d = need[c] - rem[c];
+              missTotal += d;
+              missChar = String.fromCharCode(97 + c);
             }
           }
-          if (ok) {
+          if (missTotal === 0 || (missTotal === 1 && wildcardLeft > 0)) {
+            if (missTotal === 1) {
+              wildcardLeft--;
+              wildcardUsedLetter = missChar;
+            }
             for (let c = 0; c < 26; c++) {
-              rem[c] -= need[c];
-              remLen -= need[c];
+              const take = Math.min(rem[c], need[c]);
+              rem[c] -= take;
+              remLen -= take;
             }
             item.invalid = false;
           } else {
+            for (let c = 0; c < 26; c++) {
+              if (need[c] > rem[c]) missingLock[c] += (need[c] - rem[c]);
+            }
             item.invalid = true;
             lockValid = false;
           }
@@ -3290,12 +3471,12 @@
           for (let i = 0; i < 26; i++) {
             if (missingLock[i] > 0) parts.push(`${String.fromCharCode(65 + i)}×${missingLock[i]}`);
           }
-          state.missingLettersMsg = `当前原文缺少锁定词所需字母：${parts.join('、')}（可尝试添加修饰词或取消锁定）`;
+          state.missingLettersMsg = `当前原文缺少锁定词所需字母：${parts.join('、')}（可尝试添加修饰词、开启 +1 万能字母或取消锁定）`;
         } else {
           state.missingLettersMsg = '';
         }
 
-        // 2. 再按顺序扣除普通已选词（放不下的保留并标红，不再静默丢弃）
+        // 2. 再按顺序扣除普通已选词（支持消耗万能字母；放不下的标红保留）
         for (let i = 0; i < state.phraseItems.length; i++) {
           const item = state.phraseItems[i];
           if (item.locked) continue;
@@ -3306,6 +3487,21 @@
             rem.set(next.counts);
             remLen = next.len;
             item.invalid = false;
+          } else if (lockValid && wildcardLeft > 0) {
+            const diff = diffWordAgainstPool(rem, entry, 1);
+            if (diff && diff.missingCount === 1) {
+              wildcardLeft--;
+              wildcardUsedLetter = diff.missingLetters[0];
+              for (let c = 0; c < 26; c++) {
+                const take = Math.min(rem[c], entry.counts[c]);
+                rem[c] -= take;
+                remLen -= take;
+              }
+              item.invalid = false;
+            } else {
+              item.invalid = true;
+              invalidManual.push(item.word);
+            }
           } else {
             item.invalid = true;
             invalidManual.push(item.word);
@@ -3320,6 +3516,8 @@
         state.remainingCounts = rem;
         state.remainingMask = countsToMask(rem);
         state.remainingLen = remLen;
+        state.wildcardAvailable = wildcardLeft;
+        state.wildcardUsedLetter = wildcardUsedLetter;
 
         // 清理已耗尽的字母筛选条件
         state.requiredLetters = state.requiredLetters.filter((ch) => {
@@ -3459,36 +3657,43 @@
           return;
         }
 
-        // Phase 1（同步毫秒级）：筛选精确 + 近似候选词并立即展示
+        // Phase 1（同步毫秒级）：筛选精确 + 万能字母/近似候选词并立即展示
+        const effectiveTol = Math.max(state.allowMissing, state.wildcardAvailable);
         const { exactList, nearList } = buildSubPoolWords(
           state.remainingCounts,
           state.remainingMask,
           state.remainingLen,
           state.minLen,
           state.allowSingleLetter,
-          state.allowMissing
+          effectiveTol
         );
         state.rareLetters = computeRareRemainingLetters(exactList);
 
         const exactCands = exactList.map(({ entry: e }) => {
-          const isExact = e.len === state.remainingLen;
+          const isExact = e.len === state.remainingLen && state.wildcardAvailable === 0;
           return {
             entry: e,
             zh: getShortZh(e.word),
             canComplete: isExact ? true : 'pending',
             isExact,
             missingCount: 0,
-            missingLetters: []
+            missingLetters: [],
+            usesWildcard: false
           };
         });
-        const nearCands = nearList.map(({ entry: e, missingCount, missingLetters }) => ({
-          entry: e,
-          zh: getShortZh(e.word),
-          canComplete: null,
-          isExact: false,
-          missingCount,
-          missingLetters
-        }));
+        const nearCands = nearList.map(({ entry: e, missingCount, missingLetters }) => {
+          const usesWildcard = missingCount === 1 && state.wildcardAvailable === 1;
+          const isExact = usesWildcard && e.len === state.remainingLen + 1;
+          return {
+            entry: e,
+            zh: getShortZh(e.word),
+            canComplete: usesWildcard ? (isExact ? true : 'pending') : null,
+            isExact,
+            missingCount: usesWildcard ? 0 : missingCount,
+            missingLetters,
+            usesWildcard
+          };
+        });
 
         state.candidates = [...exactCands, ...nearCands];
 
@@ -3500,7 +3705,7 @@
         renderSolverResults();
         renderPhraseTranslationBox();
 
-        // Phase 2（异步 Worker）：懒计算当前可见精确候选的死路状态 + 运行自动求解器
+        // Phase 2（异步 Worker）：懒计算当前可见可选候选的死路状态 + 运行自动求解器
         const checkLimit = state.hideDeadEnd ? Math.max(state.displayLimit, 240) : state.displayLimit;
         const checkWords = state.visibleFiltered
           .slice(0, checkLimit)
@@ -3517,6 +3722,7 @@
           poolLen: state.remainingLen,
           minLen: state.minLen,
           allowSingle: state.allowSingleLetter,
+          wildcard: state.wildcardAvailable,
           excludeWords,
           origSig: getOriginalMultisetSig(),
           style: state.solverStyle,
@@ -3564,6 +3770,7 @@
           poolLen: state.remainingLen,
           minLen: state.minLen,
           allowSingle: state.allowSingleLetter,
+          wildcard: state.wildcardAvailable,
           excludeWords,
           checkWords,
           runSolve: false,
@@ -3635,6 +3842,13 @@
             }
             html += `<span class="${cls}"${dataAttr}>${ch}</span>`;
           }
+          if (state.wildcardMode) {
+            if (state.wildcardAvailable > 0) {
+              html += `<span class="letter-tile wildcard" title="剩余 1 张万能字母（可代表 A–Z 任意字母）">*A-Z</span>`;
+            } else if (state.wildcardUsedLetter) {
+              html += `<span class="letter-tile wildcard used" title="万能字母已作为 ${state.wildcardUsedLetter.toUpperCase()} 使用">${state.wildcardUsedLetter.toUpperCase()}*</span>`;
+            }
+          }
           poolEl.innerHTML = html;
         }
 
@@ -3685,6 +3899,9 @@
         const hasInvalid = state.phraseItems.some((it) => it.invalid);
         const completeBanner = document.getElementById('complete-banner');
         if (state.lockValid && !hasInvalid && state.totalLen > 0 && state.remainingLen === 0 && state.phraseItems.length > 0) {
+          completeBanner.textContent = state.wildcardUsedLetter
+            ? `✓ 完美拆字完成！（万能字母已补「${state.wildcardUsedLetter.toUpperCase()}.」）`
+            : '✓ 完美拆字完成！所有字母已全部用完。';
           completeBanner.classList.add('show');
         } else {
           completeBanner.classList.remove('show');
@@ -3716,9 +3933,13 @@
         } else {
           const reqSet = new Set(state.requiredLetters);
           const remStr = countsToKey(state.remainingCounts);
-          remEl.innerHTML = remStr.split('').map((ch) =>
+          let remHtml = remStr.split('').map((ch) =>
             `<span class="sw-tile ${reqSet.has(ch) ? 'filter-active' : ''}" data-toggle-letter="${ch}">${ch}</span>`
           ).join('');
+          if (state.wildcardAvailable > 0) {
+            remHtml += `<span class="sw-tile wildcard" title="剩余 1 张万能字母">*</span>`;
+          }
+          remEl.innerHTML = remHtml;
         }
         undoBtn.disabled = state.historyPast.length === 0;
       }
@@ -3793,16 +4014,21 @@
           const missLabel = item.missingLetters.map((c) => `+${c.toUpperCase()}`).join('');
           missBadge = `<span class="wc-missing-badge">缺 ${esc(missLabel)}</span>`;
           statusText = `点击查看反向补齐 · 词频 ${item.entry.freq.toLocaleString()}`;
-        } else if (status === true) {
-          statusCls = 'ok';
-          statusText = `✓ 可完成 · 词频 ${item.entry.freq.toLocaleString()}`;
-        } else if (status === false) {
-          statusCls = 'dead';
-          statusText = `× 死路 · 词频 ${item.entry.freq.toLocaleString()}`;
-          cardCls = 'deadend';
-        } else if (status === null) {
-          statusCls = 'unknown';
-          statusText = `? 未确定 · 词频 ${item.entry.freq.toLocaleString()}`;
+        } else {
+          if (item.usesWildcard && item.missingLetters && item.missingLetters.length === 1) {
+            missBadge = `<span class="wc-wildcard-badge">用 *${item.missingLetters[0].toUpperCase()}</span>`;
+          }
+          if (status === true) {
+            statusCls = 'ok';
+            statusText = `✓ 可完成 · 词频 ${item.entry.freq.toLocaleString()}`;
+          } else if (status === false) {
+            statusCls = 'dead';
+            statusText = `× 死路 · 词频 ${item.entry.freq.toLocaleString()}`;
+            cardCls = 'deadend';
+          } else if (status === null) {
+            statusCls = 'unknown';
+            statusText = `? 未确定 · 词频 ${item.entry.freq.toLocaleString()}`;
+          }
         }
 
         const zhHtml = item.zh
@@ -4134,7 +4360,7 @@
           const nm = res.nearMiss;
           const nmTag = nm
             ? `<span class="nearmiss-tag">${nm.type === 'extra' ? `多出 ${nm.letter.toUpperCase()}` : `仅缺 +${nm.letter.toUpperCase()}`}</span>`
-            : '';
+            : (res.wildcardLetter ? `<span class="wc-wildcard-badge">补 ${res.wildcardLetter.toUpperCase()}.</span>` : '');
           const actionBtn = nm && nm.type === 'missing'
             ? `<button type="button" class="btn-sm" data-solver-patch="${esc(nm.letter)}">补齐 ${nm.letter.toUpperCase()}</button>`
             : `<button type="button" class="btn-sm" data-solver-load="${idx}">载入</button>`;
@@ -4222,7 +4448,13 @@
         const w = cleanLetters(word);
         if (!w) return;
         const entry = state.dictMap.get(w) || createEntry(w, 1);
-        if (!state.lockValid || !canSubtract(state.remainingCounts, state.remainingMask, entry)) {
+        const canExact = state.lockValid && canSubtract(state.remainingCounts, state.remainingMask, entry);
+        let canWild = false;
+        if (!canExact && state.lockValid && state.wildcardAvailable > 0) {
+          const diff = diffWordAgainstPool(state.remainingCounts, entry, 1);
+          if (diff && diff.missingCount === 1) canWild = true;
+        }
+        if (!canExact && !canWild) {
           showToast(`剩余字母不足以加入「${w}」`);
           return;
         }
@@ -4303,6 +4535,7 @@
         const mods = ['', 'a', 'the', 'one', 'my', 'his', 'is a', 'to a', 'of mine'];
         const box = document.getElementById('scan-results-box');
         const grid = document.getElementById('scan-grid');
+        document.getElementById('scan-summary-text').textContent = '修饰词批量扫描结果（点击卡片一键切换）：';
         box.classList.add('open');
 
         // 先渲染占位卡片，逐个异步扫描不卡顿
@@ -4377,6 +4610,233 @@
             cardEl.innerHTML = `
               <div class="scan-item-top">
                 <span>${mod ? (state.modifierPos === 'suffix' ? `… + ${esc(mod)}` : `+ ${esc(mod)}`) : '无修饰词'}</span>
+                <span style="color:${results.length > 0 ? 'var(--color-forest)' : 'var(--text-muted)'}">${countLabel}</span>
+              </div>
+              <div class="scan-item-sample">${esc(bestSample)}</div>
+            `;
+          }
+        }
+      }
+
+      // =========================================================================
+      // 11.5 原文同义词 / 词形双向替换扫描（内置词表 + 规则词形 + 可选 Datamuse API）
+      // =========================================================================
+      const SYNONYM_GROUPS = [
+        ['murder', 'crime', 'killing', 'death', 'slay', 'homicide', 'slaughter', 'fatal'],
+        ['perfect', 'pure', 'ideal', 'flawless', 'true', 'clean', 'prime', 'complete'],
+        ['secret', 'hidden', 'cipher', 'code', 'riddle', 'mystery', 'silent', 'covert'],
+        ['dark', 'black', 'shadow', 'night', 'grim', 'bleak', 'dim', 'shade'],
+        ['ghost', 'spirit', 'soul', 'phantom', 'wraith', 'specter', 'haunt'],
+        ['blood', 'crimson', 'red', 'scarlet', 'gore', 'vein'],
+        ['blade', 'knife', 'dagger', 'sword', 'steel', 'edge', 'weapon'],
+        ['poison', 'venom', 'toxin', 'fatal', 'curse', 'blight'],
+        ['killer', 'slayer', 'hunter', 'fiend', 'villain', 'criminal', 'culprit'],
+        ['truth', 'fact', 'proof', 'clue', 'verdict', 'honest', 'real'],
+        ['lie', 'hoax', 'fake', 'false', 'fraud', 'deceit', 'trick', 'mask'],
+        ['fear', 'dread', 'terror', 'panic', 'horror', 'fright'],
+        ['anger', 'fury', 'rage', 'wrath', 'ire', 'hate'],
+        ['love', 'heart', 'desire', 'passion', 'adore', 'fond'],
+        ['oath', 'vow', 'creed', 'faith', 'pact', 'pledge', 'bond'],
+        ['curse', 'doom', 'hex', 'fate', 'omen', 'bane', 'ruin'],
+        ['grave', 'tomb', 'crypt', 'vault', 'coffin', 'skull'],
+        ['king', 'lord', 'prince', 'crown', 'ruler', 'monarch', 'saint'],
+        ['devil', 'demon', 'evil', 'sin', 'wicked', 'fiend', 'hell'],
+        ['house', 'manor', 'tower', 'castle', 'hall', 'room', 'abbey', 'church'],
+        ['trap', 'snare', 'web', 'net', 'cage', 'lock', 'chain'],
+        ['silent', 'quiet', 'mute', 'still', 'hush', 'calm', 'whisper'],
+        ['fire', 'flame', 'blaze', 'ash', 'ember', 'burn', 'heat'],
+        ['cold', 'ice', 'frost', 'chill', 'snow', 'winter', 'frozen'],
+        ['broken', 'torn', 'lost', 'fallen', 'ruined', 'shattered', 'dead'],
+        ['final', 'last', 'end', 'ultimate', 'closing', 'late'],
+        ['old', 'ancient', 'aged', 'elder', 'former', 'past'],
+        ['new', 'fresh', 'novel', 'young', 'modern', 'first'],
+        ['great', 'grand', 'epic', 'vast', 'mighty', 'noble', 'high'],
+        ['fierce', 'wild', 'cruel', 'rude', 'brutal', 'savage', 'grim'],
+        ['light', 'glow', 'ray', 'star', 'moon', 'sun', 'dawn', 'bright'],
+        ['time', 'hour', 'age', 'era', 'day', 'night', 'moment']
+      ];
+
+      function getLocalSynonyms(word) {
+        const w = word.toLowerCase();
+        const out = new Set();
+        for (let i = 0; i < SYNONYM_GROUPS.length; i++) {
+          const g = SYNONYM_GROUPS[i];
+          if (g.includes(w)) {
+            for (let j = 0; j < g.length; j++) {
+              if (g[j] !== w) out.add(g[j]);
+            }
+          }
+        }
+        return Array.from(out);
+      }
+
+      function generateInflectionVariants(word) {
+        const w = word.toLowerCase();
+        const cands = [];
+        if (w.length < 3) return cands;
+        if (w.endsWith('s') && !w.endsWith('ss')) {
+          cands.push(w.slice(0, -1));
+        } else {
+          if (w.endsWith('y') && !/[aeiou]y$/.test(w)) cands.push(w.slice(0, -1) + 'ies');
+          else if (/(s|x|z|ch|sh)$/.test(w)) cands.push(w + 'es');
+          else cands.push(w + 's');
+        }
+        if (w.endsWith('e')) {
+          cands.push(w + 'd', w + 'r', w.slice(0, -1) + 'ing');
+        } else {
+          cands.push(w + 'ed', w + 'er', w + 'ing', w + 'ly');
+        }
+        return cands.filter((c) => c !== w && (state.dictMap.has(c) || BUILTIN_DICT[c]));
+      }
+
+      async function fetchOnlineSynonyms(word) {
+        try {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 2200);
+          const res = await fetch(`https://api.datamuse.com/words?ml=${encodeURIComponent(word)}&max=6`, { signal: ctrl.signal });
+          clearTimeout(timer);
+          if (!res.ok) return [];
+          const data = await res.json();
+          if (!Array.isArray(data)) return [];
+          return data
+            .map((it) => String(it.word || '').toLowerCase())
+            .filter((w) => /^[a-z]{3,14}$/.test(w) && w !== word);
+        } catch (_) {
+          return [];
+        }
+      }
+
+      async function runSynonymInflectionScan() {
+        const base = (state.basePhrase || '').trim();
+        if (!cleanLetters(base)) {
+          showToast('请先输入英文原文');
+          return;
+        }
+        const tokens = base.split(/\s+/).filter(Boolean);
+        const mySeq = ++scanJobSeq;
+        const box = document.getElementById('scan-results-box');
+        const grid = document.getElementById('scan-grid');
+        const summary = document.getElementById('scan-summary-text');
+        box.classList.add('open');
+        summary.textContent = '原文同义词 / 词形替换扫描结果（点击卡片一键替换原文）：';
+        grid.innerHTML = '<div class="empty-state">正在生成近义词与词形变体…</div>';
+
+        // 为原文中每个 >=3 字母的词收集替换候选（内置 + 词形 + 可选在线 Datamuse）
+        const variants = [];
+        const seenPhrases = new Set([base.toLowerCase()]);
+
+        const onlineLists = await Promise.all(
+          tokens.map((tok) => {
+            const clean = cleanLetters(tok);
+            return clean.length >= 3 ? fetchOnlineSynonyms(clean) : Promise.resolve([]);
+          })
+        );
+        if (mySeq !== scanJobSeq) return;
+
+        for (let ti = 0; ti < tokens.length; ti++) {
+          const origClean = cleanLetters(tokens[ti]);
+          if (origClean.length < 3) continue;
+          const alts = [
+            ...generateInflectionVariants(origClean).slice(0, 3),
+            ...getLocalSynonyms(origClean).slice(0, 5),
+            ...onlineLists[ti].slice(0, 4)
+          ];
+          const seenAlt = new Set([origClean]);
+          for (let ai = 0; ai < alts.length && variants.length < 15; ai++) {
+            const alt = alts[ai];
+            if (!alt || seenAlt.has(alt)) continue;
+            seenAlt.add(alt);
+            const nextTokens = [...tokens];
+            nextTokens[ti] = alt;
+            const nextPhrase = nextTokens.join(' ');
+            if (seenPhrases.has(nextPhrase.toLowerCase())) continue;
+            seenPhrases.add(nextPhrase.toLowerCase());
+            variants.push({
+              label: `${origClean} → ${alt}`,
+              phrase: nextPhrase
+            });
+          }
+        }
+
+        if (variants.length === 0) {
+          grid.innerHTML = '<div class="empty-state">暂未找到可替换的近义词或词形变体。</div>';
+          return;
+        }
+
+        grid.innerHTML = variants.map((v, i) => `
+          <div class="scan-item" data-apply-phrase="${esc(v.phrase)}" id="scan-card-${i}">
+            <div class="scan-item-top">
+              <span>${esc(v.label)}</span>
+              <span style="color:var(--text-muted)">扫描中…</span>
+            </div>
+            <div class="scan-item-sample">正在搜索…</div>
+          </div>
+        `).join('');
+
+        const lockedWords = getLockedItems().map((it) => it.word);
+        for (let idx = 0; idx < variants.length; idx++) {
+          if (mySeq !== scanJobSeq) return;
+          const v = variants[idx];
+          const mod = (state.modifier || '').trim();
+          const fullPhrase = mod
+            ? (state.modifierPos === 'suffix' ? `${v.phrase} ${mod}` : `${mod} ${v.phrase}`)
+            : v.phrase;
+
+          const total = analyzeWord(fullPhrase);
+          const rem = new Uint8Array(total.counts);
+          let remLen = total.len;
+          let valid = true;
+
+          for (let i = 0; i < lockedWords.length; i++) {
+            const w = cleanLetters(lockedWords[i]);
+            for (let j = 0; j < w.length; j++) {
+              const c = w.charCodeAt(j) - 97;
+              if (rem[c] > 0) { rem[c]--; remLen--; }
+              else { valid = false; }
+            }
+          }
+
+          let results = [];
+          let totalFound = 0;
+          if (valid && remLen > 0) {
+            const rawOrig = fullPhrase.toLowerCase().split(/[^a-z]+/).filter(Boolean);
+            const excl = state.allowOriginalWords ? [] : rawOrig.filter((w) => w.length >= 2);
+            const resp = await runSolverTask({
+              type: 'SCAN_MOD',
+              poolCounts: Array.from(rem),
+              poolMask: countsToMask(rem),
+              poolLen: remLen,
+              minLen: state.minLen,
+              allowSingle: state.allowSingleLetter,
+              wildcard: state.wildcardMode ? 1 : 0,
+              excludeWords: excl,
+              origSig: rawOrig.sort().join(' '),
+              style: state.solverStyle,
+              noFallback: true,
+              maxResults: 8,
+              budgetSteps: 12000,
+              memoCtx: `syn|${state.minLen}|${state.allowSingleLetter ? 1 : 0}|${excl.sort().join(',')}`
+            });
+            if (mySeq !== scanJobSeq) return;
+            results = (resp.solved && resp.solved.results) || [];
+            totalFound = (resp.solved && resp.solved.totalFound) || 0;
+          }
+
+          const bestSample = results.length > 0
+            ? [...lockedWords, ...results[0].words].join(' ')
+            : (valid && remLen === 0 ? lockedWords.join(' ') : '暂无完整组合');
+
+          const countLabel = !valid
+            ? '缺锁定字母'
+            : (results.length > 0
+              ? `最高 ${results[0].score} 分 · ≥${totalFound} 组`
+              : (remLen === 0 ? '1 组' : '0 组'));
+
+          const cardEl = document.getElementById(`scan-card-${idx}`);
+          if (cardEl) {
+            cardEl.innerHTML = `
+              <div class="scan-item-top">
+                <span>${esc(v.label)}</span>
                 <span style="color:${results.length > 0 ? 'var(--color-forest)' : 'var(--text-muted)'}">${countLabel}</span>
               </div>
               <div class="scan-item-sample">${esc(bestSample)}</div>
@@ -4595,12 +5055,31 @@
           debouncedCustomMod(e.target.value);
         });
 
-        // 批量扫描修饰词
+        // +1 万能字母（模拟人名中间名首字母 A–Z）
+        document.getElementById('wildcard-toggle').addEventListener('change', (e) => {
+          pushHistory();
+          state.wildcardMode = e.target.checked;
+          recomputeAll({ resetLimit: false });
+          showToast(state.wildcardMode ? '已开启 +1 万能字母（可免费补 1 个 A–Z 任意字母）' : '已关闭万能字母');
+        });
+
+        // 批量扫描修饰词 / 同义词词形替换扫描
         document.getElementById('scan-modifiers-btn').addEventListener('click', runBatchModifierScan);
+        document.getElementById('scan-synonyms-btn').addEventListener('click', runSynonymInflectionScan);
         document.getElementById('close-scan-btn').addEventListener('click', () => {
           document.getElementById('scan-results-box').classList.remove('open');
         });
         document.getElementById('scan-grid').addEventListener('click', (e) => {
+          const phraseCard = e.target.closest('[data-apply-phrase]');
+          if (phraseCard) {
+            pushHistory();
+            const nextPhrase = phraseCard.getAttribute('data-apply-phrase') || '';
+            state.basePhrase = nextPhrase;
+            syncSourceControlsFromState();
+            recomputeAll({ resetLimit: true });
+            showToast(`已替换原文为：${nextPhrase}（可按 Ctrl+Z 撤销）`);
+            return;
+          }
           const item = e.target.closest('[data-apply-mod]');
           if (!item) return;
           pushHistory();
