@@ -6,7 +6,7 @@
   <title>异位词拆字工坊 · Anagram Studio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+SC:wght@400;500;600;700&family=Patrick+Hand&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg-paper: #f7f5f0;
@@ -992,6 +992,116 @@
       margin-bottom: 14px;
     }
 
+    /* 动效视频 / GIF 导出模态框 */
+    .anim-modal-card {
+      width: 100%;
+      max-width: 960px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: 0 16px 40px rgba(28, 25, 23, 0.24);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .anim-modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--border-warm);
+      padding-bottom: 10px;
+    }
+
+    .anim-controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .anim-input {
+      width: 170px;
+      padding: 6px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--text-ink);
+    }
+
+    .anim-select {
+      padding: 5px 8px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      font-size: 12.5px;
+      color: var(--text-ink);
+    }
+
+    .anim-stage-wrap {
+      width: 100%;
+      min-height: 220px;
+      max-height: 54vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      overflow: hidden;
+    }
+
+    .anim-stage-canvas {
+      max-width: 100%;
+      max-height: 50vh;
+      width: auto;
+      height: auto;
+      display: block;
+      border-radius: 6px;
+      box-shadow: 0 4px 16px rgba(28, 25, 23, 0.14);
+    }
+
+    .anim-scrubber-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .anim-scrubber-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .anim-scrubber-left input[type="range"] {
+      flex: 1;
+      accent-color: var(--color-forest);
+      cursor: pointer;
+    }
+
+    .anim-res-badge {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--text-ink);
+      border: 1px solid var(--border-warm);
+    }
+
     /* Toast 提示 */
     .toast {
       position: fixed;
@@ -1847,6 +1957,7 @@
             <button type="button" id="clear-btn" class="btn-sm">清空已选</button>
             <button type="button" id="copy-phrase-btn" class="btn-sm">复制短语</button>
             <button type="button" id="fav-current-btn" class="btn-forest btn-sm">收藏组合</button>
+            <button type="button" id="open-anim-btn" class="btn-primary btn-sm" title="制作字母重组动画并导出视频或 GIF">生成动画 / 视频</button>
             <span class="kbd-tip">快捷键：/ 筛选 · Backspace 撤销 · L 锁定</span>
           </div>
         </div>
@@ -2023,6 +2134,80 @@
       <div style="display:flex; justify-content:flex-end; gap:8px;">
         <button type="button" id="close-import-btn">取消</button>
         <button type="button" id="confirm-import-btn" class="btn-primary">开始导入</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 字母重组动效与视频/GIF 导出模态框 -->
+  <div class="modal-backdrop" id="anim-modal">
+    <div class="anim-modal-card">
+      <div class="anim-modal-header">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <h3 class="modal-title" style="margin:0;">字母重组动效工坊 · 视频 / GIF 导出</h3>
+          <span class="anim-res-badge" id="anim-res-badge">1280 × 720 (16:9)</span>
+        </div>
+        <button type="button" id="close-anim-btn" class="btn-sm">关闭</button>
+      </div>
+
+      <!-- 第一行：原词 → 目标词 + 重播 -->
+      <div class="anim-controls-row">
+        <input type="text" id="anim-src-input" class="anim-input" placeholder="原词（如 davinci code）" autocomplete="off" spellcheck="false" />
+        <span style="color:var(--text-muted); font-family:var(--font-mono);">→</span>
+        <input type="text" id="anim-tgt-input" class="anim-input" placeholder="目标词（如 police can end）" autocomplete="off" spellcheck="false" />
+        <button type="button" id="anim-replay-btn" class="btn-primary btn-sm">重播</button>
+        <div style="margin-left:auto; display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" id="anim-export-video-btn" class="btn-forest btn-sm">导出高清视频</button>
+          <button type="button" id="anim-export-gif-btn" class="btn-sm">导出 GIF 动图</button>
+        </div>
+      </div>
+
+      <!-- 第二行：画面比例 / 分辨率 / 风格 / 字体 / 大小写 / 速度 -->
+      <div class="anim-controls-row">
+        <select id="anim-ratio-select" class="anim-select" aria-label="画面比例">
+          <option value="16:9" selected>横屏 16:9</option>
+          <option value="9:16">竖屏 9:16（小红书/抖音）</option>
+          <option value="1:1">方形 1:1</option>
+        </select>
+        <select id="anim-res-select" class="anim-select" aria-label="输出分辨率">
+          <option value="hd" selected>高清 720p</option>
+          <option value="fhd">全高清 1080p</option>
+        </select>
+        <select id="anim-style-select" class="anim-select" aria-label="视觉风格">
+          <option value="notebook" selected>手写笔记</option>
+          <option value="cinema">暗黑电影</option>
+          <option value="archive">推理档案</option>
+          <option value="minimal">极简白底</option>
+        </select>
+        <select id="anim-font-select" class="anim-select" aria-label="字体">
+          <option value="hand" selected>手写体</option>
+          <option value="sans">几何无衬线</option>
+          <option value="serif">经典衬线</option>
+          <option value="mono">打字机等宽</option>
+        </select>
+        <select id="anim-case-select" class="anim-select" aria-label="大小写模式">
+          <option value="preserve" selected>大小写敏感(原样)</option>
+          <option value="lower">全部小写(最佳翻转)</option>
+          <option value="upper">全部大写(碑文)</option>
+        </select>
+        <select id="anim-speed-select" class="anim-select" aria-label="播放速度">
+          <option value="1.35">慢速</option>
+          <option value="1" selected>标准</option>
+          <option value="0.7">紧凑</option>
+        </select>
+      </div>
+
+      <!-- Canvas 舞台 -->
+      <div class="anim-stage-wrap">
+        <canvas id="anim-canvas" class="anim-stage-canvas" width="1280" height="720"></canvas>
+      </div>
+
+      <!-- 进度条与映射摘要 -->
+      <div class="anim-scrubber-row">
+        <div class="anim-scrubber-left">
+          <button type="button" id="anim-play-btn" class="btn-sm">暂停</button>
+          <input type="range" id="anim-scrubber" min="0" max="1000" value="0" />
+        </div>
+        <div id="anim-mapping-info" style="font-family:var(--font-mono); font-size:12px;"></div>
       </div>
     </div>
   </div>
@@ -5069,6 +5254,7 @@
                 <span class="panel-badge">${fullWords.length} 词 · 评分 ${res.score}</span>
                 <div style="display:flex; gap:6px;">
                   ${actionBtn}
+                  <button type="button" class="btn-sm" data-solver-anim="${esc(phrase)}" title="预览并导出重组动画">动画</button>
                   <button type="button" class="btn-sm" data-solver-copy="${esc(phrase)}">复制</button>
                   <button type="button" class="btn-sm" data-solver-fav="${esc(phrase)}">收藏</button>
                 </div>
@@ -5095,6 +5281,7 @@
             <div class="solver-zh">${esc(fav.zh || '')}</div>
             <input type="text" class="fav-note" data-fav-note-id="${esc(fav.id)}" value="${esc(fav.note || '')}" placeholder="添加灵感备注..." />
             <div style="display:flex; justify-content:flex-end; gap:6px; margin-top:2px;">
+              <button type="button" class="btn-sm" data-fav-anim-src="${esc(fav.source)}" data-fav-anim-tgt="${esc(fav.phrase)}">动画</button>
               <button type="button" class="btn-sm" data-fav-copy="${esc(fav.phrase)}">复制</button>
               <button type="button" class="btn-sm btn-danger-outline" data-fav-del-id="${esc(fav.id)}">删除</button>
             </div>
@@ -6420,6 +6607,13 @@
             }
             return;
           }
+          const animBtn = e.target.closest('[data-solver-anim]');
+          if (animBtn) {
+            const tgt = animBtn.getAttribute('data-solver-anim') || '';
+            const src = getActiveSourceString() || '';
+            openAnimModal(src, tgt);
+            return;
+          }
           const copyBtn = e.target.closest('[data-solver-copy]');
           if (copyBtn) {
             copyText(copyBtn.getAttribute('data-solver-copy'));
@@ -6434,6 +6628,14 @@
         // 收藏夹操作（按 id 删除/编辑 + 防抖持久化）
         const debouncedPersistFavs = debounce(persistFavorites, 300);
         document.getElementById('fav-list').addEventListener('click', (e) => {
+          const animBtn = e.target.closest('[data-fav-anim-tgt]');
+          if (animBtn) {
+            openAnimModal(
+              animBtn.getAttribute('data-fav-anim-src') || '',
+              animBtn.getAttribute('data-fav-anim-tgt') || ''
+            );
+            return;
+          }
           const copyBtn = e.target.closest('[data-fav-copy]');
           if (copyBtn) {
             copyText(copyBtn.getAttribute('data-fav-copy'));
@@ -6503,6 +6705,817 @@
             showToast('文件解析失败，请确认格式正确');
           }
         });
+
+        // 工作台打开字母重组动效工坊
+        document.getElementById('open-anim-btn').addEventListener('click', () => {
+          const src = getActiveSourceString() || 'davinci code';
+          const tgt = state.phraseItems.map((it) => it.word).join(' ') || 'police can end';
+          openAnimModal(src, tgt);
+        });
+        initAnimStudio();
+      }
+
+      // =========================================================================
+      // 13. 字母重组动效工坊（Canvas 物理 180° 翻转 / 手写体 / 16:9·9:16·1:1 / 视频与 GIF 导出）
+      // =========================================================================
+      const animState = {
+        open: false,
+        playing: true,
+        progress: 0,
+        lastTs: 0,
+        rafId: 0,
+        ratio: '16:9',
+        res: 'hd',
+        style: 'notebook',
+        font: 'hand',
+        caseMode: 'preserve',
+        speedMul: 1,
+        particles: [],
+        summaryText: '',
+        W: 1280,
+        H: 720
+      };
+
+      const ANIM_PRESETS = {
+        '16:9': { hd: [1280, 720], fhd: [1920, 1080] },
+        '9:16': { hd: [720, 1280], fhd: [1080, 1920] },
+        '1:1':  { hd: [720, 720],  fhd: [1080, 1080] }
+      };
+
+      // 大小写敏感的真实物理 180° 倒置翻转对
+      const ANIM_TRUE_FLIP_PAIRS = new Set([
+        'd:p', 'p:d', 'b:q', 'q:b', 'n:u', 'u:n', 'm:w', 'w:m', 'M:W', 'W:M'
+      ]);
+
+      // 字形相似 / 跨大小写等价（平滑字形融合）
+      const ANIM_MORPH_PAIRS_CI = new Set([
+        'i:l', 'l:i', 'u:v', 'v:u', 'i:j', 'j:i', 'd:p', 'p:d', 'b:q', 'q:b', 'n:u', 'u:n', 'm:w', 'w:m'
+      ]);
+
+      const ANIM_THEMES = {
+        notebook: {
+          bg1: '#f5efe2', bg2: '#fbf8f1',
+          text: '#1f2937', glow: 'rgba(30, 58, 138, 0.14)',
+          flip: '#6d28d9', morph: '#b45309', fadeIn: '#047857', fadeOut: '#b91c1c',
+          sub: 'rgba(31, 41, 55, 0.5)', line: 'rgba(59, 130, 246, 0.16)',
+          marginLine: 'rgba(220, 38, 38, 0.22)',
+          paperLines: true
+        },
+        cinema: {
+          bg1: '#0d0e12', bg2: '#1a1614',
+          text: '#f5e6c8', glow: 'rgba(245, 200, 110, 0.35)',
+          flip: '#c4b5fd', morph: '#fcd34d', fadeIn: '#6ee7b7', fadeOut: '#fca5a5',
+          sub: 'rgba(245, 230, 200, 0.48)', line: 'rgba(245, 230, 200, 0.14)',
+          paperLines: false
+        },
+        archive: {
+          bg1: '#f3ede0', bg2: '#faf6ec',
+          text: '#1c1917', glow: 'rgba(28, 25, 23, 0.08)',
+          flip: '#6d28d9', morph: '#b45309', fadeIn: '#1e6b4f', fadeOut: '#b83a2d',
+          sub: 'rgba(28, 25, 23, 0.48)', line: 'rgba(28, 25, 23, 0.12)',
+          paperLines: false
+        },
+        minimal: {
+          bg1: '#ffffff', bg2: '#f8fafc',
+          text: '#0f172a', glow: 'rgba(15, 23, 42, 0.06)',
+          flip: '#6d28d9', morph: '#d97706', fadeIn: '#059669', fadeOut: '#dc2626',
+          sub: 'rgba(15, 23, 42, 0.45)', line: 'rgba(15, 23, 42, 0.10)',
+          paperLines: false
+        }
+      };
+
+      function getAnimFontConfig() {
+        const ref = Math.min(animState.W, animState.H);
+        const base = Math.round(ref * 0.135);
+        const map = {
+          hand:  { size: Math.round(base * 1.24), family: '"Caveat", "Patrick Hand", "Bradley Hand", "Segoe Print", "Chalkboard SE", cursive', weight: 700, jitter: true, gapRatio: 0.04 },
+          sans:  { size: Math.round(base * 1.02), family: '"Inter", system-ui, -apple-system, "Segoe UI", sans-serif', weight: 600, jitter: false, gapRatio: 0.06 },
+          serif: { size: Math.round(base * 1.06), family: '"Georgia", "Times New Roman", serif', weight: 600, jitter: false, gapRatio: 0.06 },
+          mono:  { size: Math.round(base * 0.96), family: '"IBM Plex Mono", ui-monospace, Menlo, monospace', weight: 600, jitter: false, gapRatio: 0.04 }
+        };
+        const cfg = map[animState.font] || map.hand;
+        return {
+          ...cfg,
+          spec: `${cfg.weight} ${cfg.size}px ${cfg.family}`,
+          letterGap: Math.max(2, Math.round(cfg.size * cfg.gapRatio))
+        };
+      }
+
+      function animEaseInOutCubic(t) {
+        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      }
+
+      function animApplyCase(text) {
+        const clean = String(text || '').trim().replace(/\s+/g, ' ');
+        if (animState.caseMode === 'lower') return clean.toLowerCase();
+        if (animState.caseMode === 'upper') return clean.toUpperCase();
+        return clean;
+      }
+
+      function animSplitLinesForAspect(str, ctx, fontCfg, maxLineW) {
+        if (!str.includes(' ')) return [str];
+        // 先测单行宽；竖屏或方形时若过宽则优雅均衡折成两行
+        ctx.font = fontCfg.spec;
+        const spaceW = Math.round(fontCfg.size * 0.42);
+        const measureLine = (s) => s.split('').reduce((acc, ch) => acc + (ch === ' ' ? spaceW : Math.max(ctx.measureText(ch).width, fontCfg.size * 0.24) + fontCfg.letterGap), 0);
+        const singleW = measureLine(str);
+        const wrapThreshold = animState.ratio === '9:16' ? maxLineW * 1.15 : (animState.ratio === '1:1' ? maxLineW * 1.45 : maxLineW * 2.2);
+        if (singleW <= wrapThreshold) return [str];
+
+        const words = str.split(' ');
+        if (words.length < 2) return [str];
+        let bestSplit = 1;
+        let bestDiff = Infinity;
+        for (let k = 1; k < words.length; k++) {
+          const l1 = words.slice(0, k).join(' ');
+          const l2 = words.slice(k).join(' ');
+          const diff = Math.abs(measureLine(l1) - measureLine(l2));
+          if (diff < bestDiff) {
+            bestDiff = diff;
+            bestSplit = k;
+          }
+        }
+        return [words.slice(0, bestSplit).join(' '), words.slice(bestSplit).join(' ')];
+      }
+
+      function animLayoutPhrase(text, ctx, fontCfg) {
+        const W = animState.W;
+        const H = animState.H;
+        const maxLineW = W * 0.84;
+        const str = animApplyCase(text);
+        const lines = animSplitLinesForAspect(str, ctx, fontCfg, maxLineW);
+
+        ctx.save();
+        ctx.font = fontCfg.spec;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'alphabetic';
+
+        const spaceW = Math.round(fontCfg.size * 0.42);
+        const lineMetrics = lines.map((line) => {
+          const chars = line.split('');
+          const widths = chars.map((ch) => (ch === ' ' ? spaceW : Math.max(ctx.measureText(ch).width, fontCfg.size * 0.24) + fontCfg.letterGap));
+          const totalW = widths.reduce((a, b) => a + b, 0);
+          return { chars, widths, totalW };
+        });
+
+        const maxW = Math.max(1, ...lineMetrics.map((m) => m.totalW));
+        const scale = maxW > maxLineW ? maxLineW / maxW : 1;
+        const lineHeight = fontCfg.size * scale * 1.32;
+        const blockMidY = H * 0.52;
+        const startBaselineY = lines.length === 1
+          ? blockMidY + fontCfg.size * scale * 0.22
+          : blockMidY - ((lines.length - 1) * lineHeight) / 2 + fontCfg.size * scale * 0.22;
+
+        const items = [];
+        let charGlobalIdx = 0;
+        lineMetrics.forEach((lm, li) => {
+          let x = (W - lm.totalW * scale) / 2;
+          const baselineY = startBaselineY + li * lineHeight;
+          for (let i = 0; i < lm.chars.length; i++) {
+            const ch = lm.chars[i];
+            const w = lm.widths[i] * scale;
+            if (/[A-Za-z]/.test(ch)) {
+              const m = ctx.measureText(ch);
+              const ascent = m.actualBoundingBoxAscent || fontCfg.size * 0.52;
+              const descent = m.actualBoundingBoxDescent || 0;
+              const centerOffsetY = (descent - ascent) / 2;
+              const tilt = fontCfg.jitter ? (((charGlobalIdx * 7 + ch.charCodeAt(0)) % 7) - 3) * 0.014 : 0;
+              items.push({
+                ch,
+                lower: ch.toLowerCase(),
+                x: x + w / 2,
+                baselineY,
+                centerY: baselineY + centerOffsetY * scale,
+                centerOffsetY,
+                scale,
+                tilt
+              });
+              charGlobalIdx++;
+            }
+            x += w;
+          }
+        });
+
+        ctx.restore();
+        return items;
+      }
+
+      function animApplyCanvasResolution() {
+        const canvas = document.getElementById('anim-canvas');
+        const preset = (ANIM_PRESETS[animState.ratio] || ANIM_PRESETS['16:9'])[animState.res] || [1280, 720];
+        animState.W = preset[0];
+        animState.H = preset[1];
+        canvas.width = animState.W;
+        canvas.height = animState.H;
+        const badge = document.getElementById('anim-res-badge');
+        if (badge) badge.textContent = `${animState.W} × ${animState.H} (${animState.ratio})`;
+      }
+
+      function animBuildPlan() {
+        const canvas = document.getElementById('anim-canvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        const srcText = document.getElementById('anim-src-input').value || 'davinci code';
+        const tgtText = document.getElementById('anim-tgt-input').value || 'police can end';
+        const fontCfg = getAnimFontConfig();
+
+        const srcItems = animLayoutPhrase(srcText, ctx, fontCfg);
+        const tgtItems = animLayoutPhrase(tgtText, ctx, fontCfg);
+
+        const srcUsed = new Array(srcItems.length).fill(false);
+        const tgtUsed = new Array(tgtItems.length).fill(false);
+        const list = [];
+
+        // 1a. 完全一致（含大小写）优先配对
+        const exactSameCase = [];
+        for (let i = 0; i < srcItems.length; i++) {
+          for (let j = 0; j < tgtItems.length; j++) {
+            if (srcItems[i].ch === tgtItems[j].ch) {
+              const dist = Math.hypot(srcItems[i].x - tgtItems[j].x, srcItems[i].centerY - tgtItems[j].centerY);
+              exactSameCase.push({ i, j, dist });
+            }
+          }
+        }
+        exactSameCase.sort((a, b) => a.dist - b.dist);
+        let exactCount = 0;
+        for (const p of exactSameCase) {
+          if (srcUsed[p.i] || tgtUsed[p.j]) continue;
+          srcUsed[p.i] = true;
+          tgtUsed[p.j] = true;
+          exactCount++;
+          list.push({ type: 'exact', s: srcItems[p.i], t: tgtItems[p.j] });
+        }
+
+        // 1b. 同字母不同大小写（柔和字形过渡）
+        const trickLabels = [];
+        for (let i = 0; i < srcItems.length; i++) {
+          if (srcUsed[i]) continue;
+          for (let j = 0; j < tgtItems.length; j++) {
+            if (tgtUsed[j]) continue;
+            if (srcItems[i].lower === tgtItems[j].lower) {
+              srcUsed[i] = true;
+              tgtUsed[j] = true;
+              exactCount++;
+              list.push({ type: 'morph', subtle: true, s: srcItems[i], t: tgtItems[j] });
+              break;
+            }
+          }
+        }
+
+        // 2. 大小写敏感的真实物理 180° 翻转（d↔p, b↔q, n↔u, m↔w, M↔W）
+        for (let i = 0; i < srcItems.length; i++) {
+          if (srcUsed[i]) continue;
+          for (let j = 0; j < tgtItems.length; j++) {
+            if (tgtUsed[j]) continue;
+            if (ANIM_TRUE_FLIP_PAIRS.has(`${srcItems[i].ch}:${tgtItems[j].ch}`)) {
+              srcUsed[i] = true;
+              tgtUsed[j] = true;
+              trickLabels.push(`${srcItems[i].ch}→${tgtItems[j].ch}(180°倒置)`);
+              list.push({ type: 'flip', s: srcItems[i], t: tgtItems[j] });
+              break;
+            }
+          }
+        }
+
+        // 3. 字形近似替换（i↔l, I↔l, u↔v, i↔j, 以及大写 D↔P）
+        for (let i = 0; i < srcItems.length; i++) {
+          if (srcUsed[i]) continue;
+          for (let j = 0; j < tgtItems.length; j++) {
+            if (tgtUsed[j]) continue;
+            if (ANIM_MORPH_PAIRS_CI.has(`${srcItems[i].lower}:${tgtItems[j].lower}`)) {
+              srcUsed[i] = true;
+              tgtUsed[j] = true;
+              trickLabels.push(`${srcItems[i].ch}→${tgtItems[j].ch}(字形)`);
+              list.push({ type: 'morph', subtle: false, s: srcItems[i], t: tgtItems[j] });
+              break;
+            }
+          }
+        }
+
+        // 4. 淡出与淡入
+        const outs = [];
+        const ins = [];
+        for (let i = 0; i < srcItems.length; i++) {
+          if (!srcUsed[i]) {
+            outs.push(srcItems[i].ch);
+            list.push({ type: 'fadeOut', s: srcItems[i], t: null });
+          }
+        }
+        for (let j = 0; j < tgtItems.length; j++) {
+          if (!tgtUsed[j]) {
+            ins.push(tgtItems[j].ch);
+            list.push({ type: 'fadeIn', s: null, t: tgtItems[j] });
+          }
+        }
+
+        const n = Math.max(1, list.length);
+        const arcUnit = Math.min(animState.W, animState.H) * (animState.ratio === '9:16' ? 0.16 : 0.13);
+        list.forEach((p, idx) => {
+          p.stagger = (idx / n) * 0.2;
+          p.arc = ((idx % 2 === 0 ? -1 : 1) * (arcUnit * (0.75 + (idx % 4) * 0.25)));
+        });
+
+        animState.particles = list;
+        const parts = [`精确 ${exactCount}`];
+        if (trickLabels.length) parts.push(trickLabels.join(' · '));
+        if (outs.length) parts.push(`-${outs.join('')}`);
+        if (ins.length) parts.push(`+${ins.join('')}`);
+        animState.summaryText = parts.join(' | ');
+        const infoEl = document.getElementById('anim-mapping-info');
+        if (infoEl) infoEl.textContent = animState.summaryText;
+      }
+
+      function animDrawGlyph(ctx, item, fontSpec) {
+        ctx.font = fontSpec;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillText(item.ch, 0, -item.centerOffsetY);
+      }
+
+      function animDrawFrame(p) {
+        const canvas = document.getElementById('anim-canvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        const W = animState.W;
+        const H = animState.H;
+        const ref = Math.min(W, H);
+        const theme = ANIM_THEMES[animState.style] || ANIM_THEMES.notebook;
+        const fontCfg = getAnimFontConfig();
+
+        // 背景渐变
+        const grad = ctx.createRadialGradient(W * 0.5, H * 0.46, ref * 0.06, W * 0.5, H * 0.5, Math.max(W, H) * 0.68);
+        grad.addColorStop(0, theme.bg2);
+        grad.addColorStop(1, theme.bg1);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        // 手写笔记本纸张底纹 / 基准线
+        if (theme.paperLines) {
+          ctx.save();
+          ctx.strokeStyle = theme.line;
+          ctx.lineWidth = Math.max(1, ref / 720);
+          const lineStep = Math.round(ref * 0.082);
+          for (let y = Math.round(H * 0.12); y < H * 0.90; y += lineStep) {
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.lineTo(W, y);
+            ctx.stroke();
+          }
+          ctx.strokeStyle = theme.marginLine;
+          ctx.lineWidth = Math.max(1.5, ref / 480);
+          const marginX = Math.round(W * 0.08);
+          ctx.beginPath();
+          ctx.moveTo(marginX, 0);
+          ctx.lineTo(marginX, H);
+          ctx.stroke();
+          ctx.restore();
+        } else {
+          ctx.save();
+          ctx.strokeStyle = theme.line;
+          ctx.lineWidth = Math.max(1, ref / 720);
+          const lineY = H * 0.52 + ref * 0.14;
+          ctx.beginPath();
+          ctx.moveTo(W * 0.08, lineY);
+          ctx.lineTo(W * 0.92, lineY);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        const movePhase = Math.max(0, Math.min(1, (p - 0.18) / 0.62));
+        const labelFontPx = Math.max(14, Math.round(ref * 0.026));
+        const topLabelY = animState.ratio === '9:16' ? H * 0.14 : H * 0.11;
+        const botLabelY = animState.ratio === '9:16' ? H * 0.85 : H * 0.90;
+
+        // 顶部状态标
+        ctx.save();
+        ctx.font = `500 ${labelFontPx}px "IBM Plex Mono", ui-monospace, Menlo, monospace`;
+        ctx.fillStyle = theme.sub;
+        ctx.textAlign = 'center';
+        const headerLabel = p < 0.2
+          ? 'ORIGINAL PHRASE'
+          : (p < 0.8 ? 'REARRANGING LETTERS…' : 'ANAGRAM REVEALED');
+        ctx.fillText(headerLabel, W / 2, topLabelY);
+        ctx.restore();
+
+        // 渲染字母粒子
+        const particles = animState.particles;
+        for (let i = 0; i < particles.length; i++) {
+          const pt = particles[i];
+          const localRaw = (movePhase - pt.stagger) / (1 - 0.2);
+          const local = Math.max(0, Math.min(1, localRaw));
+          const t = animEaseInOutCubic(local);
+
+          ctx.save();
+          if (pt.type === 'exact' || pt.type === 'flip' || pt.type === 'morph') {
+            const x0 = pt.s.x, y0 = pt.s.centerY;
+            const x1 = pt.t.x, y1 = pt.t.centerY;
+            const cx = (x0 + x1) / 2;
+            const cy = (y0 + y1) / 2 + pt.arc;
+            const omt = 1 - t;
+            const x = omt * omt * x0 + 2 * omt * t * cx + t * t * x1;
+            const y = omt * omt * y0 + 2 * omt * t * cy + t * t * y1;
+            const sc = pt.s.scale + (pt.t.scale - pt.s.scale) * t;
+            const tilt = pt.s.tilt + (pt.t.tilt - pt.s.tilt) * t;
+
+            ctx.translate(x, y);
+            ctx.scale(sc, sc);
+
+            const activeColor = pt.type === 'flip'
+              ? (t > 0.06 && t < 0.94 ? theme.flip : theme.text)
+              : (pt.type === 'morph' && !pt.subtle && t > 0.06 && t < 0.94 ? theme.morph : theme.text);
+
+            ctx.shadowColor = theme.glow;
+            ctx.shadowBlur = t > 0.05 && t < 0.95 ? Math.round(ref * 0.025) : Math.round(ref * 0.006);
+            ctx.fillStyle = activeColor;
+
+            if (pt.type === 'exact') {
+              ctx.rotate(tilt);
+              animDrawGlyph(ctx, pt.s, fontCfg.spec);
+            } else if (pt.type === 'flip') {
+              const blend = Math.max(0, Math.min(1, (t - 0.72) / 0.24));
+              const rot = tilt + t * Math.PI;
+              if (blend < 1) {
+                ctx.save();
+                ctx.globalAlpha = 1 - blend;
+                ctx.rotate(rot);
+                animDrawGlyph(ctx, pt.s, fontCfg.spec);
+                ctx.restore();
+              }
+              if (blend > 0) {
+                ctx.save();
+                ctx.globalAlpha = blend;
+                ctx.rotate(rot - Math.PI);
+                animDrawGlyph(ctx, pt.t, fontCfg.spec);
+                ctx.restore();
+              }
+            } else {
+              const a1 = Math.max(0, 1 - Math.max(0, (t - 0.25) / 0.5));
+              const a2 = Math.max(0, Math.min(1, (t - 0.25) / 0.5));
+              ctx.rotate(tilt);
+              if (a1 > 0.01) {
+                ctx.save();
+                ctx.globalAlpha = a1;
+                animDrawGlyph(ctx, pt.s, fontCfg.spec);
+                ctx.restore();
+              }
+              if (a2 > 0.01) {
+                ctx.save();
+                ctx.globalAlpha = a2;
+                animDrawGlyph(ctx, pt.t, fontCfg.spec);
+                ctx.restore();
+              }
+            }
+          } else if (pt.type === 'fadeOut') {
+            const alpha = Math.max(0, 1 - t * 1.4);
+            if (alpha > 0.01) {
+              ctx.translate(pt.s.x, pt.s.centerY - t * ref * 0.1);
+              ctx.rotate(pt.s.tilt - t * 0.12);
+              ctx.scale(pt.s.scale * (1 - t * 0.22), pt.s.scale * (1 - t * 0.22));
+              ctx.globalAlpha = alpha;
+              ctx.fillStyle = t > 0.05 ? theme.fadeOut : theme.text;
+              animDrawGlyph(ctx, pt.s, fontCfg.spec);
+            }
+          } else if (pt.type === 'fadeIn') {
+            const alpha = Math.max(0, Math.min(1, (t - 0.35) / 0.65));
+            if (alpha > 0.01) {
+              const lift = (1 - alpha) * ref * 0.085;
+              ctx.translate(pt.t.x, pt.t.centerY + lift);
+              ctx.rotate(pt.t.tilt);
+              ctx.scale(pt.t.scale * (0.86 + 0.14 * alpha), pt.t.scale * (0.86 + 0.14 * alpha));
+              ctx.globalAlpha = alpha;
+              ctx.shadowColor = theme.glow;
+              ctx.shadowBlur = Math.round(ref * 0.02);
+              ctx.fillStyle = p < 0.92 ? theme.fadeIn : theme.text;
+              animDrawGlyph(ctx, pt.t, fontCfg.spec);
+            }
+          }
+          ctx.restore();
+        }
+
+        // 底部变换说明
+        ctx.save();
+        ctx.font = `500 ${Math.max(13, Math.round(ref * 0.024))}px "IBM Plex Mono", ui-monospace, Menlo, monospace`;
+        ctx.fillStyle = theme.sub;
+        ctx.textAlign = 'center';
+        ctx.fillText(animState.summaryText, W / 2, botLabelY);
+        ctx.restore();
+      }
+
+      function animTick(ts) {
+        if (!animState.open) {
+          animState.rafId = 0;
+          return;
+        }
+        if (!animState.lastTs) animState.lastTs = ts;
+        const dt = Math.min(0.05, (ts - animState.lastTs) / 1000);
+        animState.lastTs = ts;
+        if (animState.playing) {
+          const durationSec = 4.2 * animState.speedMul;
+          animState.progress += dt / durationSec;
+          if (animState.progress >= 1) animState.progress = 0;
+          const scrubber = document.getElementById('anim-scrubber');
+          if (scrubber) scrubber.value = Math.round(animState.progress * 1000);
+        }
+        animDrawFrame(animState.progress);
+        animState.rafId = requestAnimationFrame(animTick);
+      }
+
+      async function animExportVideo() {
+        const canvas = document.getElementById('anim-canvas');
+        const btn = document.getElementById('anim-export-video-btn');
+        if (typeof MediaRecorder === 'undefined' || !canvas.captureStream) {
+          showToast('当前浏览器不支持原生视频录制，请改用「导出 GIF 动图」');
+          return;
+        }
+        const mime = MediaRecorder.isTypeSupported('video/mp4;codecs=avc1')
+          ? 'video/mp4;codecs=avc1'
+          : (MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm');
+        const ext = mime.includes('mp4') ? 'mp4' : 'webm';
+        const ratioSlug = animState.ratio.replace(':', 'x');
+
+        const wasPlaying = animState.playing;
+        animState.playing = false;
+        btn.disabled = true;
+        btn.textContent = '录制中…';
+
+        const stream = canvas.captureStream(60);
+        const bitrate = animState.res === 'fhd' ? 8000000 : 5000000;
+        const recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: bitrate });
+        const chunks = [];
+        recorder.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+
+        const done = new Promise((resolve) => {
+          recorder.onstop = () => {
+            const blob = new Blob(chunks, { type: mime });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `anagram-${ratioSlug}-${animState.W}x${animState.H}.${ext}`;
+            a.click();
+            URL.revokeObjectURL(url);
+            resolve();
+          };
+        });
+
+        recorder.start();
+        const totalMs = 4200 * animState.speedMul;
+        const start = performance.now();
+        await new Promise((resolve) => {
+          function step(now) {
+            const p = Math.min(1, (now - start) / totalMs);
+            animState.progress = p;
+            animDrawFrame(p);
+            if (p < 1) requestAnimationFrame(step);
+            else resolve();
+          }
+          requestAnimationFrame(step);
+        });
+        recorder.stop();
+        await done;
+
+        btn.disabled = false;
+        btn.textContent = '导出高清视频';
+        animState.playing = wasPlaying;
+        showToast(`已导出 ${animState.W}×${animState.H} 视频 (.${ext})`);
+      }
+
+      // 纯 JS LZW GIF89a 编码器（零外部依赖，自适应 16:9 / 9:16 / 1:1 尺寸）
+      function animEncodeGif(frames, width, height, delayCs) {
+        const out = [];
+        const writeStr = (s) => { for (let i = 0; i < s.length; i++) out.push(s.charCodeAt(i)); };
+        const write16 = (v) => { out.push(v & 255, (v >> 8) & 255); };
+
+        writeStr('GIF89a');
+        write16(width);
+        write16(height);
+        out.push(0xf7, 0, 0);
+
+        for (let r = 0; r < 6; r++) {
+          for (let g = 0; g < 6; g++) {
+            for (let b = 0; b < 6; b++) out.push(r * 51, g * 51, b * 51);
+          }
+        }
+        for (let i = 0; i < 40; i++) {
+          const v = Math.round((i / 39) * 255);
+          out.push(v, v, v);
+        }
+
+        out.push(0x21, 0xff, 0x0b);
+        writeStr('NETSCAPE2.0');
+        out.push(0x03, 0x01, 0x00, 0x00, 0x00);
+
+        function lzwEncode(indices) {
+          const bytes = [8];
+          let block = [];
+          let bitBuf = 0;
+          let bitCnt = 0;
+          let codeSize = 9;
+          let nextCode = 258;
+          const dict = new Map();
+
+          const emit = (code) => {
+            bitBuf |= (code << bitCnt);
+            bitCnt += codeSize;
+            while (bitCnt >= 8) {
+              block.push(bitBuf & 255);
+              bitBuf >>= 8;
+              bitCnt -= 8;
+              if (block.length === 255) {
+                bytes.push(255, ...block);
+                block = [];
+              }
+            }
+          };
+
+          emit(256);
+          let prefix = indices[0];
+          for (let i = 1; i < indices.length; i++) {
+            const k = indices[i];
+            const key = (prefix << 8) | k;
+            const hit = dict.get(key);
+            if (hit !== undefined) {
+              prefix = hit;
+            } else {
+              emit(prefix);
+              if (nextCode < 4096) {
+                dict.set(key, nextCode++);
+                if (nextCode > (1 << codeSize) && codeSize < 12) codeSize++;
+              } else {
+                emit(256);
+                dict.clear();
+                codeSize = 9;
+                nextCode = 258;
+              }
+              prefix = k;
+            }
+          }
+          emit(prefix);
+          emit(257);
+          if (bitCnt > 0) block.push(bitBuf & 255);
+          if (block.length > 0) bytes.push(block.length, ...block);
+          bytes.push(0);
+          return bytes;
+        }
+
+        for (let f = 0; f < frames.length; f++) {
+          out.push(0x21, 0xf9, 0x04, 0x00);
+          write16(delayCs);
+          out.push(0x00, 0x00, 0x2c);
+          write16(0); write16(0); write16(width); write16(height);
+          out.push(0x00);
+          const lzw = lzwEncode(frames[f]);
+          for (let i = 0; i < lzw.length; i++) out.push(lzw[i]);
+        }
+        out.push(0x3b);
+        return new Uint8Array(out);
+      }
+
+      async function animExportGif() {
+        const canvas = document.getElementById('anim-canvas');
+        const btn = document.getElementById('anim-export-gif-btn');
+        const wasPlaying = animState.playing;
+        animState.playing = false;
+        btn.disabled = true;
+        btn.textContent = '生成 GIF…';
+
+        // 按当前画面比例等比缩放（长边 480px，兼顾体积与清晰度）
+        const maxSide = animState.ratio === '1:1' ? 380 : 480;
+        const scale = maxSide / Math.max(animState.W, animState.H);
+        const gw = Math.max(2, Math.round((animState.W * scale) / 2) * 2);
+        const gh = Math.max(2, Math.round((animState.H * scale) / 2) * 2);
+
+        const off = document.createElement('canvas');
+        off.width = gw;
+        off.height = gh;
+        const octx = off.getContext('2d', { willReadFrequently: true });
+
+        const totalFrames = 44;
+        const frames = [];
+        for (let i = 0; i < totalFrames; i++) {
+          const p = i / (totalFrames - 1);
+          animDrawFrame(p);
+          octx.drawImage(canvas, 0, 0, gw, gh);
+          const img = octx.getImageData(0, 0, gw, gh).data;
+          const idx = new Uint8Array(gw * gh);
+          for (let k = 0, pi = 0; k < img.length; k += 4, pi++) {
+            const r = Math.round(img[k] / 51);
+            const g = Math.round(img[k + 1] / 51);
+            const b = Math.round(img[k + 2] / 51);
+            idx[pi] = r * 36 + g * 6 + b;
+          }
+          frames.push(idx);
+          if (i % 6 === 0) await new Promise((r) => setTimeout(r, 0));
+        }
+
+        const delayCs = Math.max(4, Math.round((420 * animState.speedMul) / totalFrames));
+        const gifBytes = animEncodeGif(frames, gw, gh, delayCs);
+        const blob = new Blob([gifBytes], { type: 'image/gif' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `anagram-${animState.ratio.replace(':', 'x')}-${gw}x${gh}.gif`;
+        a.click();
+        URL.revokeObjectURL(url);
+
+        btn.disabled = false;
+        btn.textContent = '导出 GIF 动图';
+        animState.playing = wasPlaying;
+        showToast(`已导出 ${gw}×${gh} GIF 动图`);
+      }
+
+      function openAnimModal(src, tgt) {
+        const modal = document.getElementById('anim-modal');
+        document.getElementById('anim-src-input').value = src || 'davinci code';
+        document.getElementById('anim-tgt-input').value = tgt || 'police can end';
+        animState.open = true;
+        animState.playing = true;
+        animState.progress = 0;
+        animState.lastTs = 0;
+        document.getElementById('anim-play-btn').textContent = '暂停';
+        modal.classList.add('open');
+        animApplyCanvasResolution();
+        animBuildPlan();
+        if (!animState.rafId) animState.rafId = requestAnimationFrame(animTick);
+      }
+
+      function closeAnimModal() {
+        animState.open = false;
+        document.getElementById('anim-modal').classList.remove('open');
+        if (animState.rafId) {
+          cancelAnimationFrame(animState.rafId);
+          animState.rafId = 0;
+        }
+      }
+
+      function initAnimStudio() {
+        const modal = document.getElementById('anim-modal');
+        document.getElementById('close-anim-btn').addEventListener('click', closeAnimModal);
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) closeAnimModal();
+        });
+        document.getElementById('anim-src-input').addEventListener('input', () => { animBuildPlan(); animState.progress = 0; });
+        document.getElementById('anim-tgt-input').addEventListener('input', () => { animBuildPlan(); animState.progress = 0; });
+        document.getElementById('anim-ratio-select').addEventListener('change', (e) => {
+          animState.ratio = e.target.value;
+          animApplyCanvasResolution();
+          animBuildPlan();
+          animDrawFrame(animState.progress);
+        });
+        document.getElementById('anim-res-select').addEventListener('change', (e) => {
+          animState.res = e.target.value;
+          animApplyCanvasResolution();
+          animBuildPlan();
+          animDrawFrame(animState.progress);
+        });
+        document.getElementById('anim-style-select').addEventListener('change', (e) => {
+          animState.style = e.target.value;
+          const defaults = { notebook: 'hand', cinema: 'serif', archive: 'mono', minimal: 'sans' };
+          if (defaults[animState.style]) {
+            animState.font = defaults[animState.style];
+            document.getElementById('anim-font-select').value = animState.font;
+          }
+          animBuildPlan();
+          animDrawFrame(animState.progress);
+        });
+        document.getElementById('anim-font-select').addEventListener('change', (e) => {
+          animState.font = e.target.value;
+          animBuildPlan();
+          animDrawFrame(animState.progress);
+        });
+        document.getElementById('anim-case-select').addEventListener('change', (e) => {
+          animState.caseMode = e.target.value;
+          animBuildPlan();
+          animState.progress = 0;
+        });
+        document.getElementById('anim-speed-select').addEventListener('change', (e) => {
+          animState.speedMul = parseFloat(e.target.value) || 1;
+        });
+        document.getElementById('anim-replay-btn').addEventListener('click', () => {
+          animState.progress = 0;
+          animState.playing = true;
+          document.getElementById('anim-play-btn').textContent = '暂停';
+        });
+        document.getElementById('anim-play-btn').addEventListener('click', (e) => {
+          animState.playing = !animState.playing;
+          e.target.textContent = animState.playing ? '暂停' : '播放';
+        });
+        document.getElementById('anim-scrubber').addEventListener('input', (e) => {
+          animState.playing = false;
+          document.getElementById('anim-play-btn').textContent = '播放';
+          animState.progress = parseInt(e.target.value, 10) / 1000;
+          animDrawFrame(animState.progress);
+        });
+        document.getElementById('anim-export-video-btn').addEventListener('click', animExportVideo);
+        document.getElementById('anim-export-gif-btn').addEventListener('click', animExportGif);
+
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(() => {
+            if (animState.open) {
+              animBuildPlan();
+              animDrawFrame(animState.progress);
+            }
+          });
+        }
       }
 
       // 启动应用
