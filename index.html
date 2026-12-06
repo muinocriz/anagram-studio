@@ -1460,6 +1460,224 @@
       white-space: nowrap;
       flex-shrink: 0;
     }
+
+    /* 字形 / 碑文 / 倒置等价替换开关 */
+    .equiv-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border-warm);
+    }
+
+    .equiv-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      background: var(--bg-paper);
+      border: 1px solid var(--border-warm);
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .equiv-chip:hover {
+      border-color: #5b21b6;
+      color: #5b21b6;
+    }
+
+    .equiv-chip.active {
+      background: #f3effe;
+      border-color: #7c3aed;
+      color: #5b21b6;
+    }
+
+    .wc-equiv-badge {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #f3effe;
+      border: 1px solid #c4b5fd;
+      color: #5b21b6;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* 字母池体检诊断条 */
+    .health-bar {
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-paper);
+      border: 1px solid var(--border-warm);
+      font-size: 12px;
+    }
+
+    .health-bar.show {
+      display: flex;
+    }
+
+    .health-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .health-pill.ok {
+      background: var(--color-forest-bg);
+      color: var(--color-forest);
+      border: 1px solid var(--color-forest-border);
+    }
+
+    .health-pill.warn {
+      background: var(--color-amber-bg);
+      color: var(--color-amber);
+      border: 1px solid var(--color-amber-border);
+    }
+
+    .health-pill.danger {
+      background: var(--color-brick-bg);
+      color: var(--color-brick);
+      border: 1px solid var(--color-brick-border);
+    }
+
+    .health-action-btn {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+    }
+
+    /* 屏蔽词条 */
+    .ban-bar {
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--color-brick-bg);
+      border: 1px solid var(--color-brick-border);
+      font-size: 12px;
+      color: var(--color-brick);
+    }
+
+    .ban-bar.show {
+      display: flex;
+    }
+
+    .ban-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid var(--color-brick-border);
+      color: var(--color-brick);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+
+    .wc-ban-btn {
+      padding: 3px 7px;
+      font-size: 11px;
+      background: transparent;
+      border-color: transparent;
+      color: var(--text-light);
+    }
+
+    .wc-ban-btn:hover {
+      color: var(--color-brick);
+      border-color: var(--color-brick-border);
+      background: var(--color-brick-bg);
+    }
+
+    /* 双向目标碰撞面板 */
+    .mitm-box {
+      display: none;
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-paper);
+      border: 1px solid var(--border-strong);
+    }
+
+    .mitm-box.open {
+      display: block;
+    }
+
+    .mitm-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-top: 8px;
+    }
+
+    .mitm-input {
+      flex: 1;
+      min-width: 180px;
+      font-family: var(--font-mono);
+    }
+
+    .mitm-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .mitm-card {
+      padding: 10px 11px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1px solid var(--border-warm);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .mitm-card:hover {
+      border-color: var(--text-ink);
+      background: #ffffff;
+    }
+
+    .mitm-pair {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-ink);
+    }
+
+    .mitm-diff {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
   </style>
 </head>
 <body>
@@ -1511,6 +1729,7 @@
         <div class="panel-header">
           <h2 class="panel-title">01 · 原文与修饰词扩展</h2>
           <div class="panel-header-actions">
+            <button type="button" id="open-mitm-btn" class="btn-sm" title="输入明面原文与暗面目标意象，双向扩展并寻找字母最接近的配对">双向目标碰撞</button>
             <button type="button" id="scan-synonyms-btn" class="btn-sm" title="自动尝试替换原文中的词为近义词或词形变体">同义词 / 词形替换扫描</button>
             <button type="button" id="scan-modifiers-btn" class="btn-primary btn-sm">批量扫描修饰词</button>
           </div>
@@ -1547,6 +1766,33 @@
           </label>
         </div>
 
+        <!-- 字形 / 碑文 / 倒置等价替换开关 -->
+        <div class="equiv-bar" id="equiv-bar">
+          <span class="modifier-label">字形 / 碑文等价诡计：</span>
+          <button type="button" class="equiv-chip" data-equiv="il" title="无衬线字体 I 与 l 字形混淆">I ↔ L</button>
+          <button type="button" class="equiv-chip" data-equiv="uv" title="古典拉丁碑文 U 与 V 同形">U ↔ V</button>
+          <button type="button" class="equiv-chip" data-equiv="mw" title="纸条倒置 180°：m 与 w 互换">M ↔ W</button>
+          <button type="button" class="equiv-chip" data-equiv="nu" title="纸条倒置 180°：n 与 u 互换">N ↔ U</button>
+          <button type="button" class="equiv-chip" data-equiv="ij" title="古典拉丁拼写：I 与 J 同源">I ↔ J</button>
+          <button type="button" class="equiv-chip" data-equiv="bq" title="倒置 / 镜像：b 与 q 互换">B ↔ Q</button>
+          <button type="button" class="equiv-chip" data-equiv="dp" title="倒置 / 镜像：d 与 p 互换">D ↔ P</button>
+        </div>
+
+        <!-- 双向目标碰撞（Meet-in-the-Middle）面板 -->
+        <div class="mitm-box" id="mitm-box">
+          <div class="sub-section-row">
+            <span class="sub-label">双向目标碰撞：同时扩展「明面原文」与「暗面目标」的同义词/词形，寻找字母差距最小的黄金配对</span>
+            <button type="button" id="close-mitm-btn" class="btn-sm">收起</button>
+          </div>
+          <div class="mitm-row">
+            <input type="text" id="mitm-source-input" class="mitm-input" placeholder="明面原文意象（如 perfect murder）" autocomplete="off" spellcheck="false" />
+            <span style="color:var(--text-muted);font-family:var(--font-mono);">⇄</span>
+            <input type="text" id="mitm-target-input" class="mitm-input" placeholder="暗面目标意象（如 hidden creed）" autocomplete="off" spellcheck="false" />
+            <button type="button" id="run-mitm-btn" class="btn-primary btn-sm">开始碰撞</button>
+          </div>
+          <div class="mitm-grid" id="mitm-grid"></div>
+        </div>
+
         <div class="scan-results" id="scan-results-box">
           <div class="sub-section-row">
             <span class="sub-label" id="scan-summary-text">修饰词批量扫描结果（点击卡片一键切换）：</span>
@@ -1565,6 +1811,9 @@
 
         <!-- 字母池可视化（点击剩余字母可筛选候选词） -->
         <div class="letter-pool" id="letter-pool" title="点击未使用的字母可筛选包含该字母的候选词"></div>
+
+        <!-- 字母池体检诊断条（元音率、孤立 Q 预警与精准补血处方） -->
+        <div class="health-bar" id="health-bar"></div>
 
         <!-- 锁定单词区 -->
         <div class="sub-section">
@@ -1628,6 +1877,7 @@
           <select id="cand-sort-select" aria-label="排序方式">
             <option value="common" selected>常用度优先</option>
             <option value="hero">核心意象词优先</option>
+            <option value="scavenger">清道夫（先吃难啃字母）</option>
             <option value="length">长度优先（分组）</option>
             <option value="alpha">字母顺序</option>
           </select>
@@ -1650,6 +1900,14 @@
             <input type="checkbox" id="allow-orig-toggle" />
             <span>允许保留原词</span>
           </label>
+          <label class="toggle-label" title="加入拉丁语、法语神秘词（lux/nox/vox/rex/noir）、称谓缩写（Mr./Dr./Jr.）与罗马数字（IV/IX）">
+            <input type="checkbox" id="mystery-lexicon-toggle" />
+            <span>神秘词池 (拉丁/法语/称谓)</span>
+          </label>
+          <label class="toggle-label" title="将高频惯用短语（如 in vain / by night / cold case）作为超级词参与拆字">
+            <input type="checkbox" id="collocation-toggle" />
+            <span>惯用短语超级词</span>
+          </label>
           <label class="toggle-label">
             <input type="checkbox" id="hide-deadend-toggle" />
             <span>隐藏死路</span>
@@ -1671,6 +1929,8 @@
           <button type="button" class="theme-btn" data-theme="verb">动作（动词）</button>
           <button type="button" class="theme-btn" data-theme="adj">修饰（形容词）</button>
         </div>
+
+        <div class="ban-bar" id="ban-bar"></div>
 
         <div class="patch-suggest-box" id="patch-suggest-box"></div>
 
@@ -2103,9 +2363,13 @@
         modifier: '',
         modifierPos: 'prefix', // 'prefix' | 'suffix'
         wildcardMode: false,   // +1 万能字母（模拟人名中间名首字母 A-Z）
+        equivRules: [],        // ['il', 'uv', 'mw', 'nu', 'ij', 'bq', 'dp']
+        bannedWords: [],       // 用户屏蔽的烦人词列表
+        mysteryLexicon: false, // 神秘词池（拉丁/法语/称谓/罗马数字）
+        collocationMode: false,// 惯用短语超级词
         phraseItems: [],       // [{ id, word, locked, custom, invalid }]
         focusedWord: null,
-        sortBy: 'common',      // 'common' | 'hero' | 'length' | 'alpha'
+        sortBy: 'common',      // 'common' | 'hero' | 'scavenger' | 'length' | 'alpha'
         minLen: 3,
         allowMissing: 0,       // 0 | 1 | 2（允许缺字母容差）
         activeTheme: 'all',    // 'all' | 'mystery' | 'sacred' | 'emotion' | 'persona' | 'verb' | 'adj'
@@ -2146,10 +2410,10 @@
         remainingLen: 0,
         wildcardAvailable: 0,  // 0 或 1
         wildcardUsedLetter: '', // 已被消耗的万能字母（如 'v'）
-        candidates: [],        // [{ entry, zh, canComplete, isExact, missingCount, missingLetters }]
+        candidates: [],        // [{ entry, zh, canComplete, isExact, missingCount, missingLetters, equivSubs }]
         visibleFiltered: [],   // 当前筛选排序后的完整列表（供懒计算与回车加入首项）
         rareLetters: [],       // [{ ch, count }]
-        solverResults: [],     // [{ words, score, nearMiss? }]
+        solverResults: [],     // [{ words, score, nearMiss?, wildcardLetter?, equivSubs? }]
         solverLoading: false,
         activeJobId: 0,
         pendingPatch: null,    // { word, missingLetters } 点击近似词后展示的反向补齐建议
@@ -2160,8 +2424,78 @@
       };
 
       // =========================================================================
-      // 4. 字母位掩码与频次核心算法
+      // 4. 字母位掩码、频次与字形等价映射算法
       // =========================================================================
+      const EQUIV_PAIRS = {
+        il: [8, 11],  // I ↔ L
+        uv: [20, 21], // U ↔ V
+        mw: [12, 22], // M ↔ W
+        nu: [13, 20], // N ↔ U
+        ij: [8, 9],   // I ↔ J
+        bq: [1, 16],  // B ↔ Q
+        dp: [3, 15]   // D ↔ P
+      };
+
+      function buildEquivMap(rules) {
+        const parent = Array.from({ length: 26 }, (_, i) => i);
+        const find = (x) => (parent[x] === x ? x : (parent[x] = find(parent[x])));
+        const union = (a, b) => {
+          const ra = find(a);
+          const rb = find(b);
+          if (ra !== rb) {
+            if (ra < rb) parent[rb] = ra;
+            else parent[ra] = rb;
+          }
+        };
+        if (Array.isArray(rules)) {
+          for (let i = 0; i < rules.length; i++) {
+            const pair = EQUIV_PAIRS[rules[i]];
+            if (pair) union(pair[0], pair[1]);
+          }
+        }
+        return parent.map((_, i) => find(i));
+      }
+
+      function projectCounts(rawCounts, equivMap) {
+        const out = new Uint8Array(26);
+        let mask = 0;
+        for (let i = 0; i < 26; i++) {
+          const c = rawCounts[i];
+          if (c > 0) {
+            const g = equivMap[i];
+            out[g] += c;
+            mask |= (1 << g);
+          }
+        }
+        return { counts: out, mask };
+      }
+
+      function traceEquivSubstitutions(rawPoolCounts, rawWordCounts, equivMap) {
+        const subs = [];
+        const surplusByGroup = Array.from({ length: 26 }, () => []);
+        for (let i = 0; i < 26; i++) {
+          const extra = rawPoolCounts[i] - rawWordCounts[i];
+          if (extra > 0) {
+            const g = equivMap[i];
+            for (let k = 0; k < extra; k++) surplusByGroup[g].push(i);
+          }
+        }
+        for (let i = 0; i < 26; i++) {
+          const deficit = rawWordCounts[i] - rawPoolCounts[i];
+          if (deficit > 0) {
+            const g = equivMap[i];
+            const bucket = surplusByGroup[g];
+            for (let k = 0; k < deficit && bucket.length > 0; k++) {
+              const donor = bucket.shift();
+              if (donor !== i) {
+                subs.push(`${String.fromCharCode(65 + donor)}→${String.fromCharCode(65 + i)}`);
+              }
+            }
+          }
+        }
+        return Array.from(new Set(subs));
+      }
+
       function cleanLetters(str) {
         return String(str || '').toLowerCase().replace(/[^a-z]/g, '');
       }
@@ -2414,10 +2748,77 @@
         return Math.round(zipf * 10 + lenScore + themeBonus);
       }
 
+      // 英语字母逆频率权重（用于“清道夫”排序：优先消耗难啃的稀有辅音）
+      const LETTER_RARITY = [
+        2, 10, 7, 5, 1, 9, 8, 5, 2, 22, 16, 5, 8,
+        2, 2, 9, 25, 3, 3, 2, 7, 15, 11, 22, 10, 24
+      ];
+
+      function computeScavengerScore(entry) {
+        let sum = 0;
+        const c = entry.counts;
+        for (let i = 0; i < 26; i++) {
+          if (c[i] > 0) sum += c[i] * LETTER_RARITY[i];
+        }
+        return sum + Math.round(Math.log10(entry.freq + 10) * 3);
+      }
+
+      // 神秘词池：拉丁语 / 法语经典暗语、称谓缩写、罗马数字
+      const MYSTERY_LEXICON = {
+        lux: 'n. [拉丁] 光明；光', nox: 'n. [拉丁] 黑夜；夜神', vox: 'n. [拉丁] 声音；呼声',
+        rex: 'n. [拉丁] 国王；君主', lex: 'n. [拉丁] 法律；律法', pax: 'n. [拉丁] 和平；安宁',
+        mors: 'n. [拉丁] 死亡', vita: 'n. [拉丁] 生命；生机', ego: 'n. [拉丁] 自我',
+        alter: 'adj. [拉丁] 另一个；异', umbra: 'n. [拉丁] 阴影；暗影', veritas: 'n. [拉丁] 真理；真相',
+        memento: 'n. [拉丁] 纪念；警示', corpus: 'n. [拉丁] 尸体；主体', opus: 'n. [拉丁] 作品；杰作',
+        amor: 'n. [拉丁] 爱；爱神', anima: 'n. [拉丁] 灵魂；精神', terra: 'n. [拉丁] 大地；尘土',
+        ignis: 'n. [拉丁] 火焰；火', aqua: 'n. [拉丁] 水', luna: 'n. [拉丁] 月亮；月神',
+        sol: 'n. [拉丁] 太阳', deus: 'n. [拉丁] 神；上帝', finis: 'n. [拉丁] 终结；尽头',
+        malum: 'n. [拉丁] 邪恶；灾祸', bonum: 'n. [拉丁] 善；福祉', via: 'prep. [拉丁] 经由；道路',
+        noir: 'adj. [法语] 黑色；暗黑悬疑', faux: 'adj. [法语] 虚假的；伪造的', mort: 'n. [法语] 死亡',
+        sang: 'n. [法语] 血液', vie: 'n. [法语] 生命', nuit: 'n. [法语] 夜晚',
+        roi: 'n. [法语] 国王', ame: 'n. [法语] 灵魂', ombre: 'n. [法语] 阴影',
+        de: 'prep. [拉丁/法] 属于；来自', ex: 'prep. [拉丁] 出自；前任', et: 'conj. [拉丁/法] 与；和',
+        ad: 'prep. [拉丁] 向；致', pro: 'prep. [拉丁] 支持；为', sub: 'prep. [拉丁] 在……之下',
+        mr: 'n. [称谓] 先生 (Mr.)', mrs: 'n. [称谓] 夫人 (Mrs.)', ms: 'n. [称谓] 女士 (Ms.)',
+        dr: 'n. [称谓] 博士 / 医生 (Dr.)', st: 'n. [称谓] 圣徒 / 街道 (St.)', jr: 'n. [称谓] 小… (Jr.)',
+        sr: 'n. [称谓] 老… (Sr.)', prof: 'n. [称谓] 教授 (Prof.)', sgt: 'n. [称谓] 警长 (Sgt.)',
+        lt: 'n. [称谓] 中尉 (Lt.)', sir: 'n. [称谓] 爵士；先生',
+        iv: 'num. [罗马数字] 四 (IV)', vi: 'num. [罗马数字] 六 (VI)', ix: 'num. [罗马数字] 九 (IX)',
+        xi: 'num. [罗马数字] 十一 (XI)', xv: 'num. [罗马数字] 十五 (XV)'
+      };
+
+      // 高频文学/悬疑惯用短语“超级词”
+      const COLLOCATION_LEXICON = {
+        'in vain': '徒劳地；白费', 'by night': '在夜里；趁夜色', 'no more': '不再；已逝',
+        'of sin': '罪孽的', 'at last': '终于；最终', 'in blood': '在血泊中；以血为契',
+        'my lord': '我的领主；大人', 'i am': '我是', 'let me': '让我',
+        'so dark': '如此黑暗', 'old man': '老人；老者', 'red eye': '红眼；血瞳',
+        'cold case': '悬案；冷案', 'dead end': '死路；绝境', 'true lie': '真实的谎言',
+        'dark soul': '黑暗灵魂', 'lost love': '逝去之爱', 'pure evil': '纯粹的邪恶',
+        'silent night': '寂静之夜', 'hidden truth': '隐藏的真相', 'fatal sin': '致命之罪',
+        'last vow': '最后的誓言', 'grim fate': '残酷命运', 'pale moon': '苍白之月',
+        'iron veil': '铁幕；铁面纱', 'blood oath': '血誓', 'ghost town': '鬼城',
+        'secret room': '密室', 'false clue': '假线索', 'broken heart': '破碎之心',
+        'deep fear': '深层恐惧', 'black rose': '黑玫瑰', 'white lie': '善意的谎言',
+        'sweet doom': '甜蜜的毁灭', 'wild fire': '野火', 'empty tomb': '空墓',
+        'blind faith': '盲目的信仰', 'sharp blade': '利刃', 'final hour': '最后时刻',
+        'lone wolf': '孤狼', 'mad king': '疯王', 'dead man': '死人；亡者',
+        'live free': '自由而生', 'no fear': '无所畏惧', 'all lies': '全是谎言',
+        'my sin': '我的罪', 'his crime': '他的罪行', 'her mask': '她的面具',
+        'our fate': '我们的命运', 'one truth': '唯一真相', 'in shadow': '在阴影中',
+        'at dawn': '在黎明时分', 'of doom': '厄运的', 'to die': '去死；赴死',
+        'in fear': '在恐惧中', 'by law': '依法；按律', 'of blood': '血之',
+        'in silence': '在沉默中', 'for love': '为了爱', 'from hell': '来自地狱',
+        'under ice': '冰层之下', 'after dark': '入夜之后', 'in ash': '化为灰烬',
+        'of gold': '黄金的', 'to dust': '归于尘土', 'by fire': '借火；以火',
+        'of stone': '石质的；冷酷的', 'in tears': '含泪'
+      };
+
       function decorateEntry(entry, zh) {
         entry.pos = inferPosRank(entry.word, zh);
         entry.themeMask = inferThemeMask(entry.word, zh, entry.pos);
         entry.heroScore = computeHeroScore(entry);
+        entry.scavengerScore = computeScavengerScore(entry);
         return entry;
       }
 
@@ -2479,6 +2880,30 @@
               resolved[w] = BUILTIN_DICT[w];
               decorateEntry(map.get(w), resolved[w]);
             }
+          }
+        }
+
+        // 可选：神秘词池（拉丁语 / 法语 / 称谓 / 罗马数字）
+        if (state.mysteryLexicon) {
+          const keys = Object.keys(MYSTERY_LEXICON);
+          for (let i = 0; i < keys.length; i++) {
+            const w = keys[i];
+            resolved[w] = MYSTERY_LEXICON[w];
+            const entry = decorateEntry(createEntry(w, 4500), MYSTERY_LEXICON[w]);
+            entry.isMystery = true;
+            map.set(w, entry);
+          }
+        }
+
+        // 可选：惯用短语“超级词”
+        if (state.collocationMode) {
+          const keys = Object.keys(COLLOCATION_LEXICON);
+          for (let i = 0; i < keys.length; i++) {
+            const w = keys[i];
+            resolved[w] = COLLOCATION_LEXICON[w];
+            const entry = decorateEntry(createEntry(w, 9500), COLLOCATION_LEXICON[w]);
+            entry.isCollocation = true;
+            map.set(w, entry);
           }
         }
 
@@ -2751,11 +3176,87 @@
           return { counts, mask, len };
         }
 
+        let activeEquivMap = Array.from({ length: 26 }, (_, i) => i);
+        let activeEquivKey = '';
+        let hasActiveEquiv = false;
+
+        function projectCountsLocal(rawCounts, eqMap) {
+          const out = new Uint8Array(26);
+          let mask = 0;
+          for (let i = 0; i < 26; i++) {
+            const c = rawCounts[i];
+            if (c > 0) {
+              const g = eqMap[i];
+              out[g] += c;
+              mask |= (1 << g);
+            }
+          }
+          return { counts: out, mask };
+        }
+
+        function applyEquivMap(eqMap) {
+          const map = Array.isArray(eqMap) && eqMap.length === 26
+            ? eqMap
+            : Array.from({ length: 26 }, (_, i) => i);
+          const key = map.join(',');
+          if (key === activeEquivKey) return;
+          activeEquivKey = key;
+          activeEquivMap = map;
+          hasActiveEquiv = map.some((v, idx) => v !== idx);
+          solvableMemo.clear();
+          for (let i = 0; i < dictList.length; i++) {
+            const e = dictList[i];
+            if (hasActiveEquiv) {
+              const p = projectCountsLocal(e.rawCounts, map);
+              e.counts = p.counts;
+              e.mask = p.mask;
+            } else {
+              e.counts = e.rawCounts;
+              e.mask = e.rawMask;
+            }
+          }
+        }
+
+        function traceSubsForPath(rawPoolCounts, pathEntries) {
+          if (!hasActiveEquiv) return [];
+          const need = new Uint8Array(26);
+          for (let i = 0; i < pathEntries.length; i++) {
+            const rc = pathEntries[i].rawCounts;
+            for (let c = 0; c < 26; c++) need[c] += rc[c];
+          }
+          const subs = [];
+          const surplusByGroup = Array.from({ length: 26 }, () => []);
+          for (let i = 0; i < 26; i++) {
+            const extra = rawPoolCounts[i] - need[i];
+            if (extra > 0) {
+              const g = activeEquivMap[i];
+              for (let k = 0; k < extra; k++) surplusByGroup[g].push(i);
+            }
+          }
+          for (let i = 0; i < 26; i++) {
+            const deficit = need[i] - rawPoolCounts[i];
+            if (deficit > 0) {
+              const g = activeEquivMap[i];
+              const bucket = surplusByGroup[g];
+              for (let k = 0; k < deficit && bucket.length > 0; k++) {
+                const donor = bucket.shift();
+                if (donor !== i) {
+                  subs.push(`${String.fromCharCode(65 + donor)}→${String.fromCharCode(65 + i)}`);
+                }
+              }
+            }
+          }
+          return Array.from(new Set(subs));
+        }
+
         function setDict(rawEntries) {
           dictList = [];
           dictMap = new Map();
           solvableMemo.clear();
           currentMemoContext = '';
+          activeEquivKey = '';
+          hasActiveEquiv = false;
+          activeEquivMap = Array.from({ length: 26 }, (_, i) => i);
           for (let i = 0; i < rawEntries.length; i++) {
             const item = rawEntries[i];
             const info = analyzeRaw(item.w);
@@ -2765,7 +3266,9 @@
               pos: item.p !== undefined ? item.p : 3,
               len: info.len,
               mask: info.mask,
-              counts: info.counts
+              counts: info.counts,
+              rawMask: info.mask,
+              rawCounts: info.counts
             };
             dictList.push(entry);
             dictMap.set(item.w, entry);
@@ -2788,7 +3291,9 @@
         function isRemainderTooSmall(remCounts, remLen, minLen, allowSingle) {
           if (remLen === 0) return false;
           if (remLen >= minLen) return false;
-          if (allowSingle && remLen === 1 && (remCounts[0] === 1 || remCounts[8] === 1)) return false;
+          const aGrp = activeEquivMap[0];
+          const iGrp = activeEquivMap[8];
+          if (allowSingle && remLen === 1 && (remCounts[aGrp] === 1 || remCounts[iGrp] === 1)) return false;
           return true;
         }
 
@@ -2891,11 +3396,20 @@
           let zipfSum = 0;
           let funcCount = 0;
           let verbCount = 0;
+          let maxWordLen = 0;
+          const initials = {};
+          let hasAlliteration = false;
           for (let i = 0; i < entries.length; i++) {
             const e = entries[i];
             const isFunc = FUNCTION_WORDS.has(e.word);
             if (isFunc) funcCount++;
             if (e.pos === 0) verbCount++;
+            if (e.len > maxWordLen) maxWordLen = e.len;
+            if (!isFunc && e.word.length > 0) {
+              const ch0 = e.word[0];
+              initials[ch0] = (initials[ch0] || 0) + 1;
+              if (initials[ch0] >= 2) hasAlliteration = true;
+            }
             const w = isFunc ? (style === 'sentence' ? 0.65 : 0.35) : 1.0;
             weightSum += w;
             zipfSum += Math.log10(e.freq + 10) * w;
@@ -2905,16 +3419,18 @@
           const funcRatio = funcCount / entries.length;
           let raw = weightedZipf * 14 + avgLen * 3.5 - funcRatio * 18 - (entries.length - 1) * 9;
 
+          // 文学美感加权：头韵加成 + 避免全是短词碎片
+          if (hasAlliteration) raw += 6;
+          if (totalLen >= 10 && maxWordLen <= 3) raw -= 10;
+          if (maxWordLen >= 6 && entries.length >= 2 && entries.length <= 3) raw += 5;
+
           if (style === 'title') {
-            // 暗语/书名：偏 2-3 个长实词，重罚功能词
             raw += avgLen * 2.5 - funcRatio * 20;
             if (entries.length >= 2 && entries.length <= 3) raw += 8;
           } else if (style === 'sentence') {
-            // 短句/宣言：鼓励动词和自然功能词连接
             if (verbCount > 0) raw += 12;
             raw += funcRatio * 10;
           } else if (style === 'name') {
-            // 人名/化名：强烈偏好 2 词、无功能词，对常见英文名额外加分
             if (entries.length === 2) raw += 20;
             else raw -= 16;
             raw -= funcCount * 18;
@@ -2949,8 +3465,13 @@
         }
 
         function checkCandidates(req) {
-          const poolCounts = new Uint8Array(req.poolCounts);
-          const poolMask = req.poolMask;
+          applyEquivMap(req.equivMap);
+          const rawPoolCounts = new Uint8Array(req.poolCounts);
+          const proj = hasActiveEquiv
+            ? projectCountsLocal(rawPoolCounts, activeEquivMap)
+            : { counts: rawPoolCounts, mask: req.poolMask };
+          const poolCounts = proj.counts;
+          const poolMask = proj.mask;
           const poolLen = req.poolLen;
           const minLen = req.minLen;
           const allowSingle = !!req.allowSingle;
@@ -2976,14 +3497,12 @@
                 continue;
               }
               if (nx.usedWildcard) {
-                // 万能字母已被该词消耗，剩余部分需精确完成
                 if (isRemainderTooSmall(nx.counts, nx.len, minLen, allowSingle)) {
                   out[w] = false;
                 } else {
                   out[w] = canComplete(nx.counts, nx.mask, nx.len, byLetter, minLen, allowSingle, { steps: 2200 }, maxDepth - 1);
                 }
               } else {
-                // 万能字母尚未消耗：先测精确，不行再测补 1 个高频字母
                 if (!isRemainderTooSmall(nx.counts, nx.len, minLen, allowSingle)) {
                   const exactOk = canComplete(nx.counts, nx.mask, nx.len, byLetter, minLen, allowSingle, { steps: 1400 }, maxDepth - 1);
                   if (exactOk === true) { out[w] = true; continue; }
@@ -2991,7 +3510,7 @@
                 const probes = ['e', 'a', 's', 'r', 't', 'i', 'n', 'o'];
                 let anyOk = false;
                 for (let p = 0; p < probes.length; p++) {
-                  const c = probes[p].charCodeAt(0) - 97;
+                  const c = activeEquivMap[probes[p].charCodeAt(0) - 97];
                   const tc = new Uint8Array(nx.counts);
                   tc[c]++;
                   const tm = nx.mask | (1 << c);
@@ -3020,7 +3539,7 @@
           return out;
         }
 
-        function runExactSolve(poolCounts, poolMask, poolLen, minLen, allowSingle, excludeSet, origSig, maxResults, budgetSteps, style) {
+        function runExactSolve(poolCounts, poolMask, poolLen, minLen, allowSingle, excludeSet, origSig, maxResults, budgetSteps, style, rawPoolCounts) {
           if (poolLen === 0) return { results: [], totalFound: 0 };
           const { subWords, byLetter } = buildSubPool(poolCounts, poolMask, poolLen, minLen, allowSingle, excludeSet);
           if (subWords.length === 0) return { results: [], totalFound: 0 };
@@ -3044,11 +3563,13 @@
                 for (let k = 1; k < path.length; k++) {
                   if (path[k].len > anchor.length) anchor = path[k].word;
                 }
+                const equivSubs = rawPoolCounts ? traceSubsForPath(rawPoolCounts, path) : [];
                 rawResults.push({
                   words: ordered,
                   score: scoreCombo(path, poolLen, style),
                   anchor,
-                  first: ordered[0]
+                  first: ordered[0],
+                  equivSubs
                 });
               }
               return;
@@ -3091,13 +3612,15 @@
             const r = rawResults[i];
             const ac = anchorCnt[r.anchor] || 0;
             const fc = firstCnt[r.first] || 0;
+            const item = { words: r.words, score: r.score };
+            if (r.equivSubs && r.equivSubs.length) item.equivSubs = r.equivSubs;
             if (ac < 3 && fc < 4) {
               anchorCnt[r.anchor] = ac + 1;
               firstCnt[r.first] = fc + 1;
-              diverse.push({ words: r.words, score: r.score });
+              diverse.push(item);
               if (diverse.length >= maxResults) break;
             } else {
-              overflow.push({ words: r.words, score: r.score });
+              overflow.push(item);
             }
           }
           for (let i = 0; i < overflow.length && diverse.length < maxResults; i++) {
@@ -3107,8 +3630,13 @@
         }
 
         function solve(req) {
-          const poolCounts = new Uint8Array(req.poolCounts);
-          const poolMask = req.poolMask;
+          applyEquivMap(req.equivMap);
+          const rawPoolCounts = new Uint8Array(req.poolCounts);
+          const proj = hasActiveEquiv
+            ? projectCountsLocal(rawPoolCounts, activeEquivMap)
+            : { counts: rawPoolCounts, mask: req.poolMask };
+          const poolCounts = proj.counts;
+          const poolMask = proj.mask;
           const poolLen = req.poolLen;
           const minLen = req.minLen;
           const allowSingle = !!req.allowSingle;
@@ -3119,7 +3647,7 @@
           const excludeSet = req.excludeWords && req.excludeWords.length ? new Set(req.excludeWords) : null;
           ensureMemoContext(req.memoCtx || '');
 
-          // +1 万能字母模式（模拟人名中间名首字母 A–Z）：直接扩展为多字母并行求解
+          // +1 万能字母模式（模拟人名中间名首字母 A–Z）
           if (hasWildcard) {
             const all = [];
             const seen = new Set();
@@ -3127,13 +3655,16 @@
             let totalFound = 0;
             for (let i = 0; i < probeLetters.length; i++) {
               const ch = probeLetters[i];
-              const c = ch.charCodeAt(0) - 97;
+              const rawC = ch.charCodeAt(0) - 97;
+              const g = activeEquivMap[rawC];
               const nextCounts = new Uint8Array(poolCounts);
-              nextCounts[c]++;
-              const nextMask = poolMask | (1 << c);
+              nextCounts[g]++;
+              const nextMask = poolMask | (1 << g);
+              const nextRaw = new Uint8Array(rawPoolCounts);
+              nextRaw[rawC]++;
               const sub = runExactSolve(
                 nextCounts, nextMask, poolLen + 1, minLen, allowSingle,
-                excludeSet, origSig, 4, 3200, style
+                excludeSet, origSig, 4, 3200, style, nextRaw
               );
               totalFound += sub.totalFound;
               for (let k = 0; k < sub.results.length; k++) {
@@ -3151,7 +3682,7 @@
 
           const exact = runExactSolve(
             poolCounts, poolMask, poolLen, minLen, allowSingle,
-            excludeSet, origSig, maxResults, req.budgetSteps || 30000, style
+            excludeSet, origSig, maxResults, req.budgetSteps || 30000, style, rawPoolCounts
           );
 
           // 残局容错（±1 字母兜底）：严格解不足 3 组时，自动搜索“多出 1 字母”或“只缺 1 字母”的近似组合
@@ -3159,17 +3690,20 @@
             const near = [];
             const seenNear = new Set(exact.results.map((r) => [...r.words].sort().join(' ')));
 
-            // 1. 多出 1 字母（去掉 1 个现有字母后可完全拼完）
             if (poolLen - 1 >= minLen) {
               for (let c = 0; c < 26 && near.length < 10; c++) {
-                if (poolCounts[c] === 0) continue;
-                const nextCounts = new Uint8Array(poolCounts);
-                nextCounts[c]--;
-                let nextMask = poolMask;
-                if (nextCounts[c] === 0) nextMask &= ~(1 << c);
+                if (rawPoolCounts[c] === 0) continue;
+                const nextRaw = new Uint8Array(rawPoolCounts);
+                nextRaw[c]--;
+                const np = hasActiveEquiv
+                  ? projectCountsLocal(nextRaw, activeEquivMap)
+                  : { counts: nextRaw, mask: 0 };
+                if (!hasActiveEquiv) {
+                  for (let k = 0; k < 26; k++) if (nextRaw[k] > 0) np.mask |= (1 << k);
+                }
                 const sub = runExactSolve(
-                  nextCounts, nextMask, poolLen - 1, minLen, allowSingle,
-                  excludeSet, origSig, 3, 2800, style
+                  np.counts, np.mask, poolLen - 1, minLen, allowSingle,
+                  excludeSet, origSig, 3, 2800, style, nextRaw
                 );
                 const ch = String.fromCharCode(97 + c);
                 for (let k = 0; k < sub.results.length; k++) {
@@ -3183,18 +3717,20 @@
               }
             }
 
-            // 2. 缺 1 字母（补上 1 个高频字母后可完全拼完）
             if (near.length < 6) {
               const probeLetters = ['e', 'a', 's', 'r', 't', 'i', 'n', 'o', 'd', 'l'];
               for (let i = 0; i < probeLetters.length && near.length < 12; i++) {
                 const ch = probeLetters[i];
-                const c = ch.charCodeAt(0) - 97;
+                const rawC = ch.charCodeAt(0) - 97;
+                const g = activeEquivMap[rawC];
                 const nextCounts = new Uint8Array(poolCounts);
-                nextCounts[c]++;
-                const nextMask = poolMask | (1 << c);
+                nextCounts[g]++;
+                const nextMask = poolMask | (1 << g);
+                const nextRaw = new Uint8Array(rawPoolCounts);
+                nextRaw[rawC]++;
                 const sub = runExactSolve(
                   nextCounts, nextMask, poolLen + 1, minLen, allowSingle,
-                  excludeSet, origSig, 2, 2400, style
+                  excludeSet, origSig, 2, 2400, style, nextRaw
                 );
                 for (let k = 0; k < sub.results.length; k++) {
                   const r = sub.results[k];
@@ -3372,6 +3908,10 @@
         if (posSel) posSel.value = state.modifierPos;
         const wildToggle = document.getElementById('wildcard-toggle');
         if (wildToggle) wildToggle.checked = !!state.wildcardMode;
+        document.querySelectorAll('#equiv-bar .equiv-chip').forEach((btn) => {
+          const r = btn.getAttribute('data-equiv');
+          btn.classList.toggle('active', state.equivRules.includes(r));
+        });
         let matchedPreset = false;
         document.querySelectorAll('.mod-btn').forEach((b) => {
           const isMatch = (b.getAttribute('data-mod') || '') === state.modifier;
@@ -3404,14 +3944,76 @@
         return raw.filter((w) => w.length >= 2);
       }
 
+      function getExcludedWordList() {
+        const set = new Set(state.bannedWords);
+        if (!state.allowOriginalWords) {
+          getOriginalWordSet().forEach((w) => set.add(w));
+        }
+        return Array.from(set);
+      }
+
       function getOriginalMultisetSig() {
         const raw = getActiveSourceString().toLowerCase().split(/[^a-z]+/).filter(Boolean);
         return raw.sort().join(' ');
       }
 
       function getSolverMemoContext() {
-        const excl = state.allowOriginalWords ? '' : getOriginalWordSet().sort().join(',');
-        return `${state.minLen}|${state.allowSingleLetter ? 1 : 0}|${excl}`;
+        const excl = getExcludedWordList().sort().join(',');
+        const eqKey = [...state.equivRules].sort().join(',');
+        return `${state.minLen}|${state.allowSingleLetter ? 1 : 0}|${eqKey}|${excl}`;
+      }
+
+      // 扣除一个词（支持字形等价替换与 1 张万能字母）
+      function tryConsumeWord(remCounts, wordCounts, equivMap, wildcardLeft) {
+        const hasEquiv = state.equivRules.length > 0;
+        const nextRem = new Uint8Array(remCounts);
+        let missCount = 0;
+        let missChar = '';
+
+        // 1. 先按原字母精确扣除
+        const leftoverNeed = new Uint8Array(26);
+        for (let c = 0; c < 26; c++) {
+          const take = Math.min(nextRem[c], wordCounts[c]);
+          nextRem[c] -= take;
+          leftoverNeed[c] = wordCounts[c] - take;
+        }
+
+        // 2. 再用同等价类的剩余字母扣除
+        if (hasEquiv) {
+          for (let c = 0; c < 26; c++) {
+            if (leftoverNeed[c] === 0) continue;
+            const g = equivMap[c];
+            for (let donor = 0; donor < 26 && leftoverNeed[c] > 0; donor++) {
+              if (equivMap[donor] !== g || nextRem[donor] === 0) continue;
+              const take = Math.min(nextRem[donor], leftoverNeed[c]);
+              nextRem[donor] -= take;
+              leftoverNeed[c] -= take;
+            }
+          }
+        }
+
+        // 3. 统计仍缺少的字母
+        const missingArr = new Uint8Array(26);
+        for (let c = 0; c < 26; c++) {
+          if (leftoverNeed[c] > 0) {
+            missCount += leftoverNeed[c];
+            missingArr[c] = leftoverNeed[c];
+            missChar = String.fromCharCode(97 + c);
+          }
+        }
+
+        if (missCount === 0 || (missCount === 1 && wildcardLeft > 0)) {
+          let newLen = 0;
+          for (let c = 0; c < 26; c++) newLen += nextRem[c];
+          return {
+            ok: true,
+            nextRem,
+            nextLen: newLen,
+            usedWildcard: missCount === 1,
+            wildcardChar: missCount === 1 ? missChar : ''
+          };
+        }
+        return { ok: false, missingArr };
       }
 
       // =========================================================================
@@ -3422,7 +4024,8 @@
         state.totalCounts = total.counts;
         state.totalLen = total.len;
 
-        const rem = new Uint8Array(total.counts);
+        const equivMap = buildEquivMap(state.equivRules);
+        let rem = new Uint8Array(total.counts);
         let remLen = total.len;
         let wildcardLeft = state.wildcardMode && total.len > 0 ? 1 : 0;
         let wildcardUsedLetter = '';
@@ -3430,37 +4033,22 @@
         const missingLock = new Uint8Array(26);
         const invalidManual = [];
 
-        // 1. 先扣除锁定词（允许消耗 1 张万能字母）
+        // 1. 先扣除锁定词（支持字形等价 + 1 张万能字母）
         for (let i = 0; i < state.phraseItems.length; i++) {
           const item = state.phraseItems[i];
           if (!item.locked) continue;
-          const w = cleanLetters(item.word);
-          const need = new Uint8Array(26);
-          for (let j = 0; j < w.length; j++) need[w.charCodeAt(j) - 97]++;
-          let missTotal = 0;
-          let missChar = '';
-          for (let c = 0; c < 26; c++) {
-            if (need[c] > rem[c]) {
-              const d = need[c] - rem[c];
-              missTotal += d;
-              missChar = String.fromCharCode(97 + c);
-            }
-          }
-          if (missTotal === 0 || (missTotal === 1 && wildcardLeft > 0)) {
-            if (missTotal === 1) {
+          const entry = state.dictMap.get(item.word) || createEntry(item.word, 1);
+          const res = tryConsumeWord(rem, entry.counts, equivMap, wildcardLeft);
+          if (res.ok) {
+            rem = res.nextRem;
+            remLen = res.nextLen;
+            if (res.usedWildcard) {
               wildcardLeft--;
-              wildcardUsedLetter = missChar;
-            }
-            for (let c = 0; c < 26; c++) {
-              const take = Math.min(rem[c], need[c]);
-              rem[c] -= take;
-              remLen -= take;
+              wildcardUsedLetter = res.wildcardChar;
             }
             item.invalid = false;
           } else {
-            for (let c = 0; c < 26; c++) {
-              if (need[c] > rem[c]) missingLock[c] += (need[c] - rem[c]);
-            }
+            for (let c = 0; c < 26; c++) missingLock[c] += res.missingArr[c];
             item.invalid = true;
             lockValid = false;
           }
@@ -3471,31 +4059,24 @@
           for (let i = 0; i < 26; i++) {
             if (missingLock[i] > 0) parts.push(`${String.fromCharCode(65 + i)}×${missingLock[i]}`);
           }
-          state.missingLettersMsg = `当前原文缺少锁定词所需字母：${parts.join('、')}（可尝试添加修饰词、开启 +1 万能字母或取消锁定）`;
+          state.missingLettersMsg = `当前原文缺少锁定词所需字母：${parts.join('、')}（可尝试添加修饰词、开启 +1 万能字母或字形等价）`;
         } else {
           state.missingLettersMsg = '';
         }
 
-        // 2. 再按顺序扣除普通已选词（支持消耗万能字母；放不下的标红保留）
+        // 2. 再按顺序扣除普通已选词（支持字形等价 + 万能字母；放不下的标红保留）
         for (let i = 0; i < state.phraseItems.length; i++) {
           const item = state.phraseItems[i];
           if (item.locked) continue;
           const entry = state.dictMap.get(item.word) || createEntry(item.word, 1);
-          const rMask = countsToMask(rem);
-          if (lockValid && canSubtract(rem, rMask, entry)) {
-            const next = subtractCounts(rem, entry);
-            rem.set(next.counts);
-            remLen = next.len;
-            item.invalid = false;
-          } else if (lockValid && wildcardLeft > 0) {
-            const diff = diffWordAgainstPool(rem, entry, 1);
-            if (diff && diff.missingCount === 1) {
-              wildcardLeft--;
-              wildcardUsedLetter = diff.missingLetters[0];
-              for (let c = 0; c < 26; c++) {
-                const take = Math.min(rem[c], entry.counts[c]);
-                rem[c] -= take;
-                remLen -= take;
+          if (lockValid) {
+            const res = tryConsumeWord(rem, entry.counts, equivMap, wildcardLeft);
+            if (res.ok) {
+              rem = res.nextRem;
+              remLen = res.nextLen;
+              if (res.usedWildcard) {
+                wildcardLeft--;
+                wildcardUsedLetter = res.wildcardChar;
               }
               item.invalid = false;
             } else {
@@ -3519,19 +4100,20 @@
         state.wildcardAvailable = wildcardLeft;
         state.wildcardUsedLetter = wildcardUsedLetter;
 
-        // 清理已耗尽的字母筛选条件
         state.requiredLetters = state.requiredLetters.filter((ch) => {
           const idx = ch.charCodeAt(0) - 97;
           return idx >= 0 && idx < 26 && rem[idx] > 0;
         });
       }
 
-      function diffWordAgainstPool(poolCounts, entry, maxMissing) {
+      function diffWordAgainstPool(poolCounts, entry, maxMissing, equivMap) {
         let missingCount = 0;
         const missingLetters = [];
-        const wc = entry.counts;
+        const hasEquiv = equivMap && state.equivRules.length > 0;
+        const pCounts = hasEquiv ? projectCounts(poolCounts, equivMap).counts : poolCounts;
+        const wCounts = hasEquiv ? projectCounts(entry.counts, equivMap).counts : entry.counts;
         for (let i = 0; i < 26; i++) {
-          const diff = wc[i] - poolCounts[i];
+          const diff = wCounts[i] - pCounts[i];
           if (diff > 0) {
             missingCount += diff;
             if (missingCount > maxMissing) return null;
@@ -3571,7 +4153,6 @@
         }
         matches.sort((a, b) => a.extra - b.extra || a.len - b.len);
 
-        // 词形微调提示
         const sortedNeed = [...missingLetters].sort().join('');
         const tips = [];
         if (sortedNeed === 's') tips.push('把原文某个名词改复数或动词改三单（+s）');
@@ -3583,11 +4164,13 @@
         return { modifiers: matches.slice(0, 8), tips };
       }
 
-      function buildSubPoolWords(poolCounts, poolMask, poolLen, minLen, allowSingle, maxMissing) {
+      function buildSubPoolWords(poolCounts, poolMask, poolLen, minLen, allowSingle, maxMissing, equivMap) {
         const exactList = [];
         const nearList = [];
         const list = state.dictList;
         const tol = maxMissing || 0;
+        const hasEquiv = state.equivRules.length > 0 && equivMap;
+        const projPool = hasEquiv ? projectCounts(poolCounts, equivMap) : { counts: poolCounts, mask: poolMask };
 
         for (let i = 0; i < list.length; i++) {
           const e = list[i];
@@ -3595,20 +4178,39 @@
           if (e.len < minLen) {
             if (!(allowSingle && (e.word === 'a' || e.word === 'i'))) continue;
           }
-          if (e.len <= poolLen && canSubtract(poolCounts, poolMask, e)) {
-            exactList.push({ entry: e, missingCount: 0, missingLetters: [] });
-          } else if (tol > 0 && nearList.length < 320) {
-            // 位掩码快速初筛：缺的字母种类数超过 tol 直接跳过
-            let extraBits = e.mask & ~poolMask;
-            let bitCount = 0;
-            while (extraBits && bitCount <= tol) {
-              extraBits &= (extraBits - 1);
-              bitCount++;
+
+          if (hasEquiv) {
+            const projWord = projectCounts(e.counts, equivMap);
+            let fitsExact = e.len <= poolLen && (projWord.mask & ~projPool.mask) === 0;
+            if (fitsExact) {
+              for (let c = 0; c < 26; c++) {
+                if (projWord.counts[c] > projPool.counts[c]) { fitsExact = false; break; }
+              }
             }
-            if (bitCount > tol) continue;
-            const diff = diffWordAgainstPool(poolCounts, e, tol);
-            if (diff && diff.missingCount > 0) {
-              nearList.push({ entry: e, missingCount: diff.missingCount, missingLetters: diff.missingLetters });
+            if (fitsExact) {
+              const equivSubs = traceEquivSubstitutions(poolCounts, e.counts, equivMap);
+              exactList.push({ entry: e, missingCount: 0, missingLetters: [], equivSubs });
+            } else if (tol > 0 && nearList.length < 320) {
+              const diff = diffWordAgainstPool(poolCounts, e, tol, equivMap);
+              if (diff && diff.missingCount > 0) {
+                nearList.push({ entry: e, missingCount: diff.missingCount, missingLetters: diff.missingLetters, equivSubs: [] });
+              }
+            }
+          } else {
+            if (e.len <= poolLen && canSubtract(poolCounts, poolMask, e)) {
+              exactList.push({ entry: e, missingCount: 0, missingLetters: [], equivSubs: [] });
+            } else if (tol > 0 && nearList.length < 320) {
+              let extraBits = e.mask & ~poolMask;
+              let bitCount = 0;
+              while (extraBits && bitCount <= tol) {
+                extraBits &= (extraBits - 1);
+                bitCount++;
+              }
+              if (bitCount > tol) continue;
+              const diff = diffWordAgainstPool(poolCounts, e, tol);
+              if (diff && diff.missingCount > 0) {
+                nearList.push({ entry: e, missingCount: diff.missingCount, missingLetters: diff.missingLetters, equivSubs: [] });
+              }
             }
           }
         }
@@ -3641,6 +4243,8 @@
 
         const jobId = ++state.activeJobId;
         renderPoolAndControls();
+        renderPoolHealthBar();
+        renderBanBar();
         renderPatchSuggestBox();
 
         if (!state.lockValid || state.remainingLen === 0) {
@@ -3657,7 +4261,7 @@
           return;
         }
 
-        // Phase 1（同步毫秒级）：筛选精确 + 万能字母/近似候选词并立即展示
+        const equivMap = buildEquivMap(state.equivRules);
         const effectiveTol = Math.max(state.allowMissing, state.wildcardAvailable);
         const { exactList, nearList } = buildSubPoolWords(
           state.remainingCounts,
@@ -3665,11 +4269,12 @@
           state.remainingLen,
           state.minLen,
           state.allowSingleLetter,
-          effectiveTol
+          effectiveTol,
+          equivMap
         );
         state.rareLetters = computeRareRemainingLetters(exactList);
 
-        const exactCands = exactList.map(({ entry: e }) => {
+        const exactCands = exactList.map(({ entry: e, equivSubs }) => {
           const isExact = e.len === state.remainingLen && state.wildcardAvailable === 0;
           return {
             entry: e,
@@ -3678,7 +4283,8 @@
             isExact,
             missingCount: 0,
             missingLetters: [],
-            usesWildcard: false
+            usesWildcard: false,
+            equivSubs: equivSubs || []
           };
         });
         const nearCands = nearList.map(({ entry: e, missingCount, missingLetters }) => {
@@ -3691,7 +4297,8 @@
             isExact,
             missingCount: usesWildcard ? 0 : missingCount,
             missingLetters,
-            usesWildcard
+            usesWildcard,
+            equivSubs: []
           };
         });
 
@@ -3705,14 +4312,13 @@
         renderSolverResults();
         renderPhraseTranslationBox();
 
-        // Phase 2（异步 Worker）：懒计算当前可见可选候选的死路状态 + 运行自动求解器
         const checkLimit = state.hideDeadEnd ? Math.max(state.displayLimit, 240) : state.displayLimit;
         const checkWords = state.visibleFiltered
           .slice(0, checkLimit)
           .filter((item) => item.missingCount === 0 && item.canComplete === 'pending')
           .map((item) => item.entry.word);
 
-        const excludeWords = state.allowOriginalWords ? [] : getOriginalWordSet();
+        const excludeWords = getExcludedWordList();
         const memoCtx = getSolverMemoContext();
 
         runSolverTask({
@@ -3723,6 +4329,7 @@
           minLen: state.minLen,
           allowSingle: state.allowSingleLetter,
           wildcard: state.wildcardAvailable,
+          equivMap,
           excludeWords,
           origSig: getOriginalMultisetSig(),
           style: state.solverStyle,
@@ -3762,7 +4369,7 @@
           .map((item) => item.entry.word);
         if (checkWords.length === 0) return;
 
-        const excludeWords = state.allowOriginalWords ? [] : getOriginalWordSet();
+        const excludeWords = getExcludedWordList();
         runSolverTask({
           type: 'SOLVE_AND_CHECK',
           poolCounts: Array.from(state.remainingCounts),
@@ -3771,6 +4378,7 @@
           minLen: state.minLen,
           allowSingle: state.allowSingleLetter,
           wildcard: state.wildcardAvailable,
+          equivMap: buildEquivMap(state.equivRules),
           excludeWords,
           checkWords,
           runSolve: false,
@@ -3944,6 +4552,76 @@
         undoBtn.disabled = state.historyPast.length === 0;
       }
 
+      function renderPoolHealthBar() {
+        const bar = document.getElementById('health-bar');
+        if (!bar) return;
+        if (state.remainingLen < 4) {
+          bar.classList.remove('show');
+          return;
+        }
+        const rem = state.remainingCounts;
+        const len = state.remainingLen;
+        const vowels = rem[0] + rem[4] + rem[8] + rem[14] + rem[20]; // A E I O U
+        const ratio = Math.round((vowels / len) * 100);
+        const pills = [];
+        const actions = [];
+
+        if (ratio < 30) {
+          pills.push(`<span class="health-pill warn">元音偏低 ${ratio}%（建议补血）</span>`);
+          ['a', 'one', 'our', 'is a', 'idea'].forEach((m) => {
+            actions.push(`<button type="button" class="health-action-btn" data-health-mod="${m}">+ ${m}</button>`);
+          });
+        } else if (ratio > 48) {
+          pills.push(`<span class="health-pill warn">元音偏高 ${ratio}%（建议加辅音骨架）</span>`);
+          ['my', 'by', 'mr', 'dr', 'st'].forEach((m) => {
+            actions.push(`<button type="button" class="health-action-btn" data-health-mod="${m}">+ ${m}</button>`);
+          });
+        } else {
+          pills.push(`<span class="health-pill ok">元音均衡 ${ratio}%</span>`);
+        }
+
+        // 孤立 Q 预警
+        const hasQ = rem[16] > 0;
+        const hasU = rem[20] > 0 || (state.equivRules.includes('uv') && rem[21] > 0) || (state.equivRules.includes('nu') && rem[13] > 0);
+        if (hasQ && !hasU) {
+          pills.push(`<span class="health-pill danger">⚠ 含孤立 Q 且缺 U</span>`);
+          ['our', 'us', 'up'].forEach((m) => {
+            actions.push(`<button type="button" class="health-action-btn" data-health-mod="${m}">补 ${m}</button>`);
+          });
+        }
+
+        // 难啃辅音统计（Q Z X J V K W）
+        const hardIdxs = [16, 25, 23, 9, 21, 10, 22];
+        let hardCount = 0;
+        hardIdxs.forEach((c) => { hardCount += rem[c]; });
+        if (hardCount >= 2) {
+          pills.push(`<span class="health-pill warn">难啃字母 ×${hardCount}</span>`);
+          if (state.sortBy !== 'scavenger') {
+            actions.push(`<button type="button" class="health-action-btn" data-health-action="scavenger">切清道夫排序</button>`);
+          }
+          if (!state.mysteryLexicon && (rem[23] > 0 || rem[21] > 0)) {
+            actions.push(`<button type="button" class="health-action-btn" data-health-action="mystery">开神秘词池</button>`);
+          }
+        }
+
+        bar.innerHTML = `<span style="font-size:11.5px;color:var(--text-muted);font-weight:600;">字母体检：</span>${pills.join('')}${actions.join('')}`;
+        bar.classList.add('show');
+      }
+
+      function renderBanBar() {
+        const bar = document.getElementById('ban-bar');
+        if (!bar) return;
+        if (state.bannedWords.length === 0) {
+          bar.classList.remove('show');
+          return;
+        }
+        const chips = state.bannedWords.map((w) =>
+          `<span class="ban-chip" data-unban-word="${esc(w)}">${esc(w)} ×</span>`
+        ).join('');
+        bar.innerHTML = `<span>已屏蔽词（点击恢复）：</span>${chips} <button type="button" class="btn-sm" id="clear-bans-btn">清空屏蔽</button>`;
+        bar.classList.add('show');
+      }
+
       function renderRareHintBar() {
         const bar = document.getElementById('rare-hint-bar');
         if (state.rareLetters.length === 0 || state.remainingLen === 0) {
@@ -4006,17 +4684,20 @@
         let statusCls = 'pending';
         let statusText = `… 检测中 · 词频 ${item.entry.freq.toLocaleString()}`;
         let cardCls = '';
-        let missBadge = '';
+        let badgeHtml = '';
 
         if (isNear) {
           cardCls = 'nearmiss';
           statusCls = 'unknown';
           const missLabel = item.missingLetters.map((c) => `+${c.toUpperCase()}`).join('');
-          missBadge = `<span class="wc-missing-badge">缺 ${esc(missLabel)}</span>`;
+          badgeHtml = `<span class="wc-missing-badge">缺 ${esc(missLabel)}</span>`;
           statusText = `点击查看反向补齐 · 词频 ${item.entry.freq.toLocaleString()}`;
         } else {
           if (item.usesWildcard && item.missingLetters && item.missingLetters.length === 1) {
-            missBadge = `<span class="wc-wildcard-badge">用 *${item.missingLetters[0].toUpperCase()}</span>`;
+            badgeHtml += `<span class="wc-wildcard-badge">用 *${item.missingLetters[0].toUpperCase()}</span>`;
+          }
+          if (item.equivSubs && item.equivSubs.length > 0) {
+            badgeHtml += `<span class="wc-equiv-badge">${esc(item.equivSubs.slice(0, 2).join(' '))}</span>`;
           }
           if (status === true) {
             statusCls = 'ok';
@@ -4043,12 +4724,13 @@
           <div class="word-card ${cardCls} ${isFocused ? 'focused' : ''}" role="button" tabindex="0" ${dataAttr}>
             <div class="wc-head-row">
               <div class="wc-word">${esc(w)}</div>
-              ${missBadge}
+              <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;">${badgeHtml}</div>
             </div>
             ${zhHtml}
             <div class="wc-status ${statusCls}">${statusText}</div>
             <div class="wc-footer">
               <button type="button" class="wc-btn" data-inspect-word="${esc(w)}">释义 / 锁定</button>
+              <button type="button" class="wc-ban-btn" data-ban-word="${esc(w)}" title="屏蔽此词并让求解器绕开它">屏蔽</button>
             </div>
           </div>
         `;
@@ -4057,6 +4739,7 @@
       function searchNearMissByKeyword(kw, maxMissing) {
         const res = [];
         const list = state.dictList;
+        const equivMap = buildEquivMap(state.equivRules);
         for (let i = 0; i < list.length && res.length < 24; i++) {
           const e = list[i];
           if (e.len < state.minLen && !(state.allowSingleLetter && isSingleAllowed(e.word))) continue;
@@ -4064,7 +4747,7 @@
           const matchEn = e.word.includes(kw);
           const matchZh = zh && zh.toLowerCase().includes(kw);
           if (!matchEn && !matchZh) continue;
-          const diff = diffWordAgainstPool(state.remainingCounts, e, maxMissing);
+          const diff = diffWordAgainstPool(state.remainingCounts, e, maxMissing, equivMap);
           if (diff && diff.missingCount > 0) {
             res.push({
               entry: e,
@@ -4072,7 +4755,8 @@
               canComplete: null,
               isExact: false,
               missingCount: diff.missingCount,
-              missingLetters: diff.missingLetters
+              missingLetters: diff.missingLetters,
+              equivSubs: []
             });
           }
         }
@@ -4115,12 +4799,14 @@
 
         const kw = state.searchFilter.trim().toLowerCase();
         const themeBit = state.activeTheme !== 'all' ? (THEME_BITS[state.activeTheme] || 0) : 0;
+        const banSet = new Set(state.bannedWords);
         let reqMask = 0;
         for (let i = 0; i < state.requiredLetters.length; i++) {
           reqMask |= (1 << (state.requiredLetters[i].charCodeAt(0) - 97));
         }
 
         let filtered = state.candidates.filter((item) => {
+          if (banSet.has(item.entry.word)) return false;
           if (state.hideDeadEnd && item.missingCount === 0 && item.canComplete === false) return false;
           if (state.exactOnly && !item.isExact) return false;
           if (themeBit !== 0 && ((item.entry.themeMask || 0) & themeBit) === 0) return false;
@@ -4149,6 +4835,13 @@
             a.missingCount - b.missingCount ||
             statusRank(a.canComplete) - statusRank(b.canComplete) ||
             (b.entry.heroScore || 0) - (a.entry.heroScore || 0) ||
+            b.entry.freq - a.entry.freq
+          );
+        } else if (state.sortBy === 'scavenger') {
+          filtered.sort((a, b) =>
+            a.missingCount - b.missingCount ||
+            statusRank(a.canComplete) - statusRank(b.canComplete) ||
+            (b.entry.scavengerScore || 0) - (a.entry.scavengerScore || 0) ||
             b.entry.freq - a.entry.freq
           );
         } else if (state.sortBy === 'common') {
@@ -4361,13 +5054,16 @@
           const nmTag = nm
             ? `<span class="nearmiss-tag">${nm.type === 'extra' ? `多出 ${nm.letter.toUpperCase()}` : `仅缺 +${nm.letter.toUpperCase()}`}</span>`
             : (res.wildcardLetter ? `<span class="wc-wildcard-badge">补 ${res.wildcardLetter.toUpperCase()}.</span>` : '');
+          const eqTag = res.equivSubs && res.equivSubs.length > 0
+            ? `<span class="wc-equiv-badge">${esc(res.equivSubs.slice(0, 3).join(' '))}</span>`
+            : '';
           const actionBtn = nm && nm.type === 'missing'
             ? `<button type="button" class="btn-sm" data-solver-patch="${esc(nm.letter)}">补齐 ${nm.letter.toUpperCase()}</button>`
             : `<button type="button" class="btn-sm" data-solver-load="${idx}">载入</button>`;
 
           return `
             <div class="solver-item ${nm ? 'nearmiss' : ''}">
-              <div class="solver-phrase">${phraseHtml} ${nmTag}</div>
+              <div class="solver-phrase">${phraseHtml} ${nmTag} ${eqTag}</div>
               <div class="solver-zh">${esc(zhLine)}</div>
               <div class="solver-actions">
                 <span class="panel-badge">${fullWords.length} 词 · 评分 ${res.score}</span>
@@ -4445,16 +5141,15 @@
       }
 
       function addWordToSelection(word, isCustom) {
-        const w = cleanLetters(word);
-        if (!w) return;
+        const raw = String(word || '').trim().toLowerCase();
+        const w = state.dictMap.has(raw) ? raw : cleanLetters(raw);
+        if (!w || !cleanLetters(w)) return;
         const entry = state.dictMap.get(w) || createEntry(w, 1);
-        const canExact = state.lockValid && canSubtract(state.remainingCounts, state.remainingMask, entry);
-        let canWild = false;
-        if (!canExact && state.lockValid && state.wildcardAvailable > 0) {
-          const diff = diffWordAgainstPool(state.remainingCounts, entry, 1);
-          if (diff && diff.missingCount === 1) canWild = true;
-        }
-        if (!canExact && !canWild) {
+        const equivMap = buildEquivMap(state.equivRules);
+        const check = state.lockValid
+          ? tryConsumeWord(state.remainingCounts, entry.counts, equivMap, state.wildcardAvailable)
+          : { ok: false };
+        if (!check.ok) {
           showToast(`剩余字母不足以加入「${w}」`);
           return;
         }
@@ -4467,6 +5162,15 @@
           invalid: false
         });
         recomputeAll({ resetLimit: false });
+      }
+
+      function banWord(word) {
+        const w = String(word || '').trim().toLowerCase();
+        if (!w || state.bannedWords.includes(w)) return;
+        state.bannedWords.push(w);
+        clearSolverMemo();
+        recomputeAll({ resetLimit: false });
+        showToast(`已屏蔽「${w}」，求解器将自动绕开它`);
       }
 
       function toggleLockWord(word) {
@@ -4845,6 +5549,152 @@
         }
       }
 
+      // =========================================================================
+      // 11.6 双向目标碰撞引擎（Meet-in-the-Middle）
+      // =========================================================================
+      async function expandPhraseVariants(phrase, maxCount) {
+        const clean = String(phrase || '').trim();
+        const tokens = clean.split(/\s+/).filter(Boolean);
+        const variants = [clean];
+        const seen = new Set([clean.toLowerCase()]);
+
+        const onlineLists = await Promise.all(
+          tokens.map((tok) => {
+            const w = cleanLetters(tok);
+            return w.length >= 3 ? fetchOnlineSynonyms(w) : Promise.resolve([]);
+          })
+        );
+
+        // 单词替换变体
+        for (let ti = 0; ti < tokens.length; ti++) {
+          const orig = cleanLetters(tokens[ti]);
+          if (orig.length < 3) continue;
+          const alts = [
+            ...generateInflectionVariants(orig).slice(0, 3),
+            ...getLocalSynonyms(orig).slice(0, 6),
+            ...onlineLists[ti].slice(0, 4)
+          ];
+          for (let ai = 0; ai < alts.length && variants.length < maxCount; ai++) {
+            const nextTokens = [...tokens];
+            nextTokens[ti] = alts[ai];
+            const nextPhrase = nextTokens.join(' ');
+            const key = nextPhrase.toLowerCase();
+            if (!seen.has(key)) {
+              seen.add(key);
+              variants.push(nextPhrase);
+            }
+          }
+        }
+
+        // 双词短语交叉组合（前几个高质量同义词两两组合，扩大碰撞面）
+        if (tokens.length === 2 && variants.length < maxCount) {
+          const w0 = cleanLetters(tokens[0]);
+          const w1 = cleanLetters(tokens[1]);
+          const a0 = [w0, ...getLocalSynonyms(w0).slice(0, 3), ...onlineLists[0].slice(0, 2)];
+          const a1 = [w1, ...getLocalSynonyms(w1).slice(0, 3), ...onlineLists[1].slice(0, 2)];
+          for (let i = 1; i < a0.length && variants.length < maxCount; i++) {
+            for (let j = 1; j < a1.length && variants.length < maxCount; j++) {
+              const p = `${a0[i]} ${a1[j]}`;
+              const key = p.toLowerCase();
+              if (!seen.has(key)) {
+                seen.add(key);
+                variants.push(p);
+              }
+            }
+          }
+        }
+        return variants;
+      }
+
+      async function runMitmCollision() {
+        const srcRaw = (document.getElementById('mitm-source-input').value || '').trim();
+        const tgtRaw = (document.getElementById('mitm-target-input').value || '').trim();
+        const grid = document.getElementById('mitm-grid');
+        if (!cleanLetters(srcRaw) || !cleanLetters(tgtRaw)) {
+          showToast('请同时输入明面原文意象与暗面目标意象');
+          return;
+        }
+        grid.innerHTML = '<div class="empty-state">正在双向扩展同义词与词形并计算字母向量距离…</div>';
+
+        const [srcList, tgtList] = await Promise.all([
+          expandPhraseVariants(srcRaw, 22),
+          expandPhraseVariants(tgtRaw, 22)
+        ]);
+
+        const equivMap = buildEquivMap(state.equivRules);
+        const hasEquiv = state.equivRules.length > 0;
+        const analyzeVec = (p) => {
+          const a = analyzeWord(p);
+          const proj = hasEquiv ? projectCounts(a.counts, equivMap).counts : a.counts;
+          return { phrase: p, raw: a.counts, vec: proj, len: a.len };
+        };
+        const srcVecs = srcList.map(analyzeVec);
+        const tgtVecs = tgtList.map(analyzeVec);
+
+        const pairs = [];
+        for (let i = 0; i < srcVecs.length; i++) {
+          const sv = srcVecs[i];
+          for (let j = 0; j < tgtVecs.length; j++) {
+            const tv = tgtVecs[j];
+            if (sv.phrase.toLowerCase() === tv.phrase.toLowerCase()) continue;
+            let l1 = 0;
+            const leftExtra = [];
+            const rightExtra = [];
+            for (let c = 0; c < 26; c++) {
+              const d = sv.vec[c] - tv.vec[c];
+              if (d > 0) {
+                l1 += d;
+                const ch = String.fromCharCode(65 + c);
+                for (let k = 0; k < d; k++) leftExtra.push(ch);
+              } else if (d < 0) {
+                l1 += -d;
+                const ch = String.fromCharCode(65 + c);
+                for (let k = 0; k < -d; k++) rightExtra.push(ch);
+              }
+            }
+            pairs.push({
+              src: sv.phrase,
+              tgt: tv.phrase,
+              l1,
+              leftExtra,
+              rightExtra
+            });
+          }
+        }
+
+        pairs.sort((a, b) => a.l1 - b.l1 || (a.leftExtra.length + a.rightExtra.length) - (b.leftExtra.length + b.rightExtra.length));
+        const top = pairs.slice(0, 12);
+        if (top.length === 0) {
+          grid.innerHTML = '<div class="empty-state">未找到有效配对。</div>';
+          return;
+        }
+
+        grid.innerHTML = top.map((p) => {
+          let statusHtml = '';
+          let suggestMod = '';
+          if (p.l1 === 0) {
+            statusHtml = `<span style="color:var(--color-forest);font-weight:700;">✓ 完美等价异位词！</span>`;
+          } else {
+            const parts = [];
+            if (p.rightExtra.length > 0) {
+              parts.push(`原文缺 +${p.rightExtra.join('')}`);
+              const sug = suggestModifiersForMissing(p.rightExtra.map((c) => c.toLowerCase()));
+              if (sug.modifiers.length > 0 && sug.modifiers[0].extra <= 1) {
+                suggestMod = sug.modifiers[0].mod;
+              }
+            }
+            if (p.leftExtra.length > 0) parts.push(`原文多 ${p.leftExtra.join('')}`);
+            statusHtml = `<span>差 ${p.l1} 字母：${esc(parts.join(' · '))}${suggestMod ? `（建议补 +${esc(suggestMod)}）` : ''}</span>`;
+          }
+          return `
+            <div class="mitm-card" data-mitm-src="${esc(p.src)}" data-mitm-tgt="${esc(p.tgt)}" data-mitm-mod="${esc(suggestMod)}">
+              <div class="mitm-pair">${esc(p.src)} ⇄ ${esc(p.tgt)}</div>
+              <div class="mitm-diff">${statusHtml}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
       async function translateCurrentSentence() {
         const allWords = state.phraseItems.map((it) => it.word);
         if (allWords.length === 0) {
@@ -5061,6 +5911,91 @@
           state.wildcardMode = e.target.checked;
           recomputeAll({ resetLimit: false });
           showToast(state.wildcardMode ? '已开启 +1 万能字母（可免费补 1 个 A–Z 任意字母）' : '已关闭万能字母');
+        });
+
+        // 字形 / 碑文 / 倒置等价替换开关
+        document.getElementById('equiv-bar').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-equiv]');
+          if (!btn) return;
+          const rule = btn.getAttribute('data-equiv');
+          const idx = state.equivRules.indexOf(rule);
+          if (idx >= 0) state.equivRules.splice(idx, 1);
+          else state.equivRules.push(rule);
+          btn.classList.toggle('active', idx < 0);
+          clearSolverMemo();
+          recomputeAll({ resetLimit: false });
+          const label = btn.textContent.trim();
+          showToast(idx < 0 ? `已开启字形等价：${label}` : `已关闭字形等价：${label}`);
+        });
+
+        // 双向目标碰撞面板（Meet-in-the-Middle）
+        document.getElementById('open-mitm-btn').addEventListener('click', () => {
+          const box = document.getElementById('mitm-box');
+          const willOpen = !box.classList.contains('open');
+          box.classList.toggle('open', willOpen);
+          if (willOpen) {
+            const srcInp = document.getElementById('mitm-source-input');
+            if (!srcInp.value.trim() && state.basePhrase.trim()) srcInp.value = state.basePhrase.trim();
+            document.getElementById('mitm-target-input').focus();
+          }
+        });
+        document.getElementById('close-mitm-btn').addEventListener('click', () => {
+          document.getElementById('mitm-box').classList.remove('open');
+        });
+        document.getElementById('run-mitm-btn').addEventListener('click', runMitmCollision);
+        document.getElementById('mitm-target-input').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') runMitmCollision();
+        });
+        document.getElementById('mitm-grid').addEventListener('click', (e) => {
+          const card = e.target.closest('[data-mitm-src]');
+          if (!card) return;
+          const src = card.getAttribute('data-mitm-src') || '';
+          const tgt = card.getAttribute('data-mitm-tgt') || '';
+          const mod = card.getAttribute('data-mitm-mod') || '';
+          pushHistory();
+          state.basePhrase = src;
+          state.modifier = mod;
+          state.phraseItems = tgt.split(/\s+/).filter(Boolean).map((w) => ({
+            id: nextItemId++,
+            word: w.toLowerCase(),
+            locked: false,
+            custom: !state.dictMap.has(w.toLowerCase()),
+            invalid: false
+          }));
+          syncSourceControlsFromState();
+          recomputeAll({ resetLimit: true });
+          showToast(`已应用双向碰撞配对：${src}${mod ? ` (+${mod})` : ''} → ${tgt}`);
+        });
+
+        // 字母池体检条快捷处方点击
+        document.getElementById('health-bar').addEventListener('click', (e) => {
+          const modBtn = e.target.closest('[data-health-mod]');
+          if (modBtn) {
+            const mod = modBtn.getAttribute('data-health-mod') || '';
+            pushHistory();
+            state.modifier = state.modifier ? `${state.modifier} ${mod}` : mod;
+            syncSourceControlsFromState();
+            recomputeAll({ resetLimit: false });
+            showToast(`已按体检处方补充修饰词：+ ${mod}`);
+            return;
+          }
+          const actBtn = e.target.closest('[data-health-action]');
+          if (actBtn) {
+            const act = actBtn.getAttribute('data-health-action');
+            if (act === 'scavenger') {
+              state.sortBy = 'scavenger';
+              document.getElementById('cand-sort-select').value = 'scavenger';
+              renderCandidates();
+              lazyCheckVisibleCandidates();
+              showToast('已切换为「清道夫」排序：优先消耗难啃字母');
+            } else if (act === 'mystery') {
+              state.mysteryLexicon = true;
+              document.getElementById('mystery-lexicon-toggle').checked = true;
+              rebuildDictionary();
+              recomputeAll({ resetLimit: false });
+              showToast('已开启神秘词池（拉丁/法语/称谓/罗马数字）');
+            }
+          }
         });
 
         // 批量扫描修饰词 / 同义词词形替换扫描
@@ -5321,6 +6256,35 @@
           clearSolverMemo();
           recomputeAll({ resetLimit: false });
         });
+        document.getElementById('mystery-lexicon-toggle').addEventListener('change', (e) => {
+          state.mysteryLexicon = e.target.checked;
+          rebuildDictionary();
+          recomputeAll({ resetLimit: false });
+          showToast(state.mysteryLexicon ? '已开启神秘词池（拉丁/法语/称谓/罗马数字）' : '已关闭神秘词池');
+        });
+        document.getElementById('collocation-toggle').addEventListener('change', (e) => {
+          state.collocationMode = e.target.checked;
+          rebuildDictionary();
+          recomputeAll({ resetLimit: false });
+          showToast(state.collocationMode ? '已开启惯用短语超级词' : '已关闭惯用短语超级词');
+        });
+        document.getElementById('ban-bar').addEventListener('click', (e) => {
+          if (e.target.closest('#clear-bans-btn')) {
+            state.bannedWords = [];
+            clearSolverMemo();
+            recomputeAll({ resetLimit: false });
+            showToast('已清空所有屏蔽词');
+            return;
+          }
+          const chip = e.target.closest('[data-unban-word]');
+          if (chip) {
+            const w = chip.getAttribute('data-unban-word');
+            state.bannedWords = state.bannedWords.filter((x) => x !== w);
+            clearSolverMemo();
+            recomputeAll({ resetLimit: false });
+            showToast(`已恢复单词「${w}」`);
+          }
+        });
         document.getElementById('hide-deadend-toggle').addEventListener('change', (e) => {
           state.hideDeadEnd = e.target.checked;
           renderCandidates();
@@ -5341,7 +6305,7 @@
           lazyCheckVisibleCandidates();
         });
 
-        // 候选词卡点击与键盘可访问性（含近似词反向补齐）
+        // 候选词卡点击与键盘可访问性（含近似词反向补齐与屏蔽词）
         const candContainer = document.getElementById('cand-groups-container');
         const activateCandidateCard = (card) => {
           const patchWord = card.getAttribute('data-patch-card');
@@ -5364,6 +6328,12 @@
           }
         };
         candContainer.addEventListener('click', (e) => {
+          const banBtn = e.target.closest('[data-ban-word]');
+          if (banBtn) {
+            e.stopPropagation();
+            banWord(banBtn.getAttribute('data-ban-word'));
+            return;
+          }
           const inspectBtn = e.target.closest('[data-inspect-word]');
           if (inspectBtn) {
             e.stopPropagation();
@@ -5377,7 +6347,7 @@
         });
         candContainer.addEventListener('keydown', (e) => {
           if (e.key !== 'Enter' && e.key !== ' ') return;
-          if (e.target.closest('[data-inspect-word]')) return;
+          if (e.target.closest('[data-inspect-word], [data-ban-word]')) return;
           const card = e.target.closest('[data-add-word], [data-patch-card]');
           if (!card) return;
           e.preventDefault();
