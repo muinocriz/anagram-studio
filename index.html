@@ -1102,6 +1102,67 @@
       border: 1px solid var(--border-warm);
     }
 
+    .brand-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .github-link-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-warm);
+      background: var(--bg-card);
+      color: var(--text-ink);
+      text-decoration: none;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .github-link-btn:hover {
+      background: var(--bg-subtle);
+      border-color: var(--border-strong);
+      color: var(--color-forest);
+    }
+
+    .commit-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border-warm);
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.2;
+      text-decoration: none;
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+    }
+
+    .commit-badge:hover {
+      border-color: var(--color-forest);
+      color: var(--color-forest);
+      background: var(--color-forest-bg);
+    }
+
+    .swap-arrow-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 30px;
+      padding: 4px 8px;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
     /* Toast 提示 */
     .toast {
       position: fixed;
@@ -1798,7 +1859,19 @@
       <div class="brand">
         <div class="brand-mark">AS</div>
         <div>
-          <h1 class="brand-title">异位词拆字工坊 · Anagram Studio</h1>
+          <div class="brand-meta-row">
+            <h1 class="brand-title">异位词拆字工坊 · Anagram Studio</h1>
+            <a href="https://github.com/muinocriz/anagram-studio" target="_blank" rel="noopener noreferrer"
+              class="github-link-btn" title="访问 GitHub 项目仓库 (muinocriz/anagram-studio)" aria-label="访问 GitHub 项目仓库">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
+              </svg>
+            </a>
+            <a id="master-commit-badge" href="https://github.com/muinocriz/anagram-studio/commits/master"
+              target="_blank" rel="noopener noreferrer" class="commit-badge" title="查看 GitHub master 分支最新提交">
+              master@latest
+            </a>
+          </div>
           <div class="brand-sub">双源净化英汉词库 · 离线 IndexedDB 加速</div>
         </div>
       </div>
@@ -1896,7 +1969,7 @@
           </div>
           <div class="mitm-row">
             <input type="text" id="mitm-source-input" class="mitm-input" placeholder="明面原文意象（如 perfect murder）" autocomplete="off" spellcheck="false" />
-            <span style="color:var(--text-muted);font-family:var(--font-mono);">⇄</span>
+            <button type="button" id="mitm-swap-btn" class="btn-sm swap-arrow-btn" title="快速互换明面原文与暗面目标" aria-label="快速互换明面原文与暗面目标">⇄</button>
             <input type="text" id="mitm-target-input" class="mitm-input" placeholder="暗面目标意象（如 hidden creed）" autocomplete="off" spellcheck="false" />
             <button type="button" id="run-mitm-btn" class="btn-primary btn-sm">开始碰撞</button>
           </div>
@@ -2149,10 +2222,10 @@
         <button type="button" id="close-anim-btn" class="btn-sm">关闭</button>
       </div>
 
-      <!-- 第一行：原词 → 目标词 + 重播 -->
+      <!-- 第一行：原词 ⇄ 目标词 + 重播 -->
       <div class="anim-controls-row">
         <input type="text" id="anim-src-input" class="anim-input" placeholder="原词（如 davinci code）" autocomplete="off" spellcheck="false" />
-        <span style="color:var(--text-muted); font-family:var(--font-mono);">→</span>
+        <button type="button" id="anim-swap-btn" class="btn-sm swap-arrow-btn" title="快速互换原词与目标短语" aria-label="快速互换原词与目标短语">⇄</button>
         <input type="text" id="anim-tgt-input" class="anim-input" placeholder="目标词（如 police can end）" autocomplete="off" spellcheck="false" />
         <button type="button" id="anim-replay-btn" class="btn-primary btn-sm">重播</button>
         <div style="margin-left:auto; display:flex; gap:6px; flex-wrap:wrap;">
@@ -7495,6 +7568,28 @@
           animState.playing = true;
           document.getElementById('anim-play-btn').textContent = '暂停';
         });
+        document.getElementById('anim-swap-btn').addEventListener('click', () => {
+          const srcEl = document.getElementById('anim-src-input');
+          const tgtEl = document.getElementById('anim-tgt-input');
+          const tmp = srcEl.value;
+          srcEl.value = tgtEl.value;
+          tgtEl.value = tmp;
+          animBuildPlan();
+          animState.progress = 0;
+          animState.playing = true;
+          document.getElementById('anim-play-btn').textContent = '暂停';
+          animDrawFrame(0);
+        });
+        const mitmSwapBtn = document.getElementById('mitm-swap-btn');
+        if (mitmSwapBtn) {
+          mitmSwapBtn.addEventListener('click', () => {
+            const sEl = document.getElementById('mitm-source-input');
+            const tEl = document.getElementById('mitm-target-input');
+            const tmp = sEl.value;
+            sEl.value = tEl.value;
+            tEl.value = tmp;
+          });
+        }
         document.getElementById('anim-play-btn').addEventListener('click', (e) => {
           animState.playing = !animState.playing;
           e.target.textContent = animState.playing ? '暂停' : '播放';
@@ -7518,6 +7613,47 @@
         }
       }
 
+      // 动态拉取 GitHub master 分支最新提交编号（带 5 分钟 sessionStorage 缓存，离线静默降级）
+      async function loadMasterCommitBadge() {
+        const badge = document.getElementById('master-commit-badge');
+        if (!badge) return;
+        const cacheKey = 'anagram_studio_master_commit_v1';
+        const apply = (info) => {
+          if (!info || !info.sha) return;
+          const shortSha = info.sha.slice(0, 7);
+          badge.textContent = `master@${shortSha}`;
+          badge.href = info.url || `https://github.com/muinocriz/anagram-studio/commit/${info.sha}`;
+          const msgLine = (info.msg || '').split('\n')[0];
+          const dateStr = info.date ? new Date(info.date).toLocaleString() : '';
+          badge.title = `当前 master 最新提交：${shortSha}${msgLine ? `\n${msgLine}` : ''}${dateStr ? `\n${dateStr}` : ''}`;
+        };
+        try {
+          const cached = JSON.parse(sessionStorage.getItem(cacheKey) || 'null');
+          if (cached && cached.sha && Date.now() - (cached.ts || 0) < 5 * 60 * 1000) {
+            apply(cached);
+            return;
+          }
+        } catch (_) {}
+        try {
+          const resp = await fetch('https://api.github.com/repos/muinocriz/anagram-studio/commits/master', {
+            headers: { Accept: 'application/vnd.github+json' }
+          });
+          if (!resp.ok) return;
+          const data = await resp.json();
+          if (data && data.sha) {
+            const info = {
+              sha: data.sha,
+              url: data.html_url || `https://github.com/muinocriz/anagram-studio/commit/${data.sha}`,
+              msg: data.commit && data.commit.message ? data.commit.message : '',
+              date: data.commit && data.commit.committer ? data.commit.committer.date : '',
+              ts: Date.now()
+            };
+            apply(info);
+            try { sessionStorage.setItem(cacheKey, JSON.stringify(info)); } catch (_) {}
+          }
+        } catch (_) {}
+      }
+
       // 启动应用
       function bootstrap() {
         initSolverWorker();
@@ -7537,6 +7673,7 @@
 
         bindEvents();
         renderFavorites();
+        loadMasterCommitBadge();
         initDualSourcePipeline();
       }
 
