@@ -2238,6 +2238,8 @@
       <div class="anim-controls-row">
         <select id="anim-ratio-select" class="anim-select" aria-label="画面比例">
           <option value="16:9" selected>横屏 16:9</option>
+          <option value="4:3">横屏 4:3</option>
+          <option value="3:4">竖屏 3:4（小红书）</option>
           <option value="9:16">竖屏 9:16（小红书/抖音）</option>
           <option value="1:1">方形 1:1</option>
         </select>
@@ -5992,6 +5994,11 @@
         }
       }
 
+      function formatExportTimestamp(date = new Date()) {
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}${pad(date.getHours())}${pad(date.getMinutes())}${pad(date.getSeconds())}`;
+      }
+
       function exportFavoritesMarkdown() {
         if (state.favorites.length === 0) {
           showToast('暂无收藏可导出');
@@ -6008,7 +6015,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `anagram-favorites-${new Date().toISOString().slice(0, 10)}.md`;
+        a.download = `anagram-${formatExportTimestamp()}.md`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
@@ -6789,7 +6796,7 @@
       }
 
       // =========================================================================
-      // 13. 字母重组动效工坊（Canvas 物理 180° 翻转 / 手写体 / 16:9·9:16·1:1 / 视频与 GIF 导出）
+      // 13. 字母重组动效工坊（Canvas 物理 180° 翻转 / 手写体 / 16:9·4:3·3:4·9:16·1:1 / 视频与 GIF 导出）
       // =========================================================================
       const animState = {
         open: false,
@@ -6811,6 +6818,8 @@
 
       const ANIM_PRESETS = {
         '16:9': { hd: [1280, 720], fhd: [1920, 1080] },
+        '4:3':  { hd: [960, 720],  fhd: [1440, 1080] },
+        '3:4':  { hd: [720, 960],  fhd: [1080, 1440] },
         '9:16': { hd: [720, 1280], fhd: [1080, 1920] },
         '1:1':  { hd: [720, 720],  fhd: [1080, 1080] }
       };
@@ -6892,7 +6901,8 @@
         const spaceW = Math.round(fontCfg.size * 0.42);
         const measureLine = (s) => s.split('').reduce((acc, ch) => acc + (ch === ' ' ? spaceW : Math.max(ctx.measureText(ch).width, fontCfg.size * 0.24) + fontCfg.letterGap), 0);
         const singleW = measureLine(str);
-        const wrapThreshold = animState.ratio === '9:16' ? maxLineW * 1.15 : (animState.ratio === '1:1' ? maxLineW * 1.45 : maxLineW * 2.2);
+        const wrapMap = { '9:16': 1.15, '3:4': 1.28, '1:1': 1.45, '4:3': 1.80, '16:9': 2.2 };
+        const wrapThreshold = maxLineW * (wrapMap[animState.ratio] || 2.2);
         if (singleW <= wrapThreshold) return [str];
 
         const words = str.split(' ');
@@ -7082,7 +7092,8 @@
         }
 
         const n = Math.max(1, list.length);
-        const arcUnit = Math.min(animState.W, animState.H) * (animState.ratio === '9:16' ? 0.16 : 0.13);
+        const arcFactor = animState.ratio === '9:16' ? 0.16 : (animState.ratio === '3:4' ? 0.15 : 0.13);
+        const arcUnit = Math.min(animState.W, animState.H) * arcFactor;
         list.forEach((p, idx) => {
           p.stagger = (idx / n) * 0.2;
           p.arc = ((idx % 2 === 0 ? -1 : 1) * (arcUnit * (0.75 + (idx % 4) * 0.25)));
@@ -7156,8 +7167,8 @@
 
         const movePhase = Math.max(0, Math.min(1, (p - 0.18) / 0.62));
         const labelFontPx = Math.max(14, Math.round(ref * 0.026));
-        const topLabelY = animState.ratio === '9:16' ? H * 0.14 : H * 0.11;
-        const botLabelY = animState.ratio === '9:16' ? H * 0.85 : H * 0.90;
+        const topLabelY = animState.ratio === '9:16' ? H * 0.14 : (animState.ratio === '3:4' ? H * 0.12 : H * 0.11);
+        const botLabelY = animState.ratio === '9:16' ? H * 0.85 : (animState.ratio === '3:4' ? H * 0.88 : H * 0.90);
 
         // 顶部状态标
         ctx.save();
@@ -7293,6 +7304,599 @@
         animState.rafId = requestAnimationFrame(animTick);
       }
 
+      // 纯 JS MP4 时长与封装修复器：将 MediaRecorder 输出的分片 fMP4 重封装为标准 faststart MP4，
+      // 并写入精确的 mvhd / tkhd / mdhd 时长，彻底解决手机相册/微信/小红书显示 0 秒的问题
+      function animFixMp4Duration(bytes, fallbackDurationMs) {
+        try {
+          const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+          const len = bytes.byteLength;
+          const readU32 = (o) => dv.getUint32(o, false);
+          const readI32 = (o) => dv.getInt32(o, false);
+          const readU64 = (o) => dv.getUint32(o, false) * 4294967296 + dv.getUint32(o + 4, false);
+          const readType = (o) => String.fromCharCode(bytes[o], bytes[o + 1], bytes[o + 2], bytes[o + 3]);
+
+          function parseBoxes(start, end) {
+            const list = [];
+            let pos = start;
+            while (pos + 8 <= end) {
+              let size = readU32(pos);
+              const type = readType(pos + 4);
+              let hdr = 8;
+              if (size === 1) {
+                if (pos + 16 > end) break;
+                size = readU64(pos + 8);
+                hdr = 16;
+              } else if (size === 0) {
+                size = end - pos;
+              }
+              if (size < hdr || pos + size > end) break;
+              list.push({ type, start: pos, dataStart: pos + hdr, end: pos + size, size });
+              pos += size;
+            }
+            return list;
+          }
+
+          function findBox(boxes, type) {
+            return boxes.find((b) => b.type === type) || null;
+          }
+
+          function makeBox(type, parts) {
+            let total = 8;
+            for (const p of parts) total += p.byteLength;
+            const out = new Uint8Array(total);
+            const v = new DataView(out.buffer);
+            v.setUint32(0, total, false);
+            for (let i = 0; i < 4; i++) out[4 + i] = type.charCodeAt(i);
+            let off = 8;
+            for (const p of parts) {
+              out.set(p, off);
+              off += p.byteLength;
+            }
+            return out;
+          }
+
+          function makeFullBox(type, version, flags, payload) {
+            const hdr = new Uint8Array([version & 255, (flags >>> 16) & 255, (flags >>> 8) & 255, flags & 255]);
+            return makeBox(type, [hdr, payload]);
+          }
+
+          function patchHeaderDuration(boxBytes, durationVal, isTkhd) {
+            const copy = new Uint8Array(boxBytes);
+            const v = new DataView(copy.buffer);
+            const ver = copy[8];
+            if (ver === 1) {
+              const off = isTkhd ? 8 + 28 : 8 + 24;
+              if (off + 8 <= copy.byteLength) {
+                v.setUint32(off, Math.floor(durationVal / 4294967296), false);
+                v.setUint32(off + 4, durationVal >>> 0, false);
+              }
+            } else {
+              const off = isTkhd ? 8 + 20 : 8 + 16;
+              if (off + 4 <= copy.byteLength) {
+                v.setUint32(off, Math.min(0xFFFFFFFF, Math.round(durationVal)) >>> 0, false);
+              }
+            }
+            return copy;
+          }
+
+          const topBoxes = parseBoxes(0, len);
+          const moovBox = findBox(topBoxes, 'moov');
+          if (!moovBox) return bytes;
+
+          const moofBoxes = topBoxes.filter((b) => b.type === 'moof');
+          const moovChildren = parseBoxes(moovBox.dataStart, moovBox.end);
+          const mvhdBox = findBox(moovChildren, 'mvhd');
+          if (!mvhdBox) return bytes;
+
+          const mvhdVer = bytes[mvhdBox.dataStart];
+          const mvhdTimescale = readU32(mvhdBox.dataStart + (mvhdVer === 1 ? 20 : 12)) || 1000;
+          const mvhdDuration = mvhdVer === 1
+            ? readU64(mvhdBox.dataStart + 24)
+            : readU32(mvhdBox.dataStart + 16);
+
+          // 情况 A：非分片标准 MP4（如 Safari），仅在时长为 0 时补写 mvhd/tkhd/mdhd 时长
+          if (moofBoxes.length === 0) {
+            if (mvhdDuration > 0 || !fallbackDurationMs) return bytes;
+            const out = new Uint8Array(bytes);
+            const ov = new DataView(out.buffer);
+            const durMvhd = Math.max(1, Math.round((fallbackDurationMs / 1000) * mvhdTimescale));
+            const mvhdOff = mvhdBox.dataStart + (mvhdVer === 1 ? 24 : 16);
+            if (mvhdVer === 1) {
+              ov.setUint32(mvhdOff, Math.floor(durMvhd / 4294967296), false);
+              ov.setUint32(mvhdOff + 4, durMvhd >>> 0, false);
+            } else {
+              ov.setUint32(mvhdOff, durMvhd >>> 0, false);
+            }
+            for (const trak of moovChildren.filter((b) => b.type === 'trak')) {
+              const tc = parseBoxes(trak.dataStart, trak.end);
+              const tkhd = findBox(tc, 'tkhd');
+              if (tkhd) {
+                const tv = out[tkhd.dataStart];
+                const toff = tkhd.dataStart + (tv === 1 ? 28 : 20);
+                if (tv === 1) {
+                  ov.setUint32(toff, Math.floor(durMvhd / 4294967296), false);
+                  ov.setUint32(toff + 4, durMvhd >>> 0, false);
+                } else {
+                  ov.setUint32(toff, durMvhd >>> 0, false);
+                }
+              }
+              const mdia = findBox(tc, 'mdia');
+              if (mdia) {
+                const mc = parseBoxes(mdia.dataStart, mdia.end);
+                const mdhd = findBox(mc, 'mdhd');
+                if (mdhd) {
+                  const mv = out[mdhd.dataStart];
+                  const mts = readU32(mdhd.dataStart + (mv === 1 ? 20 : 12)) || mvhdTimescale;
+                  const durMd = Math.max(1, Math.round((fallbackDurationMs / 1000) * mts));
+                  const moff = mdhd.dataStart + (mv === 1 ? 24 : 16);
+                  if (mv === 1) {
+                    ov.setUint32(moff, Math.floor(durMd / 4294967296), false);
+                    ov.setUint32(moff + 4, durMd >>> 0, false);
+                  } else {
+                    ov.setUint32(moff, durMd >>> 0, false);
+                  }
+                }
+              }
+            }
+            return out;
+          }
+
+          // 情况 B：分片 fMP4（Chrome / Edge MediaRecorder），重封装为标准 faststart MP4
+          const trexMap = new Map();
+          const mvexBox = findBox(moovChildren, 'mvex');
+          if (mvexBox) {
+            for (const b of parseBoxes(mvexBox.dataStart, mvexBox.end)) {
+              if (b.type === 'trex' && b.end - b.dataStart >= 24) {
+                const tid = readU32(b.dataStart + 4);
+                trexMap.set(tid, {
+                  defaultDuration: readU32(b.dataStart + 12),
+                  defaultSize: readU32(b.dataStart + 16),
+                  defaultFlags: readU32(b.dataStart + 20)
+                });
+              }
+            }
+          }
+
+          // 找到视频轨道
+          const trakBoxes = moovChildren.filter((b) => b.type === 'trak');
+          let videoTrak = null;
+          let videoTrackId = 1;
+          let tkhdBox = null;
+          let mdhdBox = null;
+          let hdlrBox = null;
+          let minfChildren = null;
+          let stsdBox = null;
+          for (const tb of trakBoxes) {
+            const tc = parseBoxes(tb.dataStart, tb.end);
+            const tk = findBox(tc, 'tkhd');
+            const md = findBox(tc, 'mdia');
+            if (!tk || !md) continue;
+            const mc = parseBoxes(md.dataStart, md.end);
+            const hl = findBox(mc, 'hdlr');
+            const mh = findBox(mc, 'mdhd');
+            const mi = findBox(mc, 'minf');
+            if (!hl || !mh || !mi) continue;
+            const handlerType = hl.end - hl.dataStart >= 12 ? readType(hl.dataStart + 8) : '';
+            if (handlerType === 'vide' || !videoTrak) {
+              const mic = parseBoxes(mi.dataStart, mi.end);
+              const sb = findBox(mic, 'stbl');
+              const sbc = sb ? parseBoxes(sb.dataStart, sb.end) : [];
+              const sd = findBox(sbc, 'stsd');
+              if (!sd) continue;
+              videoTrak = tb;
+              const tkVer = bytes[tk.dataStart];
+              videoTrackId = readU32(tk.dataStart + (tkVer === 1 ? 20 : 12));
+              tkhdBox = tk;
+              mdhdBox = mh;
+              hdlrBox = hl;
+              minfChildren = mic;
+              stsdBox = sd;
+              if (handlerType === 'vide') break;
+            }
+          }
+          if (!videoTrak || !stsdBox) return bytes;
+
+          const mdhdVer = bytes[mdhdBox.dataStart];
+          const mdTimescale = readU32(mdhdBox.dataStart + (mdhdVer === 1 ? 20 : 12)) || mvhdTimescale || 1000;
+          const trex = trexMap.get(videoTrackId) || { defaultDuration: 0, defaultSize: 0, defaultFlags: 0 };
+
+          // 收集所有 moof + mdat 中的视频样本
+          const samples = [];
+          for (let bi = 0; bi < topBoxes.length; bi++) {
+            const box = topBoxes[bi];
+            if (box.type !== 'moof') continue;
+            // 找到该 moof 紧随其后的 mdat
+            let mdatBox = null;
+            for (let j = bi + 1; j < topBoxes.length; j++) {
+              if (topBoxes[j].type === 'mdat') { mdatBox = topBoxes[j]; break; }
+              if (topBoxes[j].type === 'moof') break;
+            }
+            const moofChildren = parseBoxes(box.dataStart, box.end);
+            for (const traf of moofChildren.filter((b) => b.type === 'traf')) {
+              const trafChildren = parseBoxes(traf.dataStart, traf.end);
+              const tfhd = findBox(trafChildren, 'tfhd');
+              if (!tfhd) continue;
+              const tfFlags = (bytes[tfhd.dataStart + 1] << 16) | (bytes[tfhd.dataStart + 2] << 8) | bytes[tfhd.dataStart + 3];
+              const tid = readU32(tfhd.dataStart + 4);
+              if (tid !== videoTrackId) continue;
+
+              let off = tfhd.dataStart + 8;
+              let baseDataOffset = null;
+              if (tfFlags & 0x000001) { baseDataOffset = readU64(off); off += 8; }
+              if (tfFlags & 0x000002) { off += 4; }
+              const defDur = (tfFlags & 0x000008) ? (readU32(off)) : trex.defaultDuration;
+              if (tfFlags & 0x000008) off += 4;
+              const defSize = (tfFlags & 0x000010) ? (readU32(off)) : trex.defaultSize;
+              if (tfFlags & 0x000010) off += 4;
+              const defFlags = (tfFlags & 0x000020) ? (readU32(off)) : trex.defaultFlags;
+
+              let fallbackDataPos = mdatBox ? mdatBox.dataStart : 0;
+              for (const trun of trafChildren.filter((b) => b.type === 'trun')) {
+                const trVer = bytes[trun.dataStart];
+                const trFlags = (bytes[trun.dataStart + 1] << 16) | (bytes[trun.dataStart + 2] << 8) | bytes[trun.dataStart + 3];
+                const count = readU32(trun.dataStart + 4);
+                let toff = trun.dataStart + 8;
+                const hasDataOffset = !!(trFlags & 0x000001);
+                const dataOffset = hasDataOffset ? readI32(toff) : 0;
+                if (hasDataOffset) toff += 4;
+                const hasFirstFlags = !!(trFlags & 0x000004);
+                const firstFlags = hasFirstFlags ? readU32(toff) : 0;
+                if (hasFirstFlags) toff += 4;
+
+                let samplePos;
+                if (baseDataOffset !== null) {
+                  samplePos = baseDataOffset + dataOffset;
+                } else if (hasDataOffset) {
+                  samplePos = box.start + dataOffset;
+                } else {
+                  samplePos = fallbackDataPos;
+                }
+
+                for (let s = 0; s < count; s++) {
+                  const dur = (trFlags & 0x000100) ? (readU32(toff)) : defDur;
+                  if (trFlags & 0x000100) toff += 4;
+                  const sz = (trFlags & 0x000200) ? (readU32(toff)) : defSize;
+                  if (trFlags & 0x000200) toff += 4;
+                  let flg;
+                  if (trFlags & 0x000400) {
+                    flg = readU32(toff);
+                    toff += 4;
+                  } else if (s === 0 && hasFirstFlags) {
+                    flg = firstFlags;
+                  } else {
+                    flg = defFlags;
+                  }
+                  const cto = (trFlags & 0x000800) ? (trVer === 0 ? readU32(toff) : readI32(toff)) : 0;
+                  if (trFlags & 0x000800) toff += 4;
+
+                  if (samplePos < 0 || samplePos + sz > len) return bytes;
+                  samples.push({
+                    data: bytes.subarray(samplePos, samplePos + sz),
+                    duration: dur,
+                    size: sz,
+                    flags: flg,
+                    cto
+                  });
+                  samplePos += sz;
+                }
+                fallbackDataPos = samplePos;
+              }
+            }
+          }
+
+          if (samples.length === 0) return bytes;
+
+          // 补齐可能为 0 的尾帧或缺失帧时长
+          let nonZeroSum = 0;
+          let nonZeroCnt = 0;
+          for (const s of samples) {
+            if (s.duration > 0) { nonZeroSum += s.duration; nonZeroCnt++; }
+          }
+          const avgDur = nonZeroCnt > 0
+            ? Math.max(1, Math.round(nonZeroSum / nonZeroCnt))
+            : Math.max(1, Math.round(((fallbackDurationMs || 4200) / 1000) * mdTimescale / samples.length));
+          let totalMdDuration = 0;
+          for (const s of samples) {
+            if (s.duration <= 0) s.duration = avgDur;
+            totalMdDuration += s.duration;
+          }
+          const totalMvhdDuration = Math.max(1, Math.round((totalMdDuration / mdTimescale) * mvhdTimescale));
+
+          // 构建 stts（游程编码）
+          const sttsEntries = [];
+          for (const s of samples) {
+            if (sttsEntries.length && sttsEntries[sttsEntries.length - 1][1] === s.duration) {
+              sttsEntries[sttsEntries.length - 1][0]++;
+            } else {
+              sttsEntries.push([1, s.duration]);
+            }
+          }
+          const sttsPayload = new Uint8Array(4 + sttsEntries.length * 8);
+          const sttsV = new DataView(sttsPayload.buffer);
+          sttsV.setUint32(0, sttsEntries.length, false);
+          for (let i = 0; i < sttsEntries.length; i++) {
+            sttsV.setUint32(4 + i * 8, sttsEntries[i][0], false);
+            sttsV.setUint32(8 + i * 8, sttsEntries[i][1], false);
+          }
+          const sttsBox = makeFullBox('stts', 0, 0, sttsPayload);
+
+          // 构建 ctts（若存在非零合成时间偏移）
+          let cttsBox = null;
+          const hasCto = samples.some((s) => s.cto !== 0);
+          if (hasCto) {
+            const hasNegCto = samples.some((s) => s.cto < 0);
+            const cttsEntries = [];
+            for (const s of samples) {
+              if (cttsEntries.length && cttsEntries[cttsEntries.length - 1][1] === s.cto) {
+                cttsEntries[cttsEntries.length - 1][0]++;
+              } else {
+                cttsEntries.push([1, s.cto]);
+              }
+            }
+            const cttsPayload = new Uint8Array(4 + cttsEntries.length * 8);
+            const cttsV = new DataView(cttsPayload.buffer);
+            cttsV.setUint32(0, cttsEntries.length, false);
+            for (let i = 0; i < cttsEntries.length; i++) {
+              cttsV.setUint32(4 + i * 8, cttsEntries[i][0], false);
+              if (hasNegCto) cttsV.setInt32(8 + i * 8, cttsEntries[i][1], false);
+              else cttsV.setUint32(8 + i * 8, cttsEntries[i][1] >>> 0, false);
+            }
+            cttsBox = makeFullBox('ctts', hasNegCto ? 1 : 0, 0, cttsPayload);
+          }
+
+          // 构建 stss（关键帧索引，1-based）
+          const syncIndices = [];
+          for (let i = 0; i < samples.length; i++) {
+            const isNonSync = (samples[i].flags & 0x00010000) !== 0;
+            if (!isNonSync) syncIndices.push(i + 1);
+          }
+          if (syncIndices.length === 0) syncIndices.push(1);
+          const stssPayload = new Uint8Array(4 + syncIndices.length * 4);
+          const stssV = new DataView(stssPayload.buffer);
+          stssV.setUint32(0, syncIndices.length, false);
+          for (let i = 0; i < syncIndices.length; i++) {
+            stssV.setUint32(4 + i * 4, syncIndices[i], false);
+          }
+          const stssBox = makeFullBox('stss', 0, 0, stssPayload);
+
+          // 构建 stsc（所有样本归入单个 chunk）
+          const stscPayload = new Uint8Array(16);
+          const stscV = new DataView(stscPayload.buffer);
+          stscV.setUint32(0, 1, false);
+          stscV.setUint32(4, 1, false);
+          stscV.setUint32(8, samples.length, false);
+          stscV.setUint32(12, 1, false);
+          const stscBox = makeFullBox('stsc', 0, 0, stscPayload);
+
+          // 构建 stsz
+          const stszPayload = new Uint8Array(8 + samples.length * 4);
+          const stszV = new DataView(stszPayload.buffer);
+          stszV.setUint32(0, 0, false);
+          stszV.setUint32(4, samples.length, false);
+          let totalMdatPayload = 0;
+          for (let i = 0; i < samples.length; i++) {
+            stszV.setUint32(8 + i * 4, samples[i].size, false);
+            totalMdatPayload += samples[i].size;
+          }
+          const stszBox = makeFullBox('stsz', 0, 0, stszPayload);
+
+          // 占位 stco（组装完 moov 后回填精确 mdat 偏移）
+          const stcoPayload = new Uint8Array(8);
+          const stcoV = new DataView(stcoPayload.buffer);
+          stcoV.setUint32(0, 1, false);
+          stcoV.setUint32(4, 0, false);
+          const stcoBox = makeFullBox('stco', 0, 0, stcoPayload);
+
+          const stblParts = [bytes.subarray(stsdBox.start, stsdBox.end), sttsBox];
+          if (cttsBox) stblParts.push(cttsBox);
+          stblParts.push(stssBox, stscBox, stszBox, stcoBox);
+          const stblBox = makeBox('stbl', stblParts);
+
+          const minfParts = minfChildren
+            .filter((b) => b.type !== 'stbl')
+            .map((b) => bytes.subarray(b.start, b.end));
+          minfParts.push(stblBox);
+          const minfBox = makeBox('minf', minfParts);
+
+          const newMdhd = patchHeaderDuration(bytes.subarray(mdhdBox.start, mdhdBox.end), totalMdDuration, false);
+          const mdiaBox = makeBox('mdia', [newMdhd, bytes.subarray(hdlrBox.start, hdlrBox.end), minfBox]);
+
+          const newTkhd = patchHeaderDuration(bytes.subarray(tkhdBox.start, tkhdBox.end), totalMvhdDuration, true);
+          const trakBox = makeBox('trak', [newTkhd, mdiaBox]);
+
+          const newMvhd = patchHeaderDuration(bytes.subarray(mvhdBox.start, mvhdBox.end), totalMvhdDuration, false);
+          const newMoov = makeBox('moov', [newMvhd, trakBox]);
+
+          // 标准 ftyp（广泛兼容 iOS / Android / 微信 / 小红书）
+          const ftypPayload = new Uint8Array([
+            0x69, 0x73, 0x6f, 0x6d, // isom
+            0x00, 0x00, 0x02, 0x00, // minor_version 512
+            0x69, 0x73, 0x6f, 0x6d, // isom
+            0x69, 0x73, 0x6f, 0x32, // iso2
+            0x61, 0x76, 0x63, 0x31, // avc1
+            0x6d, 0x70, 0x34, 0x31  // mp41
+          ]);
+          const ftypBox = makeBox('ftyp', [ftypPayload]);
+
+          // 回填 stco 指向 mdat 数据区起始字节（stco 位于 newMoov 末尾最后 4 字节）
+          const mdatDataOffset = ftypBox.byteLength + newMoov.byteLength + 8;
+          const moovView = new DataView(newMoov.buffer, newMoov.byteOffset, newMoov.byteLength);
+          moovView.setUint32(newMoov.byteLength - 4, mdatDataOffset >>> 0, false);
+
+          // 拼接最终标准 MP4：ftyp + moov + mdat
+          const finalBuf = new Uint8Array(ftypBox.byteLength + newMoov.byteLength + 8 + totalMdatPayload);
+          let cursor = 0;
+          finalBuf.set(ftypBox, cursor); cursor += ftypBox.byteLength;
+          finalBuf.set(newMoov, cursor); cursor += newMoov.byteLength;
+          const fv = new DataView(finalBuf.buffer);
+          fv.setUint32(cursor, (8 + totalMdatPayload) >>> 0, false);
+          finalBuf[cursor + 4] = 0x6d; // m
+          finalBuf[cursor + 5] = 0x64; // d
+          finalBuf[cursor + 6] = 0x61; // a
+          finalBuf[cursor + 7] = 0x74; // t
+          cursor += 8;
+          for (const s of samples) {
+            finalBuf.set(s.data, cursor);
+            cursor += s.size;
+          }
+          return finalBuf;
+        } catch (err) {
+          console.warn('MP4 duration fix skipped:', err);
+          return bytes;
+        }
+      }
+
+      // 纯 JS WebM 时长修复器：向 EBML Info 段补写 Duration (0x4489) 元数据
+      function animFixWebmDuration(bytes, durationMs) {
+        try {
+          const len = bytes.byteLength;
+          function readId(pos) {
+            if (pos >= len) return null;
+            const first = bytes[pos];
+            let width = 1;
+            let mask = 0x80;
+            while (width <= 4 && (first & mask) === 0) { mask >>= 1; width++; }
+            if (width > 4 || pos + width > len) return null;
+            let id = 0;
+            for (let i = 0; i < width; i++) id = id * 256 + bytes[pos + i];
+            return { id, len: width };
+          }
+          function readSize(pos) {
+            if (pos >= len) return null;
+            const first = bytes[pos];
+            let width = 1;
+            let mask = 0x80;
+            while (width <= 8 && (first & mask) === 0) { mask >>= 1; width++; }
+            if (width > 8 || pos + width > len) return null;
+            let val = first & (mask - 1);
+            let allOnes = val === (mask - 1);
+            for (let i = 1; i < width; i++) {
+              val = val * 256 + bytes[pos + i];
+              if (bytes[pos + i] !== 0xff) allOnes = false;
+            }
+            return { val: allOnes ? -1 : val, len: width };
+          }
+          function encodeVint(val, minWidth) {
+            let width = minWidth || 1;
+            while (width < 8 && val >= Math.pow(2, 7 * width) - 1) width++;
+            const out = new Uint8Array(width);
+            let v = val;
+            for (let i = width - 1; i >= 0; i--) {
+              out[i] = v & 0xff;
+              v = Math.floor(v / 256);
+            }
+            out[0] |= (1 << (8 - width));
+            return out;
+          }
+
+          // 查找顶层 Segment (0x18538067)
+          let pos = 0;
+          let seg = null;
+          while (pos < len) {
+            const idInfo = readId(pos);
+            if (!idInfo) break;
+            const szInfo = readSize(pos + idInfo.len);
+            if (!szInfo) break;
+            const dataStart = pos + idInfo.len + szInfo.len;
+            const elemEnd = szInfo.val < 0 ? len : Math.min(len, dataStart + szInfo.val);
+            if (idInfo.id === 0x18538067) {
+              seg = { idLen: idInfo.len, szPos: pos + idInfo.len, szLen: szInfo.len, szVal: szInfo.val, dataStart, end: elemEnd };
+              break;
+            }
+            if (szInfo.val < 0) break;
+            pos = elemEnd;
+          }
+          if (!seg) return bytes;
+
+          // 在 Segment 中查找 Info (0x1549A966)
+          let spos = seg.dataStart;
+          let info = null;
+          while (spos < seg.end) {
+            const idInfo = readId(spos);
+            if (!idInfo) break;
+            const szInfo = readSize(spos + idInfo.len);
+            if (!szInfo || szInfo.val < 0) break;
+            const dataStart = spos + idInfo.len + szInfo.len;
+            const elemEnd = Math.min(seg.end, dataStart + szInfo.val);
+            if (idInfo.id === 0x1549A966) {
+              info = { start: spos, idLen: idInfo.len, szLen: szInfo.len, dataStart, end: elemEnd };
+              break;
+            }
+            if (idInfo.id === 0x1F43B675) break; // 到 Cluster 还没遇到 Info
+            spos = elemEnd;
+          }
+          if (!info) return bytes;
+
+          // 解析 Info 子元素：读取 TimecodeScale (0x2AD7B1)，检查是否已有 Duration (0x4489)
+          let timecodeScale = 1000000;
+          let existingDur = null;
+          let ipos = info.dataStart;
+          while (ipos < info.end) {
+            const idInfo = readId(ipos);
+            if (!idInfo) break;
+            const szInfo = readSize(ipos + idInfo.len);
+            if (!szInfo || szInfo.val < 0) break;
+            const dStart = ipos + idInfo.len + szInfo.len;
+            const eEnd = Math.min(info.end, dStart + szInfo.val);
+            if (idInfo.id === 0x2AD7B1 && szInfo.val > 0 && szInfo.val <= 8) {
+              let v = 0;
+              for (let i = dStart; i < eEnd; i++) v = v * 256 + bytes[i];
+              if (v > 0) timecodeScale = v;
+            } else if (idInfo.id === 0x4489) {
+              existingDur = { start: ipos, end: eEnd };
+            }
+            ipos = eEnd;
+          }
+
+          const durationUnits = (Math.max(100, durationMs) * 1e6) / timecodeScale;
+          const durElem = new Uint8Array(11);
+          durElem[0] = 0x44;
+          durElem[1] = 0x89;
+          durElem[2] = 0x88; // size = 8
+          new DataView(durElem.buffer).setFloat64(3, durationUnits, false);
+
+          let newInfoBody;
+          if (existingDur) {
+            const before = bytes.subarray(info.dataStart, existingDur.start);
+            const after = bytes.subarray(existingDur.end, info.end);
+            newInfoBody = new Uint8Array(before.byteLength + durElem.byteLength + after.byteLength);
+            newInfoBody.set(before, 0);
+            newInfoBody.set(durElem, before.byteLength);
+            newInfoBody.set(after, before.byteLength + durElem.byteLength);
+          } else {
+            const origBody = bytes.subarray(info.dataStart, info.end);
+            newInfoBody = new Uint8Array(origBody.byteLength + durElem.byteLength);
+            newInfoBody.set(origBody, 0);
+            newInfoBody.set(durElem, origBody.byteLength);
+          }
+
+          const newInfoSz = encodeVint(newInfoBody.byteLength, 1);
+          const newInfoElem = new Uint8Array(info.idLen + newInfoSz.byteLength + newInfoBody.byteLength);
+          newInfoElem.set(bytes.subarray(info.start, info.start + info.idLen), 0);
+          newInfoElem.set(newInfoSz, info.idLen);
+          newInfoElem.set(newInfoBody, info.idLen + newInfoSz.byteLength);
+
+          const oldInfoLen = info.end - info.start;
+          const delta = newInfoElem.byteLength - oldInfoLen;
+          const out = new Uint8Array(len + delta);
+          out.set(bytes.subarray(0, info.start), 0);
+          out.set(newInfoElem, info.start);
+          out.set(bytes.subarray(info.end), info.start + newInfoElem.byteLength);
+
+          // 若 Segment 尺寸为已知长度，则同步更新 Segment 的 VINT 尺寸
+          if (seg.szVal >= 0) {
+            const newSegSz = encodeVint(seg.szVal + delta, seg.szLen);
+            if (newSegSz.byteLength === seg.szLen) {
+              out.set(newSegSz, seg.szPos);
+            }
+          }
+          return out;
+        } catch (err) {
+          console.warn('WebM duration fix skipped:', err);
+          return bytes;
+        }
+      }
+
       async function animExportVideo() {
         const canvas = document.getElementById('anim-canvas');
         const btn = document.getElementById('anim-export-video-btn');
@@ -7300,38 +7904,54 @@
           showToast('当前浏览器不支持原生视频录制，请改用「导出 GIF 动图」');
           return;
         }
-        const mime = MediaRecorder.isTypeSupported('video/mp4;codecs=avc1')
-          ? 'video/mp4;codecs=avc1'
-          : (MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm');
+        const mimeCandidates = [
+          'video/mp4;codecs=avc1',
+          'video/mp4',
+          'video/webm;codecs=vp9',
+          'video/webm;codecs=vp8',
+          'video/webm'
+        ];
+        const mime = mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m)) || 'video/webm';
         const ext = mime.includes('mp4') ? 'mp4' : 'webm';
-        const ratioSlug = animState.ratio.replace(':', 'x');
 
         const wasPlaying = animState.playing;
         animState.playing = false;
         btn.disabled = true;
         btn.textContent = '录制中…';
 
+        animDrawFrame(0);
         const stream = canvas.captureStream(60);
         const bitrate = animState.res === 'fhd' ? 8000000 : 5000000;
         const recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: bitrate });
         const chunks = [];
         recorder.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
 
+        const totalMs = 4200 * animState.speedMul;
+        let actualDurationMs = totalMs;
+
         const done = new Promise((resolve) => {
-          recorder.onstop = () => {
-            const blob = new Blob(chunks, { type: mime });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `anagram-${ratioSlug}-${animState.W}x${animState.H}.${ext}`;
-            a.click();
-            URL.revokeObjectURL(url);
-            resolve();
+          recorder.onstop = async () => {
+            try {
+              stream.getTracks().forEach((t) => t.stop());
+              const rawBlob = new Blob(chunks, { type: mime });
+              const rawBytes = new Uint8Array(await rawBlob.arrayBuffer());
+              const fixedBytes = ext === 'mp4'
+                ? animFixMp4Duration(rawBytes, actualDurationMs)
+                : animFixWebmDuration(rawBytes, actualDurationMs);
+              const blob = new Blob([fixedBytes], { type: mime });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = `anagram-${formatExportTimestamp()}.${ext}`;
+              a.click();
+              setTimeout(() => URL.revokeObjectURL(url), 10000);
+            } finally {
+              resolve();
+            }
           };
         });
 
         recorder.start();
-        const totalMs = 4200 * animState.speedMul;
         const start = performance.now();
         await new Promise((resolve) => {
           function step(now) {
@@ -7343,6 +7963,7 @@
           }
           requestAnimationFrame(step);
         });
+        actualDurationMs = Math.max(200, Math.round(performance.now() - start));
         recorder.stop();
         await done;
 
@@ -7352,7 +7973,7 @@
         showToast(`已导出 ${animState.W}×${animState.H} 视频 (.${ext})`);
       }
 
-      // 纯 JS LZW GIF89a 编码器（零外部依赖，自适应 16:9 / 9:16 / 1:1 尺寸）
+      // 纯 JS LZW GIF89a 编码器（零外部依赖，自适应 16:9 / 4:3 / 3:4 / 9:16 / 1:1 尺寸）
       function animEncodeGif(frames, width, height, delayCs) {
         const out = [];
         const writeStr = (s) => { for (let i = 0; i < s.length; i++) out.push(s.charCodeAt(i)); };
@@ -7451,8 +8072,8 @@
         btn.disabled = true;
         btn.textContent = '生成 GIF…';
 
-        // 按当前画面比例等比缩放（长边 480px，兼顾体积与清晰度）
-        const maxSide = animState.ratio === '1:1' ? 380 : 480;
+        // 按当前画面比例等比缩放（兼顾体积与清晰度）
+        const maxSide = animState.ratio === '1:1' ? 380 : ((animState.ratio === '3:4' || animState.ratio === '4:3') ? 420 : 480);
         const scale = maxSide / Math.max(animState.W, animState.H);
         const gw = Math.max(2, Math.round((animState.W * scale) / 2) * 2);
         const gh = Math.max(2, Math.round((animState.H * scale) / 2) * 2);
@@ -7486,9 +8107,9 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `anagram-${animState.ratio.replace(':', 'x')}-${gw}x${gh}.gif`;
+        a.download = `anagram-${formatExportTimestamp()}.gif`;
         a.click();
-        URL.revokeObjectURL(url);
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
 
         btn.disabled = false;
         btn.textContent = '导出 GIF 动图';
