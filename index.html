@@ -7,6 +7,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+SC:wght@400;500;600;700&family=Patrick+Hand&display=swap" rel="stylesheet" />
+  <script>
+    try {
+      if (localStorage.getItem('anagram_studio_theme_v1') === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    } catch (_) {}
+  </script>
   <style>
     :root {
       --bg-paper: #f7f5f0;
@@ -33,6 +40,36 @@
       --radius-lg: 14px;
       --shadow-xs: 0 1px 2px rgba(28, 25, 23, 0.04);
       --shadow-sm: 0 2px 6px rgba(28, 25, 23, 0.06);
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg-paper: #121110;
+      --bg-card: #1b1917;
+      --bg-subtle: #262320;
+      --border-warm: #332e29;
+      --border-strong: #4a433b;
+      --text-ink: #f3efe8;
+      --text-muted: #a8a29e;
+      --text-light: #78716c;
+      --color-forest: #34d399;
+      --color-forest-bg: rgba(16, 185, 129, 0.14);
+      --color-forest-border: rgba(52, 211, 153, 0.32);
+      --color-brick: #f87171;
+      --color-brick-bg: rgba(239, 68, 68, 0.14);
+      --color-brick-border: rgba(248, 113, 113, 0.34);
+      --color-amber: #fbbf24;
+      --color-amber-bg: rgba(245, 158, 11, 0.15);
+      --color-amber-border: rgba(251, 191, 36, 0.34);
+      --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.32);
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.42);
+    }
+
+    html.theme-transition,
+    html.theme-transition *,
+    html.theme-transition *::before,
+    html.theme-transition *::after {
+      transition: background-color 200ms ease-in-out, color 200ms ease-in-out, border-color 200ms ease-in-out, box-shadow 200ms ease-in-out, fill 200ms ease-in-out, stroke 200ms ease-in-out !important;
     }
 
     *, *::before, *::after {
@@ -1849,6 +1886,157 @@
       font-size: 11.5px;
       color: var(--text-muted);
     }
+
+    /* 深浅主题一键切换图标按钮 */
+    .theme-toggle-btn {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border-radius: 999px;
+      background: var(--bg-paper);
+      border: 1px solid var(--border-warm);
+      color: var(--text-ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .theme-toggle-btn:hover:not(:disabled) {
+      border-color: var(--text-ink);
+      background: var(--bg-subtle);
+    }
+
+    .theme-toggle-btn svg {
+      width: 16px;
+      height: 16px;
+      position: absolute;
+      transition: transform 200ms ease-in-out, opacity 200ms ease-in-out;
+    }
+
+    .theme-toggle-btn .icon-sun {
+      opacity: 0;
+      transform: rotate(-60deg) scale(0.65);
+    }
+
+    .theme-toggle-btn .icon-moon {
+      opacity: 1;
+      transform: rotate(0deg) scale(1);
+    }
+
+    :root[data-theme="dark"] .theme-toggle-btn .icon-sun {
+      opacity: 1;
+      transform: rotate(0deg) scale(1);
+    }
+
+    :root[data-theme="dark"] .theme-toggle-btn .icon-moon {
+      opacity: 0;
+      transform: rotate(60deg) scale(0.65);
+    }
+
+    /* 深色模式组件细节适配 */
+    :root[data-theme="dark"] .topbar {
+      background: rgba(27, 25, 23, 0.92);
+    }
+
+    :root[data-theme="dark"] .sticky-workbench {
+      background: rgba(27, 25, 23, 0.94);
+    }
+
+    :root[data-theme="dark"] button:hover:not(:disabled) {
+      background: #2a2622;
+    }
+
+    :root[data-theme="dark"] .btn-primary {
+      background: var(--text-ink);
+      color: #121110;
+      border-color: var(--text-ink);
+    }
+
+    :root[data-theme="dark"] .btn-primary:hover:not(:disabled) {
+      background: #e2dcd2;
+      border-color: #e2dcd2;
+      color: #121110;
+    }
+
+    :root[data-theme="dark"] .btn-forest {
+      background: #10b981;
+      color: #052e16;
+      border-color: #10b981;
+    }
+
+    :root[data-theme="dark"] .btn-forest:hover:not(:disabled) {
+      background: #34d399;
+      border-color: #34d399;
+      color: #052e16;
+    }
+
+    :root[data-theme="dark"] .btn-danger-outline:hover:not(:disabled) {
+      background: rgba(239, 68, 68, 0.24);
+    }
+
+    :root[data-theme="dark"] input[type="text"]:focus,
+    :root[data-theme="dark"] select:focus,
+    :root[data-theme="dark"] textarea:focus {
+      box-shadow: 0 0 0 2px rgba(243, 239, 232, 0.14);
+    }
+
+    :root[data-theme="dark"] .mod-btn.active,
+    :root[data-theme="dark"] .letter-tile.filter-active,
+    :root[data-theme="dark"] .sw-tile.filter-active,
+    :root[data-theme="dark"] .theme-btn.active {
+      color: #121110;
+    }
+
+    :root[data-theme="dark"] .letter-tile,
+    :root[data-theme="dark"] .anim-input,
+    :root[data-theme="dark"] .anim-select,
+    :root[data-theme="dark"] .rare-chip,
+    :root[data-theme="dark"] .patch-mod-btn,
+    :root[data-theme="dark"] .health-action-btn,
+    :root[data-theme="dark"] .ban-chip {
+      background: var(--bg-subtle);
+    }
+
+    :root[data-theme="dark"] .scan-item:hover,
+    :root[data-theme="dark"] .word-card:hover,
+    :root[data-theme="dark"] .word-card.nearmiss:hover,
+    :root[data-theme="dark"] .patch-mod-btn:hover,
+    :root[data-theme="dark"] .mitm-card:hover {
+      background: #2c2824;
+    }
+
+    :root[data-theme="dark"] .word-card.deadend {
+      background: #171513;
+    }
+
+    :root[data-theme="dark"] .word-card.nearmiss,
+    :root[data-theme="dark"] .solver-item.nearmiss {
+      background: rgba(245, 158, 11, 0.08);
+    }
+
+    :root[data-theme="dark"] .wc-zh {
+      color: #d6d0c7;
+    }
+
+    :root[data-theme="dark"] .equiv-chip.active,
+    :root[data-theme="dark"] .wc-equiv-badge {
+      background: rgba(167, 139, 250, 0.16);
+      color: #c4b5fd;
+      border-color: rgba(167, 139, 250, 0.36);
+    }
+
+    :root[data-theme="dark"] .toast {
+      background: #2a2622;
+      color: #f3efe8;
+      border: 1px solid var(--border-strong);
+    }
+
+    :root[data-theme="dark"] .modal-backdrop {
+      background: rgba(0, 0, 0, 0.65);
+    }
   </style>
 </head>
 <body>
@@ -1895,6 +2083,22 @@
 
         <button type="button" id="open-import-btn">导入本地词库</button>
         <button type="button" id="reset-cache-btn" class="btn-danger-outline">重置缓存</button>
+        <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换到深色模式" aria-label="切换到深色模式">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        </button>
       </div>
     </div>
     <div class="progress-bar-wrap" id="progress-wrap">
@@ -8315,8 +8519,42 @@
         } catch (_) {}
       }
 
+      // 深浅色主题一键切换（200ms ease-in-out 过渡 + localStorage 持久化）
+      function initThemeToggle() {
+        const btn = document.getElementById('theme-toggle-btn');
+        if (!btn) return;
+        const themeKey = 'anagram_studio_theme_v1';
+        let transitionTimer = 0;
+
+        const syncLabel = (isDark) => {
+          const label = isDark ? '切换到浅色模式' : '切换到深色模式';
+          btn.title = label;
+          btn.setAttribute('aria-label', label);
+          btn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+        };
+
+        const isCurrentlyDark = () => document.documentElement.getAttribute('data-theme') === 'dark';
+        syncLabel(isCurrentlyDark());
+
+        btn.addEventListener('click', () => {
+          const nextDark = !isCurrentlyDark();
+          const root = document.documentElement;
+          root.classList.add('theme-transition');
+          if (nextDark) root.setAttribute('data-theme', 'dark');
+          else root.removeAttribute('data-theme');
+          syncLabel(nextDark);
+          try { localStorage.setItem(themeKey, nextDark ? 'dark' : 'light'); } catch (_) {}
+          if (transitionTimer) clearTimeout(transitionTimer);
+          transitionTimer = setTimeout(() => {
+            root.classList.remove('theme-transition');
+            transitionTimer = 0;
+          }, 220);
+        });
+      }
+
       // 启动应用
       function bootstrap() {
+        initThemeToggle();
         initSolverWorker();
         try {
           const savedFavs = JSON.parse(localStorage.getItem(LS_FAV_KEY) || '[]');
