@@ -8234,43 +8234,83 @@
         }
       }
 
-      // 动态拉取 GitHub master 分支最新提交编号（带 5 分钟 sessionStorage 缓存，离线静默降级）
+      // 动态拉取 GitHub master 分支最新提交编号：
+      // 1) 优先读取 GitHub Pages 同源构建注入的 ./version.json（零限流、不依赖 api.github.com 连通性）
+      // 2) 回退至 GitHub REST API（配合 localStorage + ETag 避免触发 60 次/小时限流）
       async function loadMasterCommitBadge() {
         const badge = document.getElementById('master-commit-badge');
         if (!badge) return;
-        const cacheKey = 'anagram_studio_master_commit_v1';
+        const cacheKey = 'anagram_studio_master_commit_v2';
+        const isHexSha = (s) => typeof s === 'string' && /^[0-9a-f]{7,40}$/i.test(s.trim());
         const apply = (info) => {
-          if (!info || !info.sha) return;
-          const shortSha = info.sha.slice(0, 7);
+          if (!info || !isHexSha(info.sha)) return;
+          const sha = info.sha.trim();
+          const shortSha = sha.slice(0, 7);
           badge.textContent = `master@${shortSha}`;
-          badge.href = info.url || `https://github.com/muinocriz/anagram-studio/commit/${info.sha}`;
+          badge.href = info.url || `https://github.com/muinocriz/anagram-studio/commit/${sha}`;
           const msgLine = (info.msg || '').split('\n')[0];
           const dateStr = info.date ? new Date(info.date).toLocaleString() : '';
           badge.title = `当前 master 最新提交：${shortSha}${msgLine ? `\n${msgLine}` : ''}${dateStr ? `\n${dateStr}` : ''}`;
         };
+
+        let cached = null;
         try {
-          const cached = JSON.parse(sessionStorage.getItem(cacheKey) || 'null');
-          if (cached && cached.sha && Date.now() - (cached.ts || 0) < 5 * 60 * 1000) {
-            apply(cached);
+          cached = JSON.parse(localStorage.getItem(cacheKey) || 'null');
+          if (cached && isHexSha(cached.sha)) apply(cached);
+        } catch (_) {}
+
+        // 1) 同源 ./version.json（GitHub Pages Jekyll 构建时自动渲染为当前精确 commit SHA）
+        if (location.protocol === 'http:' || location.protocol === 'https:') {
+          try {
+            const vResp = await fetch('./version.json', { cache: 'no-store' });
+            if (vResp.ok) {
+              const vData = await vResp.json();
+              if (vData && isHexSha(vData.sha)) {
+                const info = {
+                  sha: vData.sha.trim(),
+                  url: `https://github.com/muinocriz/anagram-studio/commit/${vData.sha.trim()}`,
+                  msg: (cached && cached.sha === vData.sha.trim()) ? (cached.msg || '') : '',
+                  date: vData.builtAt || '',
+                  etag: (cached && cached.sha === vData.sha.trim()) ? (cached.etag || '') : '',
+                  ts: Date.now()
+                };
+                apply(info);
+                try { localStorage.setItem(cacheKey, JSON.stringify(info)); } catch (_) {}
+                return;
+              }
+            }
+          } catch (_) {}
+        }
+
+        // 2) 回退至 GitHub API（60 秒内复用缓存，超时后带 ETag 条件请求避免消耗配额）
+        if (cached && isHexSha(cached.sha) && Date.now() - (cached.ts || 0) < 60 * 1000) {
+          return;
+        }
+        try {
+          const headers = {};
+          if (cached && cached.etag) headers['If-None-Match'] = cached.etag;
+          const resp = await fetch('https://api.github.com/repos/muinocriz/anagram-studio/commits/master', {
+            cache: 'no-store',
+            headers
+          });
+          if (resp.status === 304 && cached && isHexSha(cached.sha)) {
+            cached.ts = Date.now();
+            try { localStorage.setItem(cacheKey, JSON.stringify(cached)); } catch (_) {}
             return;
           }
-        } catch (_) {}
-        try {
-          const resp = await fetch('https://api.github.com/repos/muinocriz/anagram-studio/commits/master', {
-            headers: { Accept: 'application/vnd.github+json' }
-          });
           if (!resp.ok) return;
           const data = await resp.json();
-          if (data && data.sha) {
+          if (data && isHexSha(data.sha)) {
             const info = {
               sha: data.sha,
               url: data.html_url || `https://github.com/muinocriz/anagram-studio/commit/${data.sha}`,
               msg: data.commit && data.commit.message ? data.commit.message : '',
               date: data.commit && data.commit.committer ? data.commit.committer.date : '',
+              etag: resp.headers.get('etag') || '',
               ts: Date.now()
             };
             apply(info);
-            try { sessionStorage.setItem(cacheKey, JSON.stringify(info)); } catch (_) {}
+            try { localStorage.setItem(cacheKey, JSON.stringify(info)); } catch (_) {}
           }
         } catch (_) {}
       }
@@ -8298,7 +8338,11 @@
         initDualSourcePipeline();
       }
 
-      window.addEventListener('DOMContentLoaded', bootstrap);
+      if (document.readyState === 'loading') {
+        window.addEventListener('DOMContentLoaded', bootstrap);
+      } else {
+        bootstrap();
+      }
     })();
   </script>
 </body>
