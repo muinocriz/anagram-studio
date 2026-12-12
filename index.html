@@ -2392,7 +2392,15 @@
           <button class="btn-sm" id="solver-reverse-btn" type="button" title="将谜底作为原文，按选定风格生成明面线索">反向生成线索</button>
         </div>
         <details style="padding:8px;">
-          <summary>外部创意候选校验（逐行输入短语）</summary>
+          <summary>短语语料与外部创意</summary>
+          <div class="action-bar" style="flex-wrap:wrap;">
+            <button type="button" class="btn-sm" id="solver-phrase-import">导入短语语料</button>
+            <input type="file" id="solver-phrase-file" accept=".txt,.tsv" hidden>
+            <button type="button" class="btn-sm" id="solver-phrase-clear">清除短语语料</button>
+            <span id="solver-phrase-status" class="panel-badge">0 条导入短语</span>
+            <button type="button" class="btn-sm" id="solver-ai-prompt">复制 AI 创作提示词</button>
+          </div>
+          <p style="font-size:12px">每行一个短语，可在末尾用 Tab 附加语料出现次数；离线建立字母索引和搭配频率。可将 AI 候选粘贴至下方严格校验。</p>
           <textarea id="solver-external-input" rows="3" style="width:100%;box-sizing:border-box" placeholder="粘贴 AI 或其他来源提供的英文候选"></textarea>
           <button type="button" class="btn-sm" id="solver-external-btn">严格字母校验</button>
           <div id="solver-external-result" aria-live="polite"></div>
@@ -2860,6 +2868,7 @@
         extendedLexicon: false,
         autoLexiconActive: false,
         autoExpandLexicon: true,
+        phraseBank: [],
         solverMeta: null,
         solverStyle: 'balanced', // 'balanced' | 'title' | 'sentence' | 'name'
         allowSingleLetter: true,
@@ -3509,6 +3518,13 @@
         updateStatusUI(`核心词库 · ${state.dictList.length} 词（检查缓存...）`, 'loading');
         recomputeAll();
 
+        const phraseCache=await idbGet('phrase_bank_v1');
+        if(Array.isArray(phraseCache)&&!state.phraseBank.length){
+          state.phraseBank=phraseCache;
+          document.getElementById('solver-phrase-status').textContent=`${state.phraseBank.length} 条导入短语`;
+          syncSolverDictionary();recomputeAll({resetLimit:false});
+        }
+
         // 1. 检查自定义导入词库
         const custom = await idbGet(KEY_CUSTOM);
         if (custom && Array.isArray(custom.entries) && custom.entries.length > 0) {
@@ -3628,6 +3644,26 @@
         let solvableMemo = new Map();
         let witnesses = new Map();
         let lastProofs = {};
+        let phraseIndex = new Map(), ngrams = new Map();
+        let maxNgramFreq = 1, maxPhraseFreq = 1;
+        function buildPhraseIndex(rawPhrases) {
+          phraseIndex=new Map();ngrams=new Map();maxNgramFreq=1;maxPhraseFreq=1;
+          for(const item of rawPhrases||[]){
+            const phrase=String(item.phrase||'').trim().toLowerCase();
+            if(!/^[a-z]+(?: [a-z]+){1,6}$/.test(phrase))continue;
+            const freq=Math.max(1,Math.min(1e12,Number(item.freq)||1));
+            const words=phrase.split(' '), key=countsToKey(analyzeRaw(phrase).counts);
+            if(!phraseIndex.has(key))phraseIndex.set(key,[]);
+            phraseIndex.get(key).push({words,freq});
+            maxPhraseFreq=Math.max(maxPhraseFreq,freq);
+            for(let n=2;n<=3;n++)for(let i=0;i+n<=words.length;i++){
+              const gram=words.slice(i,i+n).join(' ');
+              const next=(ngrams.get(gram)||0)+freq;
+              ngrams.set(gram,next);maxNgramFreq=Math.max(maxNgramFreq,next);
+            }
+          }
+          for(const rows of phraseIndex.values())rows.sort((a,b)=>b.freq-a.freq);
+        }
         let currentMemoContext = '';
 
         function countsToKey(counts) {
@@ -3752,7 +3788,8 @@
           return Array.from(new Set(subs));
         }
 
-        function setDict(rawEntries) {
+        function setDict(rawEntries, rawPhrases=[]) {
+          buildPhraseIndex(rawPhrases);
           dictList = [];
           dictMap = new Map();
           solvableMemo.clear(); witnesses.clear();
@@ -3909,6 +3946,10 @@
           const words=entries.map(e=>e.word);
           const pos=entries.map(e=>determiner.has(e.word)?1:shortVerbs.has(e.word)?0:e.pos);
           let score=knownPhrases.has(words.join(' '))?28:0;
+          for(let n=2;n<=3;n++)for(let i=0;i+n<=words.length;i++){
+            const f=ngrams.get(words.slice(i,i+n).join(' '))||0;
+            if(f)score+=8*Math.log1p(f)/Math.log1p(maxNgramFreq);
+          }
           if (style==='name') {
             if(entries[0].given && entries[entries.length-1].family) score+=42;
             else if(entries[0].given || entries[entries.length-1].family) score+=10;
@@ -4036,6 +4077,9 @@
           const { byLetter } = buildSubPool(poolCounts, poolMask, poolLen, minLen, allowSingle, excludeSet);
           const maxDepth = Math.min(8, Math.ceil((poolLen + (hasWildcard ? 1 : 0)) / Math.max(2, minLen)) + 1);
           const out = {}; lastProofs = {};
+          // A remainder is a subset of the expanded root pool. Reuse its index
+          // across candidate checks instead of rescanning the full dictionary.
+          const wildcardPools = new Map();
           const words = req.checkWords || [];
 
           for (let i = 0; i < words.length; i++) {
@@ -4064,7 +4108,11 @@
                   const tc = new Uint8Array(nx.counts);
                   tc[c]++;
                   const tm = nx.mask | (1 << c);
-                  const { byLetter: bl2 } = buildSubPool(tc, tm, nx.len + 1, minLen, allowSingle, excludeSet);
+                  if(!wildcardPools.has(c)){
+                    const root=new Uint8Array(poolCounts);root[c]++;
+                    wildcardPools.set(c,buildSubPool(root,poolMask|(1<<c),poolLen+1,minLen,allowSingle,excludeSet).byLetter);
+                  }
+                  const bl2=wildcardPools.get(c);
                   if (canComplete(tc, tm, nx.len + 1, bl2, minLen, allowSingle, { steps: 600 }, maxDepth - 1) === true) {
                     anyOk = true;
                     break;
@@ -4081,6 +4129,10 @@
               continue;
             }
             const nx = subtractCounts(poolCounts, e);
+            if(!hasActiveEquiv){
+              const direct=(phraseIndex.get(countsToKey(nx.counts))||[]).find(p=>!excludeSet?.has(p.words.join(' '))&&p.words.every(w=>!excludeSet?.has(w)&&(w.length>=minLen||allowSingle&&(w==='a'||w==='i'))));
+              if(direct){out[w]=true;lastProofs[w]=[w,...direct.words];continue;}
+            }
             if (isRemainderTooSmall(nx.counts, nx.len, minLen, allowSingle)) {
               out[w] = false;
             } else {
@@ -4110,14 +4162,15 @@
             if(target*minSlots>poolLen)continue;
             let steps=budgetSteps>=30000 ? Math.max(perBudget, target===3?40000:12000) : perBudget, truncated=false, found=0;
             const seen=new Set(), best=[];
-            function add(path) {
+            function add(path, corpusFreq=0) {
               if(actualWords(path)!==target)return;
               const sig=path.flatMap(e=>e.word.split(/\s+/)).sort().join(' ');
               if(sig===origSig||seen.has(sig))return;
               seen.add(sig);found++;
-              const ordered=orderPhraseByPos(path,style);
-              const score=scoreCombo(path,poolLen,style)+phraseOrderScore(ordered,style);
+              const ordered=corpusFreq?path:orderPhraseByPos(path,style);
+              const score=Math.round(scoreCombo(path,poolLen,style)+phraseOrderScore(ordered,style)+(corpusFreq?15*Math.log1p(corpusFreq)/Math.log1p(maxPhraseFreq):0));
               const item={words:ordered.map(e=>e.word),score,wordCount:target};
+              if(corpusFreq)item.phraseFrequency=corpusFreq;
               if(best.length>=maxResults&&score<best[best.length-1].score)return;
               if(rawPoolCounts)item.equivSubs=traceSubsForPath(rawPoolCounts,path);
               best.push(item);best.sort((a,b)=>b.score-a.score||a.words.join(' ').localeCompare(b.words.join(' ')));
@@ -4163,6 +4216,18 @@
                 const nx=subtractCounts(rem,e);
                 dfs(nx.counts,nx.mask,nx.len,[...path,e],slots-e.word.split(/\s+/).length);
               }
+            }
+            // Exact whole-phrase lookup is independent of the frequency dictionary.
+            // Preserve imported word order and obey current length/exclusion settings.
+            for(const phrase of phraseIndex.get(countsToKey(rawPoolCounts||poolCounts))||[]){
+              if(phrase.words.length!==target)continue;
+              if(excludeSet?.has(phrase.words.join(' '))||phrase.words.some(w=>excludeSet?.has(w)||(w.length<minLen&&!(allowSingle&&(w==='a'||w==='i')))))continue;
+              const path=phrase.words.map(w=>{
+                const e=dictMap.get(w);if(e)return e;
+                const info=analyzeRaw(w);
+                return {word:w,freq:1,pos:3,len:info.len,counts:info.counts,rawCounts:info.counts};
+              });
+              add(path,phrase.freq);
             }
             if(target===2){
               for(const e of subWords){
@@ -4324,7 +4389,7 @@
             self.onmessage = function(ev) {
               const msg = ev.data || {};
               if (msg.type === 'SET_DICT') {
-                engine.setDict(msg.entries || []);
+                engine.setDict(msg.entries || [], msg.phrases || []);
                 return;
               }
               if (msg.type === 'CLEAR_MEMO') {
@@ -4367,9 +4432,9 @@
 
       function syncSolverDictionary() {
         const compact = state.dictList.map((e) => ({ w: e.word, f: e.freq, p: e.pos !== undefined ? e.pos : 3, t: e.tier || 0, g: e.givenName, s: e.familyName }));
-        fallbackEngine.setDict(compact);
+        fallbackEngine.setDict(compact,state.phraseBank);
         if (solverWorker) {
-          solverWorker.postMessage({ type: 'SET_DICT', entries: compact });
+          solverWorker.postMessage({ type: 'SET_DICT', entries: compact, phrases:state.phraseBank });
         }
       }
 
@@ -5638,7 +5703,7 @@
               <div class="solver-phrase">${phraseHtml} ${nmTag} ${eqTag}</div>
               <div class="solver-zh">${esc(zhLine)}</div>
               <div class="solver-actions">
-                <span class="panel-badge">${fullWords.join(" ").split(/\s+/).length} 词 · 评分 ${res.score}</span>
+                <span class="panel-badge">${fullWords.join(" ").split(/\s+/).length} 词 · 评分 ${res.score}${res.phraseFrequency ? ` · 短语语料 ${res.phraseFrequency}` : ""}</span>
                 <div style="display:flex; gap:6px;">
                   ${actionBtn}
                   <button type="button" class="btn-sm" data-solver-anim="${esc(phrase)}" title="预览并导出重组动画">动画</button>
@@ -6490,6 +6555,7 @@
 
         // 原文输入（立即更新字数与字母池，防抖触发重算）
         document.getElementById('source-input').addEventListener('input', (e) => {
+          ++state.activeJobId;
           if(state.autoLexiconActive){state.autoLexiconActive=false;rebuildDictionary();}
           state.basePhrase = e.target.value;
           computePoolAndLocks();
@@ -7040,6 +7106,37 @@
           if(!target||!cleanLetters(target))return;
           pushHistory();state.basePhrase=target;state.modifier='';state.phraseItems=[];
           syncSourceControlsFromState();recomputeAll({resetLimit:true,deep:true});
+        });
+        document.getElementById('solver-phrase-import').addEventListener('click',()=>document.getElementById('solver-phrase-file').click());
+        async function usePhraseBank(items){
+          state.phraseBank=items;
+          document.getElementById('solver-phrase-status').textContent=`${items.length} 条导入短语`;
+          syncSolverDictionary();recomputeAll({resetLimit:false});
+          await idbSet('phrase_bank_v1',items);
+        }
+        document.getElementById('solver-phrase-file').addEventListener('change',async e=>{
+          const file=e.target.files[0];e.target.value='';if(!file)return;
+          if(file.size>12*1024*1024){showToast('短语语料文件上限 12 MB');return;}
+          const entries=new Map();
+          for(const line of (await file.text()).split(/\r?\n/)){
+            const [raw,f]=line.split('\t');
+            const phrase=raw.trim().toLowerCase().replace(/\s+/g,' ');
+            if(!/^[a-z]+(?: [a-z]+){1,6}$/.test(phrase)||phrase.length>120)continue;
+            entries.set(phrase,Math.max(entries.get(phrase)||0,Math.max(1,Math.min(1e12,Number(f)||1))));
+            if(entries.size>=50000)break;
+          }
+          if(!entries.size){showToast('没有可导入的英文短语');return;}
+          await usePhraseBank([...entries].map(([phrase,freq])=>({phrase,freq})));
+          showToast(`已导入 ${entries.size} 条短语`);
+        });
+        document.getElementById('solver-phrase-clear').addEventListener('click',async ()=>{
+          await usePhraseBank([]);showToast('已清除导入短语');
+        });
+        document.getElementById('solver-ai-prompt').addEventListener('click',()=>{
+          const source=getActiveSourceString();
+          if(!cleanLetters(source)){showToast('请先输入原文');return;}
+          const signature=countsToKey(analyzeWord(source).counts);
+          copyText(`Create natural English anagrams of "${source}" in the style "${state.solverStyle}". Exact letter multiset: ${signature}. Preserve every letter exactly; ignore spaces and case. Word count: ${state.solverWordCount}. Prefer natural grammar and an evocative meaning. Return one candidate phrase per line, no numbering or explanations. I will validate each candidate locally.`);
         });
         document.getElementById('solver-external-btn').addEventListener('click',()=>{
           const source=countsToKey(analyzeWord(getActiveSourceString()).counts);

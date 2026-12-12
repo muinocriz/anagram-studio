@@ -46,3 +46,15 @@ assert.equal(engine.checkCandidates(request('catdog',{checkWords:['cat']})).cat,
 assert.equal(engine.getProofs().cat.join(' '),'cat dog');
 assert.equal(engine.checkCandidates(request('catdog',{checkWords:['cat'],excludeWords:['dog']})).cat,false);
 console.log('All solver assertions passed');
+// Imported phrases can supply exact expressions absent from the word corpus.
+engine.setDict([{w:'cat',f:100}], [{phrase:'candid voice',freq:1500},{phrase:'voice candid',freq:1}]);
+const fromCorpus=result('davinci code',{wordCount:2});
+assert(fromCorpus.results.some(x=>x.words.join(' ')==='candid voice'&&x.phraseFrequency===1500));
+assert(!result('davinci code',{wordCount:2,excludeWords:['voice']}).results.length);
+console.log('Phrase corpus assertions passed');
+engine.setDict([{w:'red',f:100}], [{phrase:'candid voice',freq:1500}]);
+assert.equal(engine.checkCandidates(request('red davinci code',{checkWords:['red']})).red,true);
+assert.equal(engine.getProofs().red.join(' '),'red candid voice');
+engine.setDict([{w:'cat',f:20},{w:'fox',f:10}]);
+assert.equal(engine.checkCandidates(request('catfo',{checkWords:['cat'],wildcard:true})).cat,true);
+assert.equal(engine.checkCandidates(request('catfo',{checkWords:['fox'],wildcard:true})).fox,true);
